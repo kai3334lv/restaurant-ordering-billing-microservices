@@ -1,3 +1,25 @@
+
+
+## Restaurant Ordering Workflow
+
+```mermaid
+flowchart TD
+    Start["Customer scans table QR code"] --> Choice{"Continue as guest or sign in?"}
+    Choice -->|"Guest"| Menu["Browse menu and place order"]
+    Choice -->|"Sign in or sign up"| Menu
+    Menu --> Order["Order is received"]
+    Order --> Kitchen["Kitchen sees and prepares order"]
+    Kitchen --> Update["Kitchen updates status and estimated time"]
+    Update --> Track["Customer tracks their own order"]
+    Update --> Ready["Order is ready"]
+    Ready --> Bill["Billing counter handles the bill and payment"]
+    Bill --> Report["Management views sales and payment reports"]
+
+    Choice -->|"Signed-in customer opts in"| Offers["Receive discount and birthday offers"]
+```
+
+
+
 # Restaurant Ordering and Billing System
 
 A cloud-based restaurant ordering and billing system built using a microservices architecture.
