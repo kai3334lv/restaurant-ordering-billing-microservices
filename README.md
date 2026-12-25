@@ -1,2 +1,28 @@
-# Flipkart-price-tracker
-A serverless Flipkart price tracking platform designed to automate product price monitoring, visualize historical price trends, and deliver personalized price-drop alerts using Python, AWS Lambda, DynamoDB, EventBridge, Terraform, and GitHub Actions.
+# Restaurant Ordering and Billing System
+
+A cloud-based restaurant ordering and billing system built using a microservices architecture.
+
+Customers can scan a QR code at their table, browse the menu on their phones, place orders, and make payments. Restaurant staff can use a separate dashboard to view orders, update their status, and manage billing.
+
+> **Project status:** Planning and development. The features and technologies below describe the proposed system and may change during implementation.
+
+---
+
+## Problem Statement
+
+In many restaurants, customers must wait for a staff member to take their order, while restaurant staff manually communicate order details to the kitchen and billing counter. This process can cause delays, order mistakes, and difficulty tracking payments.
+
+This project aims to create a mobile-friendly, QR-based ordering system that connects customers, restaurant staff, and the billing process. The system will use containerized microservices and store restaurant data in a relational database.
+
+---
+
+## Project Objectives
+
+- Allow customers to access the restaurant menu by scanning a QR code.
+- Provide a mobile-friendly website for browsing food items and placing orders.
+- Show an estimated preparation time and order status.
+- Provide a separate dashboard for restaurant staff.
+- Store order, billing, and payment information in a database.
+- Support pay-at-counter and online payments.
+- Build backend services using microservices and Docker.
+- Deploy the application on AWS.
