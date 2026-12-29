@@ -51,4 +51,18 @@ This project aims to create a mobile-friendly, QR-based ordering system that con
 
 # area to be focued for a self healing infrastructure
 
+flowchart TD
+    EC2[EC2 Instance\nCPUUtilization] -->|Metric > 90% for 5 mins| CW[CloudWatch Alarm\nState: ALARM]
+    CW -->|Alarm State Change Event| EB[EventBridge Rule]
+    EB -->|Invoke| L[AWS Lambda\nremediator.py]
+    L -->|Stage 1: Restart App Service| SSM[SSM Run Command\nAWS-RunShellScript]
+    SSM -->|Success| OK([Resolved\nService Restarted])
+    SSM -->|Failed or Still High| ASG[Auto Scaling Group\nSetDesiredCapacity +1]
+    ASG --> SNS[Amazon SNS\nSend Alert Email]
+    L -.->|Parse Error / Critical Failure| SNS
+
+
+
+
+
 1. Detection (Monitoring & Alerting)Amazon CloudWatch: Metrics, logs, alarms (CPU, memory, 5xx errors, disk)AWS X-Ray: Distributed tracing for microservicesCloudWatch Logs Insights / OpenSearch: Log anomaly detectionGuardDuty + Health Dashboard: For security / AWS service issues2. Diagnose (Event Routing & Intelligence)Amazon EventBridge: The central nervous system — routes CloudWatch Alarms to actionsAWS Lambda: Runs your diagnosis logic (check logs, decide root cause)AWS Systems Manager OpsCenter / Incident Manager: Correlate and track incidents3. Remediate (Automated Actions)AWS Systems Manager Automation: Pre-built runbooks (restart EC2, run commands)Lambda + Boto3: Custom fix logic (e.g., restart ECS task, trigger redeploy)Auto Scaling Groups / ECS Service Auto Scaling: Self-heal by replacing unhealthy instancesELB Health Checks: Auto-drain bad targetsAWS Step Functions: For multi-step remediation workflows with approval gates4. Learn, Audit & EscalateSNS / PagerDuty / Slack: Notify humans only when auto-fix failsCloudTrail: Audit every automated actionDynamoDB: Store incident history to learn patternsTypical 
