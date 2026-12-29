@@ -48,3 +48,7 @@ This project aims to create a mobile-friendly, QR-based ordering system that con
 - Support pay-at-counter and online payments.
 - Build backend services using microservices and Docker.
 - Deploy the application on AWS.
+
+# area to be focued for a self healing infrastructure
+
+1. Detection (Monitoring & Alerting)Amazon CloudWatch: Metrics, logs, alarms (CPU, memory, 5xx errors, disk)AWS X-Ray: Distributed tracing for microservicesCloudWatch Logs Insights / OpenSearch: Log anomaly detectionGuardDuty + Health Dashboard: For security / AWS service issues2. Diagnose (Event Routing & Intelligence)Amazon EventBridge: The central nervous system — routes CloudWatch Alarms to actionsAWS Lambda: Runs your diagnosis logic (check logs, decide root cause)AWS Systems Manager OpsCenter / Incident Manager: Correlate and track incidents3. Remediate (Automated Actions)AWS Systems Manager Automation: Pre-built runbooks (restart EC2, run commands)Lambda + Boto3: Custom fix logic (e.g., restart ECS task, trigger redeploy)Auto Scaling Groups / ECS Service Auto Scaling: Self-heal by replacing unhealthy instancesELB Health Checks: Auto-drain bad targetsAWS Step Functions: For multi-step remediation workflows with approval gates4. Learn, Audit & EscalateSNS / PagerDuty / Slack: Notify humans only when auto-fix failsCloudTrail: Audit every automated actionDynamoDB: Store incident history to learn patternsTypical 
