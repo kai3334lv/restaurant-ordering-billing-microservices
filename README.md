@@ -50,7 +50,8 @@ This project aims to create a mobile-friendly, QR-based ordering system that con
 - Deploy the application on AWS.
 
 # area to be focued for a self healing infrastructure
-
+## Architecture
+```mermaid
 flowchart TD
     EC2[EC2 Instance\nCPUUtilization] -->|Metric > 90% for 5 mins| CW[CloudWatch Alarm\nState: ALARM]
     CW -->|Alarm State Change Event| EB[EventBridge Rule]
@@ -60,8 +61,8 @@ flowchart TD
     SSM -->|Failed or Still High| ASG[Auto Scaling Group\nSetDesiredCapacity +1]
     ASG --> SNS[Amazon SNS\nSend Alert Email]
     L -.->|Parse Error / Critical Failure| SNS
-
-
+   
+```
 
 
 
