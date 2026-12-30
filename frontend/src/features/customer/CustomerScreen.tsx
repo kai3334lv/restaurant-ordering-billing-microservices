@@ -8,6 +8,7 @@ import { startTableSession } from '../../lib/api/customer';
 import type { TableSession } from '../../lib/api/schemas';
 import { useCart } from './cart';
 import type { CustomerContext } from './context';
+import { useLiveUpdates } from './live';
 import { defaultQuery } from './menuView';
 import { Problem } from './Problem';
 
@@ -40,10 +41,12 @@ export function CustomerScreen() {
 
 function Visit({ session, tableToken }: { session: TableSession; tableToken: string }) {
   const cart = useCart(session.sessionId);
+  const connection = useLiveUpdates(session.sessionId);
   const [menuQuery, setMenuQuery] = useState(defaultQuery);
   const context: CustomerContext = {
     session,
     cart,
+    connection,
     menuQuery,
     setMenuQuery,
     base: `/t/${encodeURIComponent(tableToken)}`,

@@ -1,44 +1,34 @@
-// The confirmation: the order number and what was ordered, loaded from the backend.
+// One order: its number, how far it has got, and what was ordered. It updates by itself.
 
-import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
-import {
-  ButtonLink,
-  EmptyState,
-  ScreenLayout,
-  Spinner,
-  StatusBadge,
-  type StatusTone,
-} from '../../design-system';
+import { ButtonLink, EmptyState, ScreenLayout, Spinner, StatusBadge } from '../../design-system';
 import { errorCode } from '../../lib/api';
-import { getOrder } from '../../lib/api/customer';
-import type { OrderStatus } from '../../lib/api/schemas';
+import type { Order } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { CancelOrder } from './CancelOrder';
 import { useCustomer } from './context';
+import { OrderProgress } from './OrderProgress';
+import { isFinished, statuses } from './orderStatus';
 import { Problem } from './Problem';
+import { useOrder } from './queries';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
 
-const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
-  PLACED: { label: 'Waiting for the kitchen to accept', tone: 'neutral' },
-  ACCEPTED: { label: 'Accepted by the kitchen', tone: 'active' },
-  PREPARING: { label: 'Being prepared', tone: 'active' },
-  READY: { label: 'Ready', tone: 'done' },
-  SERVED: { label: 'Served', tone: 'done' },
-  REJECTED: { label: 'Not accepted by the kitchen', tone: 'danger' },
-  CANCELLED: { label: 'Cancelled', tone: 'danger' },
+const clockTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+const opening: Partial<Record<Order['status'], string>> = {
+  REJECTED: 'was not accepted.',
+  CANCELLED: 'was cancelled.',
 };
 
 export function OrderPage() {
   const { orderId = '' } = useParams();
-  const { session, base } = useCustomer();
-  const { sessionId } = session;
+  const { session, base, connection } = useCustomer();
   const { currency } = session.restaurant;
-  const query = useQuery({
-    queryKey: ['customer', 'order', sessionId, orderId],
-    queryFn: ({ signal }) => getOrder(sessionId, orderId, signal),
-  });
+  const query = useOrder(orderId);
   const order = query.data;
+  const cooking = order?.status === 'ACCEPTED' || order?.status === 'PREPARING';
 
   return (
     <ScreenLayout title={order ? `Order ${order.orderNumber}` : 'Your order'} width="narrow">
@@ -53,10 +43,23 @@ export function OrderPage() {
       {order && (
         <>
           <p>
-            Your order for <strong>table {order.tableLabel}</strong> has been placed.
+            Your order for <strong>table {order.tableLabel}</strong>{' '}
+            {opening[order.status] ?? 'has been placed.'}
           </p>
-          <StatusBadge {...statuses[order.status]} />
+          {/* Read out by screen readers when it changes. */}
+          <div role="status">
+            <StatusBadge {...statuses[order.status]} />
+          </div>
           {order.statusReason && <p>{order.statusReason}</p>}
+          {cooking && order.estimatedReadyAt && (
+            <p>Expected to be ready around {clockTime(order.estimatedReadyAt)}.</p>
+          )}
+          <OrderProgress status={order.status} />
+          {connection === 'paused' && !isFinished(order.status) && (
+            <p className={styles.muted}>
+              Live updates are paused. This page checks every 15 seconds.
+            </p>
+          )}
           <ul className={styles.summary}>
             {order.lines.map((line, index) => (
               <li key={index} className={styles.totalRow}>
@@ -74,6 +77,7 @@ export function OrderPage() {
           </ul>
           {order.specialInstructions && <p>Instructions: {order.specialInstructions}</p>}
           <Totals totals={order} currency={currency} />
+          <CancelOrder order={order} />
         </>
       )}
       <ButtonLink to={base} variant="secondary">

@@ -61,8 +61,8 @@ test('a price changed while ordering has to be confirmed', async ({ page }) => {
 
   await page.getByText('Test controls').click();
   await page.getByRole('button', { name: 'Raise prices by ₹10' }).click();
-  await page.getByRole('button', { name: 'Place order' }).click();
 
+  // The change is announced, so the customer is told before tapping.
   await expect(page.getByRole('alert')).toContainText('Prices have changed');
   await expect(page.getByText('₹231.00').first()).toBeVisible();
   await check(page);

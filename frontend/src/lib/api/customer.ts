@@ -1,5 +1,5 @@
 // Customer API calls. Only proposed: see docs/customer-api-proposal.md.
-import type { z } from 'zod';
+import { z } from 'zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import {
@@ -76,4 +76,20 @@ export async function getOrder(
 ): Promise<Order> {
   const path = `${sessionPath(sessionId)}/orders/${encodeURIComponent(orderId)}`;
   return parse(orderSchema, await apiRequest(path, { signal }));
+}
+
+export async function getOrders(sessionId: string, signal?: AbortSignal): Promise<Order[]> {
+  const data = await apiRequest(`${sessionPath(sessionId)}/orders`, { signal });
+  return parse(z.object({ orders: z.array(orderSchema) }), data).orders;
+}
+
+/** `expectedVersion` makes the backend refuse if the order has changed since the phone read it. */
+export async function cancelOrder(
+  sessionId: string,
+  orderId: string,
+  expectedVersion: number,
+): Promise<Order> {
+  const path = `${sessionPath(sessionId)}/orders/${encodeURIComponent(orderId)}/cancel`;
+  const data = await apiRequest(path, { method: 'POST', body: { expectedVersion } });
+  return parse(orderSchema, data);
 }

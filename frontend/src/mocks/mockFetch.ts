@@ -1,6 +1,15 @@
 // Pretend backend. Table codes: demo, demo-closed, demo-inactive.
 import type { TableSession } from '../lib/api/schemas';
-import { createOrder, currentMenu, findOrder, limits, quote, Refusal } from './mockOrders';
+import {
+  cancelOrder,
+  createOrder,
+  currentMenu,
+  findOrder,
+  limits,
+  listOrders,
+  quote,
+  Refusal,
+} from './mockOrders';
 import { sampleRestaurant } from './sampleData';
 
 export const MOCK_BASE_URL = '/api';
@@ -55,8 +64,14 @@ function visit(method: string, sessionId: string, path: string, init?: RequestIn
     const key = new Headers(init?.headers).get('Idempotency-Key');
     return json(createOrder(sessionId, session.acceptingOrders, key, rawBody), 201);
   }
+  if (method === 'GET' && path === 'orders') return json(listOrders(sessionId));
   const order = /^orders\/([^/]+)$/.exec(path);
   if (method === 'GET' && order) return json(findOrder(sessionId, order[1]!));
+  const cancel = /^orders\/([^/]+)\/cancel$/.exec(path);
+  if (method === 'POST' && cancel) {
+    const { expectedVersion } = JSON.parse(rawBody) as { expectedVersion?: unknown };
+    return json(cancelOrder(sessionId, cancel[1]!, expectedVersion));
+  }
 
   return failure(404, 'NOT_FOUND');
 }

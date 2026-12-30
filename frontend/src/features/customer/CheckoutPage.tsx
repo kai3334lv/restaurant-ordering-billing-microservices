@@ -11,7 +11,7 @@ import { toCartItems } from './cart';
 import { useCustomer } from './context';
 import { newQuote, orderMessage } from './orderErrors';
 import { forgetAttempt, orderAttempt, wasRefused, type OrderAttempt } from './pendingOrder';
-import { menuKey, quoteKey, useQuote } from './queries';
+import { menuKey, orderKey, quoteKey, useQuote } from './queries';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
 
@@ -20,8 +20,14 @@ export function CheckoutPage() {
   const { sessionId } = session;
   const { currency, acceptingOrders } = session.restaurant;
   const items = toCartItems(cart.lines);
-  const quote = useQuote(sessionId, items);
+  const quote = useQuote(items);
   const [instructions, setInstructions] = useState('');
+  // The first total shown here, to point out a price that changes while the customer is looking.
+  const [firstTotal, setFirstTotal] = useState<number>();
+  if (firstTotal === undefined && quote.data && !quote.isPlaceholderData) {
+    setFirstTotal(quote.data.total);
+  }
+  const totalChanged = firstTotal !== undefined && quote.data?.total !== firstTotal;
   const instructionsId = useId();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -33,7 +39,7 @@ export function CheckoutPage() {
     mutationFn: (attempt: OrderAttempt) => placeOrder(sessionId, attempt.order, attempt.key),
     onSuccess: async (placed) => {
       forgetAttempt(sessionId);
-      queryClient.setQueryData(['customer', 'order', sessionId, placed.id], placed);
+      queryClient.setQueryData(orderKey(sessionId, placed.id), placed);
       // Leave first, then empty the cart, so that "your cart is empty" never flashes up.
       await navigate(`${base}/orders/${encodeURIComponent(placed.id)}`, { replace: true });
       cart.clear();
@@ -58,8 +64,12 @@ export function CheckoutPage() {
   const cartProblem = ['ITEM_UNAVAILABLE', 'INVALID_OPTIONS'].includes(
     errorCode(quote.error) ?? '',
   );
-  if ((cart.lines.length === 0 || cartProblem) && order.isIdle) {
-    return <Navigate to={`${base}/cart`} replace />;
+  // Not while an order is being sent: its own handling decides where to go.
+  if ((cart.lines.length === 0 || cartProblem) && !order.isPending && !order.isSuccess) {
+    const notice = cartProblem
+      ? 'Something in your cart has changed or sold out. Nothing was ordered.'
+      : undefined;
+    return <Navigate to={`${base}/cart`} replace state={{ notice }} />;
   }
 
   const submit = () => {
@@ -130,6 +140,12 @@ export function CheckoutPage() {
 
       <p className={styles.muted}>Your order goes to the kitchen now. You pay afterwards.</p>
       {!acceptingOrders && <p role="status">The restaurant is not taking orders right now.</p>}
+      {totalChanged && !order.isError && (
+        <p className={styles.error} role="alert">
+          <span aria-hidden="true">⚠ </span>
+          Prices have changed. Check the new total before you order.
+        </p>
+      )}
       {order.isError && errorCode(order.error) !== 'ITEM_UNAVAILABLE' && (
         <p className={styles.error} role="alert">
           <span aria-hidden="true">⚠ </span>

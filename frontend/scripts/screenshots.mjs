@@ -31,6 +31,21 @@ async function addBiryani(page) {
   await page.getByRole('button', { name: 'Add to cart' }).click();
 }
 
+async function placeOrder(page) {
+  await addBiryani(page);
+  await page.getByRole('link', { name: /View cart/ }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await page.getByRole('heading', { level: 1, name: /Order \d+/ }).waitFor();
+}
+
+/** Presses the test button that imitates the kitchen moving the order along. */
+async function kitchenMovesOn(page) {
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: /move latest order/ }).click();
+  await page.getByText('Test controls').click();
+}
+
 /** name, address, screen size, and anything to do on the page before the picture. */
 const shots = [
   ['customer-menu', '/t/demo', phone],
@@ -64,16 +79,26 @@ const shots = [
       await page.getByText('Total', { exact: true }).waitFor();
     },
   ],
+  ['customer-order', '/t/demo/dish/chicken-biryani', phone, placeOrder],
   [
-    'customer-order',
+    'customer-tracking',
     '/t/demo/dish/chicken-biryani',
     phone,
     async (page) => {
-      await addBiryani(page);
-      await page.getByRole('link', { name: /View cart/ }).click();
-      await page.getByRole('link', { name: 'Go to checkout' }).click();
-      await page.getByRole('button', { name: 'Place order' }).click();
-      await page.getByRole('heading', { level: 1, name: /Order \d+/ }).waitFor();
+      await placeOrder(page);
+      await kitchenMovesOn(page);
+      await kitchenMovesOn(page);
+      await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
+    },
+  ],
+  [
+    'customer-cancel',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await placeOrder(page);
+      await page.getByRole('button', { name: 'Cancel order' }).click();
+      await page.getByRole('dialog').waitFor();
     },
   ],
   ['kitchen', '/kitchen', desktop],

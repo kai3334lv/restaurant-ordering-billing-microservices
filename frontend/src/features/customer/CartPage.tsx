@@ -31,8 +31,8 @@ export function CartPage() {
   const { session, cart, base } = useCustomer();
   const { sessionId } = session;
   const { currency, acceptingOrders } = session.restaurant;
-  const menu = useMenu(sessionId);
-  const quote = useQuote(sessionId, toCartItems(cart.lines));
+  const menu = useMenu();
+  const quote = useQuote(toCartItems(cart.lines));
   const queryClient = useQueryClient();
   const notice = (useLocation().state as { notice?: string } | null)?.notice;
 

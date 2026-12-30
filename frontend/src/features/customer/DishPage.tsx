@@ -22,8 +22,8 @@ import styles from './Order.module.css';
 
 export function DishPage() {
   const { itemId } = useParams();
-  const { session, base } = useCustomer();
-  const menu = useMenu(session.sessionId);
+  const { base } = useCustomer();
+  const menu = useMenu();
   const item = menu.data?.items.find((dish) => dish.id === itemId);
 
   return (
@@ -103,7 +103,8 @@ function DishForm({ item }: { item: MenuItem }) {
                     type={single ? 'radio' : 'checkbox'}
                     name={group.id}
                     checked={chosen}
-                    disabled={!option.available || (!single && full && !chosen)}
+                    // A choice that sells out while ticked can still be unticked.
+                    disabled={!chosen && (!option.available || (!single && full))}
                     onChange={() => setChoices((old) => toggle(old, group, option.id))}
                   />
                   <span className={styles.grow}>{option.name}</span>

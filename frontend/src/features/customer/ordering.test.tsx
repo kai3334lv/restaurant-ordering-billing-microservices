@@ -8,8 +8,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
+import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
-import { readState, testControls } from '../../mocks/mockStore';
+import { readState } from '../../mocks/mockStore';
 
 function open(path: string, fetchFn: typeof fetch = mockFetch) {
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn });
@@ -48,8 +49,12 @@ async function goToCheckout(user: UserEvent) {
 
 const placeOrder = async (user: UserEvent) => user.click(await button('Place order'));
 
+/** A request that creates an order, as opposed to one that lists them. */
+const isOrderPost = (url: Parameters<typeof fetch>[0], init?: RequestInit) =>
+  init?.method === 'POST' && String(url).endsWith('/orders');
+
 const orderPosts = (spy: ReturnType<typeof vi.fn<typeof fetch>>) =>
-  spy.mock.calls.filter(([url]) => String(url).endsWith('/orders'));
+  spy.mock.calls.filter(([url, init]) => isOrderPost(url, init));
 
 describe('ordering', () => {
   it('requires the mandatory choices, then orders with the backend total', async () => {
@@ -126,7 +131,7 @@ describe('ordering', () => {
     let lose = true;
     const unreliable = vi.fn<typeof fetch>(async (input, init) => {
       const response = await mockFetch(input, init);
-      if (lose && String(input).endsWith('/orders')) {
+      if (lose && isOrderPost(input, init)) {
         lose = false;
         throw new TypeError('connection lost');
       }

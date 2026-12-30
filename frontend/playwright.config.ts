@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Own ports, so tests never collide with a running `npm run dev`.
 const production = 'http://localhost:4174';
 const development = 'http://localhost:5174';
+/** The customer's screens, run on both kinds of phone. */
+const phoneTests = ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts', 'tracking.spec.ts'];
 
 export default defineConfig({
   testDir: 'e2e',
@@ -17,16 +19,8 @@ export default defineConfig({
       testMatch: ['screens.spec.ts', 'components.spec.ts'],
       use: devices['Desktop Chrome'],
     },
-    {
-      name: 'iphone',
-      testMatch: ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts'],
-      use: devices['iPhone 13'],
-    },
-    {
-      name: 'android',
-      testMatch: ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts'],
-      use: devices['Pixel 7'],
-    },
+    { name: 'iphone', testMatch: phoneTests, use: devices['iPhone 13'] },
+    { name: 'android', testMatch: phoneTests, use: devices['Pixel 7'] },
     {
       name: 'tv',
       testMatch: 'tv.spec.ts',

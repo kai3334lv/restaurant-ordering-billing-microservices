@@ -139,3 +139,25 @@ export function findOrder(sessionId: string, orderId: string) {
   if (!order) throw new Refusal(404, 'NOT_FOUND');
   return order;
 }
+
+export const listOrders = (sessionId: string) => ({
+  orders: readState().orders.filter((order) => order.sessionId === sessionId),
+});
+
+/** Allowed only before the kitchen accepts, and only if the phone's copy is up to date. */
+export function cancelOrder(sessionId: string, orderId: string, expectedVersion: unknown) {
+  const order = findOrder(sessionId, orderId);
+  if (order.status !== 'PLACED') throw new Refusal(409, 'ORDER_NOT_CANCELLABLE');
+  if (order.version !== expectedVersion) throw new Refusal(409, 'VERSION_CONFLICT');
+
+  const cancelled = {
+    ...order,
+    status: 'CANCELLED' as const,
+    statusReason: 'Cancelled by you.',
+    version: order.version + 1,
+  };
+  changeState((state) => {
+    state.orders = state.orders.map((other) => (other.id === orderId ? cancelled : other));
+  });
+  return cancelled;
+}

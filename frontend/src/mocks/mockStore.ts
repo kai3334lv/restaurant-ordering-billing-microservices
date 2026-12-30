@@ -28,9 +28,4 @@ export function changeState(change: (state: MockState) => void): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-/** The test buttons. They imitate the restaurant changing its menu while a customer orders. */
-export const testControls = {
-  raisePrices: () => changeState((state) => void (state.priceRise += 1000)),
-  sellOutPaneerTikka: () => changeState((state) => void state.soldOut.push('paneer-tikka')),
-  reset: () => localStorage.removeItem(STORAGE_KEY),
-};
+export const resetState = () => localStorage.removeItem(STORAGE_KEY);
