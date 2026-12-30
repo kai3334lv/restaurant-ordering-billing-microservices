@@ -1,5 +1,18 @@
-// Made-up sample data, not a real restaurant.
+// Made-up sample data, not a real restaurant. Photo authors are listed in docs/photo-credits.md.
 import type { Menu, MenuItem, TableSession } from '../lib/api/schemas';
+import paneerTikkaPhoto from './photos/paneer-tikka.jpg';
+import chilliChickenPhoto from './photos/chilli-chicken.jpg';
+import dalMakhaniPhoto from './photos/dal-makhani.jpg';
+import butterChickenPhoto from './photos/butter-chicken.jpg';
+import vegBiryaniPhoto from './photos/veg-biryani.jpg';
+import chickenBiryaniPhoto from './photos/chicken-biryani.jpg';
+import gulabJamunPhoto from './photos/gulab-jamun.jpg';
+import kulfiPhoto from './photos/kulfi.jpg';
+import lassiPhoto from './photos/lassi.jpg';
+import limeSodaPhoto from './photos/lime-soda.jpg';
+import palakPaneerPhoto from './photos/palak-paneer.jpg';
+import paneerBiryaniPhoto from './photos/paneer-biryani.jpg';
+import springRollsPhoto from './photos/spring-rolls.jpg';
 
 /** A simple drawn placeholder, so that image layout can be checked without real photos. */
 function picture(background: string, foreground: string): string {
@@ -82,17 +95,18 @@ export const sampleMenu: Menu = {
   items: [
     dish({
       id: 'paneer-tikka',
+      imageUrl: paneerTikkaPhoto,
       categoryId: 'starters',
       name: 'Paneer Tikka',
       description: 'Char-grilled cottage cheese with peppers and onion.',
       price: 22000,
       diet: 'VEG',
-      imageUrl: picture('#b7ad76', '#f9f6f1'),
       featured: true,
       optionGroups: [spice],
     }),
     dish({
       id: 'chilli-chicken',
+      imageUrl: chilliChickenPhoto,
       categoryId: 'starters',
       name: 'Chilli Chicken',
       description: 'Crisp chicken tossed with green chilli and garlic.',
@@ -102,7 +116,17 @@ export const sampleMenu: Menu = {
       optionGroups: [spice],
     }),
     dish({
+      id: 'spring-rolls',
+      imageUrl: springRollsPhoto,
+      categoryId: 'starters',
+      name: 'Veg Spring Rolls',
+      description: 'Crisp rolls filled with vegetables.',
+      price: 18000,
+      diet: 'VEG',
+    }),
+    dish({
       id: 'dal-makhani',
+      imageUrl: dalMakhaniPhoto,
       categoryId: 'mains',
       name: 'Dal Makhani',
       description: 'Black lentils simmered slowly with butter.',
@@ -113,18 +137,29 @@ export const sampleMenu: Menu = {
     }),
     dish({
       id: 'butter-chicken',
+      imageUrl: butterChickenPhoto,
       categoryId: 'mains',
       name: 'Butter Chicken',
       description: 'Tomato and butter gravy with tandoori chicken.',
       price: 32000,
       diet: 'NON_VEG',
       dietaryTags: ['Contains dairy', 'Contains nuts'],
-      imageUrl: picture('#d07e42', '#f9f6f1'),
       featured: true,
       optionGroups: [portion],
     }),
     dish({
+      id: 'palak-paneer',
+      imageUrl: palakPaneerPhoto,
+      categoryId: 'mains',
+      name: 'Palak Paneer',
+      description: 'Cottage cheese in spinach gravy.',
+      price: 25000,
+      diet: 'VEG',
+      dietaryTags: ['Contains dairy'],
+    }),
+    dish({
       id: 'veg-biryani',
+      imageUrl: vegBiryaniPhoto,
       categoryId: 'biryani',
       name: 'Vegetable Biryani',
       description: 'Fragrant rice layered with seasonal vegetables.',
@@ -134,6 +169,7 @@ export const sampleMenu: Menu = {
     }),
     dish({
       id: 'chicken-biryani',
+      imageUrl: chickenBiryaniPhoto,
       categoryId: 'biryani',
       name: 'Chicken Biryani',
       description: 'Slow-cooked rice and chicken, served with raita.',
@@ -143,7 +179,18 @@ export const sampleMenu: Menu = {
       optionGroups: [portion, spice, addOns],
     }),
     dish({
+      id: 'paneer-biryani',
+      imageUrl: paneerBiryaniPhoto,
+      categoryId: 'biryani',
+      name: 'Paneer Biryani',
+      description: 'Saffron rice with paneer and vegetables.',
+      price: 27000,
+      diet: 'VEG',
+      dietaryTags: ['Contains dairy'],
+    }),
+    dish({
       id: 'gulab-jamun',
+      imageUrl: gulabJamunPhoto,
       categoryId: 'desserts',
       name: 'Gulab Jamun',
       description: 'Two warm milk dumplings in syrup.',
@@ -152,6 +199,7 @@ export const sampleMenu: Menu = {
     }),
     dish({
       id: 'kulfi',
+      imageUrl: kulfiPhoto,
       categoryId: 'desserts',
       name: 'Pistachio Kulfi',
       description: null,
@@ -162,6 +210,7 @@ export const sampleMenu: Menu = {
     }),
     dish({
       id: 'lime-soda',
+      imageUrl: limeSodaPhoto,
       categoryId: 'drinks',
       name: 'Fresh Lime Soda',
       description: 'Sweet, salted or both.',
@@ -170,9 +219,10 @@ export const sampleMenu: Menu = {
     }),
     dish({
       id: 'lassi',
+      imageUrl: lassiPhoto,
       categoryId: 'drinks',
-      name: 'Mango Lassi',
-      description: 'Chilled yoghurt and mango.',
+      name: 'Sweet Lassi',
+      description: 'Chilled sweet yoghurt drink.',
       price: 12000,
       diet: 'VEG',
       dietaryTags: ['Contains dairy'],

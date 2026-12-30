@@ -1,0 +1,117 @@
+// Bills and money: what came in today, what is still owed, and refunds.
+
+import { useState } from 'react';
+import { EmptyState, StatusBadge, type StatusTone } from '../../design-system';
+import { getOwnerBills, markBillPaid, refundBill } from '../../lib/api/owner';
+import type { Bill, OwnerBill } from '../../lib/api/schemas';
+import { formatMoney } from '../../shared/money';
+import { Confirm, Loaded, Quiet, useOwnerData, type Question } from './common';
+import styles from './Owner.module.css';
+
+const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
+  UNPAID: { label: 'Not paid', tone: 'neutral' },
+  PENDING: { label: 'Waiting', tone: 'active' },
+  PAID: { label: 'Paid', tone: 'done' },
+  PARTIALLY_REFUNDED: { label: 'Partly refunded', tone: 'danger' },
+  REFUNDED: { label: 'Refunded', tone: 'danger' },
+};
+
+const owing = (bill: OwnerBill) => bill.status === 'UNPAID' || bill.status === 'PENDING';
+const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
+
+/** Money kept from a paid bill: its total less what has gone back. */
+const kept = (bill: OwnerBill) =>
+  bill.total -
+  sum(bill.refunds.filter((one) => one.status === 'SUCCEEDED').map((one) => one.amount));
+
+const isToday = (time: string) => new Date(time).toDateString() === new Date().toDateString();
+
+export function MoneyTab({ currency }: { currency: string }) {
+  const query = useOwnerData('bills', getOwnerBills);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const money = (amount: number) => formatMoney(amount, currency);
+
+  const row = (bill: OwnerBill) => {
+    const asked = sum(
+      bill.refunds.filter((one) => one.status === 'REQUESTED').map((one) => one.amount),
+    );
+    const refundable = asked || (bill.status === 'PAID' ? bill.total : 0);
+    return (
+      <li key={bill.id} className={styles.item}>
+        <div className={styles.main}>
+          <p className={styles.name}>
+            Table {bill.tableLabel} · {money(bill.total)}
+          </p>
+          <p className={styles.muted}>
+            {bill.lines.map((line) => `${line.quantity} × ${line.name}`).join(', ')}
+          </p>
+          {asked > 0 && <p className={styles.error}>Refund asked for: {money(asked)}</p>}
+        </div>
+        <div className={styles.actions}>
+          <StatusBadge {...statuses[bill.status]} />
+          {owing(bill) && (
+            <Quiet
+              // Starts with the visible words, so that voice control finds the button by them.
+              label={`Mark as paid: table ${bill.tableLabel}, ${money(bill.total)}`}
+              onClick={() =>
+                setQuestion({
+                  title: 'Has the money arrived?',
+                  message: `${money(bill.total)} from table ${bill.tableLabel}. Check it before marking the bill as paid.`,
+                  answer: 'Mark as paid',
+                  run: () => markBillPaid(bill.id),
+                })
+              }
+            >
+              Mark as paid
+            </Quiet>
+          )}
+          {refundable > 0 && (
+            <Quiet
+              danger
+              label={`Refund ${money(refundable)} to table ${bill.tableLabel}`}
+              onClick={() =>
+                setQuestion({
+                  title: `Refund ${money(refundable)}?`,
+                  message: `Table ${bill.tableLabel}. This cannot be undone.`,
+                  answer: 'Refund',
+                  run: () => refundBill(bill.id),
+                })
+              }
+            >
+              Refund
+            </Quiet>
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <Loaded query={query}>
+      {({ bills }) => (
+        <>
+          <dl className={styles.figures}>
+            <div>
+              <dt className={styles.muted}>Received today</dt>
+              <dd className={styles.figure}>
+                {money(sum(bills.filter((b) => !owing(b) && isToday(b.createdAt)).map(kept)))}
+              </dd>
+            </div>
+            <div>
+              <dt className={styles.muted}>Still to collect</dt>
+              <dd className={styles.figure}>
+                {money(sum(bills.filter(owing).map((bill) => bill.total)))}
+              </dd>
+            </div>
+          </dl>
+          {bills.length === 0 ? (
+            <EmptyState title="No bills yet" />
+          ) : (
+            <ul className={styles.list}>{bills.map(row)}</ul>
+          )}
+          <Confirm question={question} onClose={() => setQuestion(null)} />
+        </>
+      )}
+    </Loaded>
+  );
+}

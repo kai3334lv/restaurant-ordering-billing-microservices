@@ -70,6 +70,28 @@ export const menuSchema = z.object({
   items: z.array(menuItemSchema),
 });
 
+// The owner sees every dish, including the ones taken off for today.
+export const ownerDishSchema = menuItemSchema.extend({ onToday: z.boolean() });
+
+export const ownerMenuSchema = z.object({
+  categories: menuSchema.shape.categories,
+  items: z.array(ownerDishSchema),
+});
+
+/** What the owner types in to add or change a dish. */
+export const dishInputSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  categoryId: z.string().min(1),
+  price: money.positive(),
+  diet: z.enum(['VEG', 'NON_VEG']),
+  description: z.string().max(200).nullable(),
+  imageUrl: imageUrl.nullable(),
+});
+
+export type OwnerDish = z.infer<typeof ownerDishSchema>;
+export type OwnerMenu = z.infer<typeof ownerMenuSchema>;
+export type DishInput = z.infer<typeof dishInputSchema>;
+
 // What the customer wants to buy. The phone sends no prices: the backend works them out.
 export const cartItemSchema = z.object({
   menuItemId: z.string().min(1),
@@ -184,3 +206,37 @@ export interface NewOrder {
 }
 export type Menu = z.infer<typeof menuSchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
+
+// The rest of the owner's side. The kitchen alone changes `status`; a "Hurry Up" only adds a time.
+export const ownerOrderSchema = orderSchema.extend({ hurriedAt: z.string().nullable() });
+export const ownerBillSchema = billSchema.extend({ tableLabel: z.string() });
+
+export const tableSchema = z.object({
+  id: z.string().min(1),
+  label: z.string(),
+  /** The secret part of the address in the table's QR code. */
+  token: z.string().min(1),
+});
+
+export const settingsSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  address: z.string().max(200).nullable(),
+  openingHours: z.string().max(100).nullable(),
+  acceptingOrders: z.boolean(),
+  instagramUrl: webUrl.nullable(),
+  googleReviewUrl: webUrl.nullable(),
+});
+
+export const staffRoleSchema = z.enum(['MANAGER', 'KITCHEN']);
+export const staffSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(60),
+  role: staffRoleSchema,
+});
+
+export type OwnerOrder = z.infer<typeof ownerOrderSchema>;
+export type OwnerBill = z.infer<typeof ownerBillSchema>;
+export type Table = z.infer<typeof tableSchema>;
+export type Settings = z.infer<typeof settingsSchema>;
+export type StaffRole = z.infer<typeof staffRoleSchema>;
+export type Staff = z.infer<typeof staffSchema>;

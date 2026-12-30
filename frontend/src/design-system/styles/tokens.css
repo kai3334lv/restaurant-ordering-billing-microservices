@@ -9,6 +9,10 @@
   --palette-red: #a8332a;
   --palette-red-light: #f08a7d;
   --palette-forest-soft: #50524e;
+  /* Green is only for the veg symbol and switches that are on. */
+  --palette-green: #2e7d32;
+  --color-veg: var(--palette-green);
+  --color-non-veg: var(--palette-red);
 
   /* Light theme (customer, kitchen, owner) */
   --color-background: var(--palette-oatmilk);

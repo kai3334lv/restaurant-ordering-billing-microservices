@@ -1,26 +1,19 @@
 // Pretend prices and orders.
 import { cartItemSchema, type CartItem, type Menu, type NewOrder } from '../lib/api/schemas';
 import { changeBill, findBill, flagRefund, openBillId } from './mockBills';
+import { currentMenu } from './mockMenu';
 import { Refusal } from './mockRefusal';
 import { changeState, readState } from './mockStore';
-import { sampleMenu } from './sampleData';
 
 export const limits = { maxQuantity: 20, maxNoteLength: 200, maxInstructionsLength: 500 };
+
+export interface Visit {
+  sessionId: string;
+  tableLabel: string;
+  acceptingOrders: boolean;
+}
 /** An invented tax rate, only so that the screens have a tax line to show. */
 const TAX_PERCENT = 5;
-
-/** The menu as it stands now, including changes made with the test buttons. */
-export function currentMenu(): Menu {
-  const { priceRise, soldOut } = readState();
-  return {
-    ...sampleMenu,
-    items: sampleMenu.items.map((item) => ({
-      ...item,
-      price: item.price + priceRise,
-      available: item.available && !soldOut.includes(item.id),
-    })),
-  };
-}
 
 function priceLine(menu: Menu, item: CartItem) {
   const dish = menu.items.find((candidate) => candidate.id === item.menuItemId);
@@ -75,8 +68,7 @@ export function quote(items: unknown) {
 }
 
 export function createOrder(
-  sessionId: string,
-  acceptingOrders: boolean,
+  { sessionId, tableLabel, acceptingOrders }: Visit,
   key: string | null,
   rawBody: string,
 ) {
@@ -106,7 +98,7 @@ export function createOrder(
     sessionId,
     id: `order-${number}`,
     orderNumber: number,
-    tableLabel: 'T04',
+    tableLabel,
     status: 'PLACED' as const,
     statusReason: null,
     estimatedReadyAt: null,
@@ -136,8 +128,13 @@ export const listOrders = (sessionId: string) => ({
   orders: readState().orders.filter((order) => order.sessionId === sessionId),
 });
 
-/** Allowed only before the kitchen accepts, and only if the phone's copy is up to date. */
-export function cancelOrder(sessionId: string, orderId: string, expectedVersion: unknown) {
+/** Allowed only before the kitchen accepts, and only if the screen's copy is up to date. */
+export function cancelOrder(
+  sessionId: string,
+  orderId: string,
+  expectedVersion: unknown,
+  reason = 'Cancelled by you.',
+) {
   const order = findOrder(sessionId, orderId);
   if (order.status !== 'PLACED') throw new Refusal(409, 'ORDER_NOT_CANCELLABLE');
   if (order.version !== expectedVersion) throw new Refusal(409, 'VERSION_CONFLICT');
@@ -149,7 +146,7 @@ export function cancelOrder(sessionId: string, orderId: string, expectedVersion:
   const cancelled = {
     ...order,
     status: 'CANCELLED' as const,
-    statusReason: 'Cancelled by you.',
+    statusReason: reason,
     version: order.version + 1,
   };
   changeState((state) => {

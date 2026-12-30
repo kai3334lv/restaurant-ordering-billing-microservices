@@ -1,10 +1,9 @@
-// One dish on the menu: picture, name, veg or non-veg, description and price.
+// One dish on the menu, two to a row: picture beside the name, veg symbol at the bottom right.
 
 import { Link } from 'react-router';
-import { Card, StatusBadge } from '../../design-system';
+import { Card, DietMark, StatusBadge } from '../../design-system';
 import type { MenuItem } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
-import { dietLabels } from './diet';
 import styles from './DishCard.module.css';
 
 interface DishCardProps {
@@ -18,34 +17,30 @@ interface DishCardProps {
 
 /** The whole card can be tapped; the link itself is the dish name. */
 export function DishCard({ item, currency, headingLevel, to }: DishCardProps) {
-  const diet = dietLabels[item.diet];
   const Heading = `h${headingLevel}` as const;
 
   return (
     <Card className={styles.card}>
-      {item.imageUrl ? (
-        <img className={styles.image} src={item.imageUrl} alt="" loading="lazy" />
-      ) : (
-        <span className={styles.image} aria-hidden="true">
-          {item.name.charAt(0)}
-        </span>
-      )}
-      <div className={styles.body}>
+      <div className={styles.head}>
+        {item.imageUrl ? (
+          <img className={styles.image} src={item.imageUrl} alt="" loading="lazy" />
+        ) : (
+          // No photo yet: an empty plate.
+          <span className={`${styles.image} ${styles.plate}`} aria-hidden="true" />
+        )}
         <Heading className={styles.name}>
           <Link className={styles.link} to={to}>
             {item.name}
           </Link>
         </Heading>
-        <p className={styles.meta}>
-          <span aria-hidden="true">{diet.mark}</span> {diet.label}
-          {item.optionGroups.length > 0 && ' · Customisable'}
-        </p>
-        {item.description && <p className={styles.description}>{item.description}</p>}
-        {item.dietaryTags.length > 0 && (
-          <p className={styles.meta}>{item.dietaryTags.join(' · ')}</p>
-        )}
+      </div>
+      {item.description && <p className={styles.description}>{item.description}</p>}
+      {item.optionGroups.length > 0 && <p className={styles.meta}>Customisable</p>}
+      {item.dietaryTags.length > 0 && <p className={styles.meta}>{item.dietaryTags.join(' · ')}</p>}
+      {!item.available && <StatusBadge label="Sold out" />}
+      <div className={styles.foot}>
         <p className={styles.price}>{formatMoney(item.price, currency)}</p>
-        {!item.available && <StatusBadge label="Sold out" />}
+        <DietMark diet={item.diet} />
       </div>
     </Card>
   );

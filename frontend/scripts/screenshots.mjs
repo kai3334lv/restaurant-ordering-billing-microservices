@@ -66,9 +66,23 @@ async function payInCash(page) {
   await page.getByRole('region', { name: 'Receipt' }).waitFor();
 }
 
-/** name, address, screen size, and anything to do on the page before the picture. */
+/** Orders something, so that there is an order and a bill, then opens one tab of the dashboard. */
+const ownerTab = (tab, ready) => async (page) => {
+  await placeOrder(page);
+  await page.goto(`http://localhost:${port}/owner?tab=${tab}`);
+  await ready(page).waitFor();
+};
+
+/** name, address, screen size, anything to do before the picture, and how much to take. */
 const shots = [
-  ['customer-menu', '/t/demo', phone],
+  ['customer-menu', '/t/demo', phone, undefined, 'whole page'],
+  [
+    'customer-menu-non-veg',
+    '/t/demo',
+    phone,
+    (page) => page.getByRole('switch', { name: 'Non-veg dishes' }).click(),
+    'whole page',
+  ],
   [
     'customer-search',
     '/t/demo',
@@ -124,7 +138,42 @@ const shots = [
   ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
   ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
   ['kitchen', '/kitchen', desktop],
-  ['owner', '/owner', desktop],
+  [
+    'owner-orders',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Hurry Up/ })),
+  ],
+  [
+    'owner-menu',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Menu', (page) => page.getByRole('button', { name: 'Add a dish' })),
+  ],
+  [
+    'owner-add-dish',
+    '/owner?tab=Menu',
+    phone,
+    (page) => page.getByRole('button', { name: 'Add a dish' }).click(),
+  ],
+  [
+    'owner-tables',
+    '/owner?tab=Tables',
+    phone,
+    (page) => page.getByRole('button', { name: 'Add table' }).waitFor(),
+  ],
+  [
+    'owner-money',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Money', (page) => page.getByText('Still to collect')),
+  ],
+  [
+    'owner-settings',
+    '/owner?tab=Settings',
+    phone,
+    (page) => page.getByRole('button', { name: 'Save details' }).waitFor(),
+  ],
   ['tv', '/display', desktop],
   ['components', '/dev/components', desktop],
 ];
@@ -134,7 +183,7 @@ await server.listen();
 const browser = await chromium.launch();
 
 try {
-  for (const [name, path, options, prepare] of shots) {
+  for (const [name, path, options, prepare, whole] of shots) {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await page.goto(`http://localhost:${port}${path}`);
@@ -142,8 +191,9 @@ try {
     // The menu arrives after the restaurant name.
     if (path === '/t/demo') await page.getByRole('region', { name: 'Menu' }).waitFor();
     await prepare?.(page);
+    await page.waitForFunction('Array.from(document.images).every((image) => image.complete)');
     await page.evaluate('window.scrollTo(0, 0)');
-    await page.screenshot({ path: `${folder}/${name}.png` });
+    await page.screenshot({ path: `${folder}/${name}.png`, fullPage: Boolean(whole) });
     await context.close();
     console.log(`saved docs/screenshots/day-${day}/${name}.png`);
   }

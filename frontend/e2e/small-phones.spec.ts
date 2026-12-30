@@ -23,6 +23,7 @@ for (const { name, width, text } of sizes) {
     await expect(page.getByRole('region', { name: 'Menu' })).toBeVisible();
     await fits(page);
 
+    await page.getByRole('switch', { name: 'Non-veg dishes' }).click();
     await page.getByRole('link', { name: 'Chicken Biryani' }).first().click();
     await page.getByRole('radio', { name: /Large/ }).check();
     await page.getByRole('radio', { name: 'Hot' }).check();

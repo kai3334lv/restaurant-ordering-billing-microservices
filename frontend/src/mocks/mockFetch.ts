@@ -1,17 +1,11 @@
-// Pretend backend. Table codes: demo, demo-closed, demo-inactive.
+// Pretend backend. Table codes: demo, demo-closed, demo-inactive, and any table the owner adds.
 import type { TableSession } from '../lib/api/schemas';
 import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
-import {
-  cancelOrder,
-  createOrder,
-  currentMenu,
-  findOrder,
-  limits,
-  listOrders,
-  quote,
-} from './mockOrders';
+import { currentMenu } from './mockMenu';
+import { cancelOrder, createOrder, findOrder, limits, listOrders, quote } from './mockOrders';
+import { ownerRequest } from './mockOwner';
 import { Refusal } from './mockRefusal';
-import { sampleRestaurant } from './sampleData';
+import { restaurant, visitById, visitFor } from './mockRestaurant';
 
 export const MOCK_BASE_URL = '/api';
 const SESSION_HOURS = 4;
@@ -26,25 +20,17 @@ function json(body: unknown, status = 200): Response {
 const failure = (status: number, code: string, details: object = {}) =>
   json({ error: { code, message: 'Mock backend error', details } }, status);
 
-// The session ID follows from the table code, so it survives a page refresh.
-const sessions: Record<string, { sessionId: string; acceptingOrders: boolean }> = {
-  demo: { sessionId: 'session-demo', acceptingOrders: true },
-  'demo-closed': { sessionId: 'session-closed', acceptingOrders: false },
-};
-
 function startSession(tableToken: unknown): Response {
   if (tableToken === 'demo-inactive') return failure(409, 'TABLE_UNAVAILABLE');
-  const found =
-    typeof tableToken === 'string' && Object.hasOwn(sessions, tableToken)
-      ? sessions[tableToken]
-      : undefined;
-  if (!found) return failure(404, 'TABLE_CODE_INVALID');
+  const visit = typeof tableToken === 'string' ? visitFor(tableToken) : undefined;
+  if (!visit) return failure(404, 'TABLE_CODE_INVALID');
 
+  // The session ID follows from the table code, so it survives a page refresh.
   const session: TableSession = {
-    sessionId: found.sessionId,
+    sessionId: visit.sessionId,
     expiresAt: new Date(Date.now() + SESSION_HOURS * 3_600_000).toISOString(),
-    table: { label: 'T04' },
-    restaurant: { ...sampleRestaurant, acceptingOrders: found.acceptingOrders },
+    table: { label: visit.tableLabel },
+    restaurant: { ...restaurant(), acceptingOrders: visit.acceptingOrders },
     paymentMethods: ['UPI', 'CARD', 'CASH'],
     limits,
   };
@@ -52,9 +38,9 @@ function startSession(tableToken: unknown): Response {
 }
 
 /** Everything under one visit: menu, quote, orders, bills and payments. */
-function visit(method: string, sessionId: string, path: string, init?: RequestInit): Response {
-  const session = Object.values(sessions).find((known) => known.sessionId === sessionId);
-  if (!session) return failure(404, 'NOT_FOUND');
+function customer(method: string, sessionId: string, path: string, init?: RequestInit): Response {
+  const visit = visitById(sessionId);
+  if (!visit) return failure(404, 'NOT_FOUND');
   const rawBody = String(init?.body ?? '{}');
 
   if (method === 'GET' && path === 'menu') return json(currentMenu());
@@ -63,7 +49,7 @@ function visit(method: string, sessionId: string, path: string, init?: RequestIn
   }
   if (method === 'POST' && path === 'orders') {
     const key = new Headers(init?.headers).get('Idempotency-Key');
-    return json(createOrder(sessionId, session.acceptingOrders, key, rawBody), 201);
+    return json(createOrder(visit, key, rawBody), 201);
   }
   if (method === 'GET' && path === 'orders') return json(listOrders(sessionId));
   const order = /^orders\/([^/]+)$/.exec(path);
@@ -87,6 +73,11 @@ function visit(method: string, sessionId: string, path: string, init?: RequestIn
   return failure(404, 'NOT_FOUND');
 }
 
+function owner(method: string, path: string, init?: RequestInit): Response {
+  const { status, data } = ownerRequest(method, path, String(init?.body ?? '{}'));
+  return data === undefined ? new Response(null, { status }) : json(data, status);
+}
+
 export const mockFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const path = url.slice(url.indexOf(`${MOCK_BASE_URL}/v1/`) + MOCK_BASE_URL.length);
@@ -98,7 +89,8 @@ export const mockFetch: typeof fetch = async (input, init) => {
       return startSession(body.tableToken);
     }
     const match = /^\/v1\/public\/table-sessions\/([^/]+)\/(.+)$/.exec(path);
-    if (match) return visit(method, match[1]!, match[2]!, init);
+    if (match) return customer(method, match[1]!, match[2]!, init);
+    if (path.startsWith('/v1/owner/')) return owner(method, path.slice('/v1/owner/'.length), init);
     return failure(404, 'NOT_FOUND');
   } catch (error) {
     if (error instanceof Refusal) return failure(error.status, error.code, error.details);

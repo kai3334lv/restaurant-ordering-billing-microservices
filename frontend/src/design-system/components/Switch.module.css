@@ -1,0 +1,60 @@
+.switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  max-width: 100%;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  /* Sideways swipes belong to the switch; up and down still scroll the page. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chosen {
+  font-weight: var(--font-weight-bold);
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 3.25rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+}
+
+.knob {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--palette-oatmilk);
+  box-shadow: var(--shadow-raised);
+  transition: transform 0.2s ease;
+}
+
+.switch[aria-checked='true'] .knob {
+  transform: translateX(1.25rem);
+}
+
+.diet .track {
+  background: var(--color-veg);
+}
+
+.diet[aria-checked='true'] .track {
+  background: var(--color-non-veg);
+}
+
+.onOff .track {
+  background: var(--color-border-strong);
+}
+
+.onOff[aria-checked='true'] .track {
+  background: var(--color-veg);
+}

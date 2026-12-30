@@ -1,5 +1,15 @@
 // What the pretend backend remembers, kept in browser storage.
-import type { Bill, Order, Payment } from '../lib/api/schemas';
+import type {
+  Bill,
+  DishInput,
+  Menu,
+  MenuItem,
+  Order,
+  Payment,
+  Settings,
+  Staff,
+  Table,
+} from '../lib/api/schemas';
 
 export interface BillRecord {
   payments: Payment[];
@@ -17,10 +27,39 @@ export interface MockState {
   /** Added to every dish price, in paise. */
   priceRise: number;
   soldOut: string[];
+  /** The owner's changes to the menu: whole new dishes, edits, removals and days off. */
+  addedDishes: MenuItem[];
+  editedDishes: Record<string, DishInput>;
+  deletedDishes: string[];
+  /** Dish ID to the date it was taken off the menu for. */
+  offDays: Record<string, string>;
+  addedCategories: Menu['categories'];
+  /** Order ID to the time the owner last pressed "Hurry Up". */
+  hurried: Record<string, string>;
+  addedTables: Table[];
+  removedTables: string[];
+  settings: Partial<Settings>;
+  staff: Staff[];
 }
 
-const STORAGE_KEY = 'mock-backend';
-const empty = (): MockState => ({ orders: [], bills: {}, keys: {}, priceRise: 0, soldOut: [] });
+export const STORAGE_KEY = 'mock-backend';
+const empty = (): MockState => ({
+  orders: [],
+  bills: {},
+  keys: {},
+  priceRise: 0,
+  soldOut: [],
+  addedDishes: [],
+  editedDishes: {},
+  deletedDishes: [],
+  offDays: {},
+  addedCategories: [],
+  hurried: {},
+  addedTables: [],
+  removedTables: [],
+  settings: {},
+  staff: [],
+});
 
 export function readState(): MockState {
   try {

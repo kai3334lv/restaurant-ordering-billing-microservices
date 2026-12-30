@@ -1,38 +1,40 @@
-.card {
+/* `div.card` wins over the padding of the plain Card. */
+div.card {
   position: relative;
   display: flex;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-2);
+  overflow-wrap: break-word;
+}
+
+/* Picture left of the name. On a very narrow phone the name drops underneath. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .image {
-  display: flex;
   flex: none;
-  align-items: center;
-  justify-content: center;
-  /* The picture stays small on narrow phones, even with large text. */
-  width: min(5rem, 22vw);
-  height: min(5rem, 22vw);
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
   object-fit: cover;
 }
 
-.body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  min-width: 0;
-  overflow-wrap: anywhere;
+.plate {
+  border: 0.5rem solid var(--color-accent);
+  border-radius: 50%;
 }
 
 .name {
+  flex: 1 1 4.375rem;
+  min-width: 0;
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 .meta {
@@ -40,12 +42,31 @@
   font-size: var(--font-size-sm);
 }
 
+/* Two lines at most, so the two cards in a row stay a similar height. */
 .description {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: var(--font-size-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: auto;
 }
 
 .price {
   font-weight: var(--font-weight-bold);
+}
+
+.foot > :last-child {
+  margin-left: auto;
 }
 
 .link {

@@ -60,6 +60,7 @@ describe('ordering', () => {
   it('requires the mandatory choices, then orders with the backend total', async () => {
     const user = userEvent.setup();
     open('/t/demo');
+    await user.click(await screen.findByRole('switch', { name: 'Non-veg dishes' }));
     await openDish(user, 'Chicken Biryani');
 
     await user.click(screen.getByRole('button', { name: 'Add to cart' }));

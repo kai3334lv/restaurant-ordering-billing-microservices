@@ -19,19 +19,20 @@ describe('menuSections', () => {
   });
 
   it('searches names and descriptions, needing every word', () => {
-    expect(names({ search: '  CHICKEN biryani ' })).toEqual(['Chicken Biryani']);
+    expect(names({ diet: 'NON_VEG', search: '  CHICKEN biryani ' })).toEqual(['Chicken Biryani']);
     expect(names({ search: 'lentils' })).toEqual(['Dal Makhani']);
   });
 
-  it('filters by diet and category together', () => {
-    expect(names({ diet: 'VEG', categoryId: 'biryani' })).toEqual(['Vegetable Biryani']);
+  it('shows veg dishes until the switch is moved to non-veg', () => {
+    expect(names({ categoryId: 'biryani' })).toEqual(['Vegetable Biryani', 'Paneer Biryani']);
+    expect(names({ diet: 'NON_VEG', categoryId: 'biryani' })).toEqual(['Chicken Biryani']);
   });
 
   it('sorts within each category without changing the source menu', () => {
     const before = sampleMenu.items.map((item) => item.id);
-    expect(names({ categoryId: 'mains', sort: 'price-high' })).toEqual([
-      'Butter Chicken',
-      'Dal Makhani',
+    expect(names({ categoryId: 'desserts', sort: 'price-high' })).toEqual([
+      'Pistachio Kulfi',
+      'Gulab Jamun',
     ]);
     expect(sampleMenu.items.map((item) => item.id)).toEqual(before);
   });
@@ -43,6 +44,7 @@ describe('menuSections', () => {
   it('counts sorting as still browsing, but not searching or filtering', () => {
     expect(isBrowsing({ ...defaultQuery, sort: 'name' })).toBe(true);
     expect(isBrowsing({ ...defaultQuery, search: 'dal' })).toBe(false);
-    expect(isBrowsing({ ...defaultQuery, diet: 'VEG' })).toBe(false);
+    expect(isBrowsing({ ...defaultQuery, categoryId: 'mains' })).toBe(false);
+    expect(isBrowsing({ ...defaultQuery, diet: 'NON_VEG' })).toBe(true);
   });
 });

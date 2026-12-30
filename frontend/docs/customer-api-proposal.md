@@ -96,6 +96,36 @@ suggestions that still need a yes:
 - Decide what happens when someone asks for their data to be deleted (get legal advice). The owner
   does not see phone numbers or emails.
 
+## Owner dashboard
+
+Proposed too. Every call needs a signed-in owner and answers only for their own restaurant.
+
+| Call                               | What it does                           |
+| ---------------------------------- | -------------------------------------- |
+| `GET /owner/orders`                | All orders, newest first               |
+| `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting  |
+| `POST /owner/orders/{id}/cancel`   | Cancel before the kitchen accepts      |
+| `GET /owner/bills`                 | All bills, with the table              |
+| `POST /owner/bills/{id}/collect`   | Staff received the money               |
+| `POST /owner/bills/{id}/refund`    | Refund what was asked for, or the bill |
+| `GET /owner/menu`                  | All dishes, with `onToday`             |
+| `POST /owner/categories`           | Add a category                         |
+| `POST /owner/dishes`               | Add a dish                             |
+| `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                |
+| `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu        |
+| `GET`, `POST /owner/tables`        | List or add tables                     |
+| `DELETE /owner/tables/{id}`        | Remove a table with nothing owing      |
+| `GET`, `PUT /owner/settings`       | Restaurant details, taking orders      |
+| `GET`, `POST /owner/staff`         | List or add staff                      |
+| `DELETE /owner/staff/{id}`         | Remove a staff member                  |
+
+- No owner call changes an order's preparation status.
+- "Today" ends at midnight in the restaurant's time zone.
+- A dish removed from the menu stays on old orders and bills.
+- Extra error codes: `NOTHING_TO_REFUND`, `TABLE_EXISTS`, `TABLE_IN_USE`, `STORAGE_FULL`.
+- Photos are sent inside the dish for now. A real backend should take uploads separately.
+- The owner calls give no currency yet, so the dashboard assumes rupees.
+
 ## The backend must check
 
 - One restaurant never sees another's data, and one customer never sees another's orders.

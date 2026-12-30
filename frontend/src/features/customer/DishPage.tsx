@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router';
 import {
   Button,
   ButtonLink,
+  DietMark,
   EmptyState,
   ScreenLayout,
   Spinner,
@@ -13,7 +14,6 @@ import {
 import type { MenuItem } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
 import { useCustomer } from './context';
-import { dietLabels } from './diet';
 import { chosenIds, isChosen, problems, toggle, type Choices } from './options';
 import { Problem } from './Problem';
 import { useMenu } from './queries';
@@ -54,7 +54,6 @@ function DishForm({ item }: { item: MenuItem }) {
   // Stops a double tap adding the dish twice before the menu has appeared.
   const added = useRef(false);
   const missing = problems(item, choices);
-  const diet = dietLabels[item.diet];
 
   const add = (event: FormEvent) => {
     event.preventDefault();
@@ -71,9 +70,9 @@ function DishForm({ item }: { item: MenuItem }) {
   return (
     <form className={styles.stack} onSubmit={add} noValidate>
       {item.imageUrl && <img className={styles.photo} src={item.imageUrl} alt="" />}
-      <p className={styles.muted}>
-        <span aria-hidden="true">{diet.mark}</span> {diet.label}
-        {item.dietaryTags.length > 0 && ` · ${item.dietaryTags.join(' · ')}`}
+      <p className={`${styles.muted} ${styles.diet}`}>
+        <DietMark diet={item.diet} />
+        {item.dietaryTags.join(' · ')}
       </p>
       {item.description && <p>{item.description}</p>}
       <p className={styles.price}>{formatMoney(item.price, currency)}</p>

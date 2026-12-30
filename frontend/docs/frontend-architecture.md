@@ -37,7 +37,8 @@ What has been decided for the frontend.
 ## Colours
 
 Pearl Oatmilk `#F9F6F1`, Citrus Spice `#D07E42`, Golden Matcha `#B7AD76`, Forest Depth `#181B17`,
-and red (`#A8332A`, `#F08A7D` on the TV) only for errors, refunds and deleting.
+and red (`#A8332A`, `#F08A7D` on the TV) only for errors, refunds, deleting and the non-veg
+symbol. Green (`#2E7D32`) is only for the veg symbol and switches that are on.
 
 Text on orange is dark, because white is hard to read on it. A status always has an icon and a
 word, not just a colour.
@@ -54,5 +55,5 @@ word, not just a colour.
 - Who builds the backend, and when?
 - Is there a payment gateway account? Until then staff confirm payments.
 - How long is a customer remembered? Suggested: one year.
-- Can the owner cancel orders? Suggested: only before the kitchen accepts.
+- Can the owner cancel orders? Built as suggested for now: only before the kitchen accepts.
 - How long do ready orders stay on the TV? Suggested: until served, at most 15 minutes.

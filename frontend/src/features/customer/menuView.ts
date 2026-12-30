@@ -1,7 +1,7 @@
 /** Searching, filtering and sorting happen on the phone: the contract sends the whole menu. */
 import type { Menu, MenuItem } from '../../lib/api/schemas';
 
-export type DietFilter = 'ALL' | MenuItem['diet'];
+export type DietFilter = MenuItem['diet'];
 export type SortOrder = 'menu' | 'price-low' | 'price-high' | 'name';
 
 export interface MenuQuery {
@@ -11,10 +11,11 @@ export interface MenuQuery {
   sort: SortOrder;
 }
 
+/** The menu opens on veg dishes. */
 export const defaultQuery: MenuQuery = {
   search: '',
   categoryId: null,
-  diet: 'ALL',
+  diet: 'VEG',
   sort: 'menu',
 };
 
@@ -35,7 +36,7 @@ export function menuSections(menu: Menu, query: MenuQuery): MenuSection[] {
   // Split the search into words. A dish must contain every one of them.
   const words = query.search.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const matches = (item: MenuItem) => {
-    if (query.diet !== 'ALL' && item.diet !== query.diet) return false;
+    if (item.diet !== query.diet) return false;
     const text = `${item.name} ${item.description ?? ''}`.toLocaleLowerCase();
     return words.every((word) => text.includes(word));
   };
@@ -50,7 +51,7 @@ export function menuSections(menu: Menu, query: MenuQuery): MenuSection[] {
     .filter((section) => section.items.length > 0);
 }
 
-/** Featured and popular rows are shown only while the customer is not narrowing the menu. */
+/** The favourites row is shown only while the customer is not searching or picking. */
 export function isBrowsing(query: MenuQuery): boolean {
-  return query.search.trim() === '' && query.categoryId === null && query.diet === 'ALL';
+  return query.search.trim() === '' && query.categoryId === null;
 }

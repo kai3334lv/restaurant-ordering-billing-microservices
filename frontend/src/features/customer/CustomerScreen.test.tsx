@@ -40,14 +40,20 @@ describe('customer menu', () => {
 
     await user.type(search, 'sushi');
     expect(await heading('No dishes match')).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Featured' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Favourites' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Clear search and filters' }));
-    await user.click(screen.getByRole('button', { name: 'Non-veg' }));
+    // Veg dishes show at first; the switch moves to non-veg and back.
+    const nonVeg = screen.getByRole('switch', { name: 'Non-veg dishes' });
+    expect(nonVeg).not.toBeChecked();
+    expect(screen.queryByRole('heading', { name: 'Butter Chicken' })).not.toBeInTheDocument();
 
-    expect(screen.getByRole('button', { name: 'Non-veg' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(nonVeg);
+
+    expect(nonVeg).toBeChecked();
     expect(screen.queryByRole('heading', { name: 'Paneer Tikka' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Butter Chicken' })).toBeInTheDocument();
+    // A favourite, so it is listed twice.
+    expect(screen.getAllByRole('heading', { name: 'Butter Chicken' })).not.toHaveLength(0);
   });
 
   it('marks sold-out dishes', async () => {

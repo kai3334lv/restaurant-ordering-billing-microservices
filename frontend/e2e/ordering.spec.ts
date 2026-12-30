@@ -17,6 +17,7 @@ test('a customer chooses a dish, orders it and gets a confirmation', async ({ pa
   });
 
   await page.goto('/t/demo');
+  await page.getByRole('switch', { name: 'Non-veg dishes' }).click();
   await page.getByRole('link', { name: 'Chicken Biryani' }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Chicken Biryani' })).toBeVisible();
   await check(page);

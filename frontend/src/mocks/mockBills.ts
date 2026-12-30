@@ -187,6 +187,55 @@ export function finishPayment(
   return finished;
 }
 
+/** Staff say the money has arrived. A waiting payment is confirmed, or a cash one recorded. */
+export function collectBill(sessionId: string, billId: string): void {
+  const bill = findBill(sessionId, billId);
+  if (bill.status !== 'UNPAID' && bill.status !== 'PENDING') {
+    throw new Refusal(409, 'BILL_ALREADY_PAID');
+  }
+  if (bill.status === 'UNPAID') {
+    changeBill(sessionId, billId, (record) => {
+      record.payments.push({
+        id: `pay-${billId}-${record.payments.length + 1}`,
+        method: 'CASH',
+        amount: bill.total,
+        status: 'PENDING',
+        nextStep: null,
+        transactionReference: null,
+        expiresAt: null,
+        paidAt: null,
+      });
+    });
+  }
+  finishPayment(sessionId, billId, 'SUCCEEDED');
+}
+
+/** Returns what is owed back: the refunds already asked for, otherwise the whole bill. */
+export function refund(sessionId: string, billId: string): void {
+  const bill = findBill(sessionId, billId);
+  const asked = bill.refunds.some((entry) => entry.status === 'REQUESTED');
+  const left = bill.total - bill.refunds.reduce((sum, entry) => sum + entry.amount, 0);
+  const paid = readState().bills[billId]?.paidOrderIds;
+  if (!paid || (!asked && left <= 0)) throw new Refusal(409, 'NOTHING_TO_REFUND');
+
+  changeBill(sessionId, billId, (record) => {
+    if (asked) {
+      record.refunds = record.refunds.map((entry) =>
+        entry.status === 'REQUESTED'
+          ? { ...entry, status: 'SUCCEEDED', reference: 'SAMPLE-REFUND' }
+          : entry,
+      );
+      return;
+    }
+    record.refunds.push({
+      amount: left,
+      status: 'SUCCEEDED',
+      reference: 'SAMPLE-REFUND',
+      createdAt: new Date().toISOString(),
+    });
+  });
+}
+
 export function cancelPayment(sessionId: string, paymentId: string): Payment {
   const bill = listBills(sessionId).bills.find((candidate) =>
     candidate.payments.some((payment) => payment.id === paymentId),

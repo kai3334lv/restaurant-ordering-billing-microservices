@@ -3,8 +3,9 @@
 React app for a restaurant ordering and billing system. It has a customer page (opened by scanning
 the QR code on the table), a kitchen screen, an owner dashboard and a TV screen.
 
-So far: menu, ordering, order tracking, bill and payment (payments are only pretend). It works on
-iPhone (iOS 15.4 or newer) and Android (Chrome 93 or newer).
+So far: the customer pages (menu, ordering, tracking, bill and payment) and the owner dashboard
+(orders, menu, tables, money, settings). Payments are only pretend. It is built for current browsers
+and for iOS 15.4 and Chrome 93 upwards.
 
 ## Running it
 
@@ -17,8 +18,9 @@ npm run dev
 
 The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner` and `/display` (TV).
 
-There is no backend yet. To try the customer pages with made-up data, run `npm run dev:mock` and
-open `/t/demo`. The "Test controls" at the top stand in for the kitchen and the staff.
+There is no backend yet. To try it with made-up data, run `npm run dev:mock` and open `/t/demo`
+(customer) or `/owner`. The "Test controls" at the top stand in for the kitchen and the staff. The
+made-up data is kept in the browser, so the two only share it on the same device and browser.
 
 To open it on your phone, run `npm run dev:mock -- --host` and use the "Network" address while on
 the same Wi-Fi.

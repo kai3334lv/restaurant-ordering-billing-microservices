@@ -3,6 +3,8 @@
 export { Button } from './components/Button';
 export { ButtonLink } from './components/ButtonLink';
 export { Card } from './components/Card';
+export { DietMark } from './components/DietMark';
+export { Switch } from './components/Switch';
 export { EmptyState } from './components/EmptyState';
 export { ErrorState } from './components/ErrorState';
 export { Modal } from './components/Modal';

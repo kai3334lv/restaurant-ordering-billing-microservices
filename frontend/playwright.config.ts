@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Own ports, so tests never collide with a running `npm run dev`.
 const production = 'http://localhost:4174';
 const development = 'http://localhost:5174';
-/** The customer's screens, run on both kinds of phone. */
+/** The customer's screens and the owner's dashboard, run on both kinds of phone. */
 const phoneTests = [
+  'owner.spec.ts',
   'customer.spec.ts',
   'menu.spec.ts',
   'ordering.spec.ts',
