@@ -1,0 +1,71 @@
+import { expect, test, type Page } from '@playwright/test';
+import { expectAccessible, expectNoSidewaysScroll } from './support';
+
+// The server started with `npm run dev:mock`: invented sample data.
+test.use({ baseURL: 'http://localhost:5175' });
+
+const check = async (page: Page) => {
+  await expectNoSidewaysScroll(page);
+  await expectAccessible(page);
+};
+
+test('a customer chooses a dish, orders it and gets a confirmation', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (['error', 'warning'].includes(message.type())) errors.push(message.text());
+  });
+
+  await page.goto('/t/demo');
+  await page.getByRole('link', { name: 'Chicken Biryani' }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Chicken Biryani' })).toBeVisible();
+  await check(page);
+
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await expect(page.getByText('Choose a portion.')).toBeVisible();
+  await check(page);
+  await page.getByRole('radio', { name: /Large/ }).check();
+  await page.getByRole('radio', { name: 'Hot' }).check();
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await expect(page.getByText('₹388.50')).toBeVisible();
+  await check(page);
+
+  // The cart is still there after the page is reloaded.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Chicken Biryani' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await expect(page.getByRole('button', { name: 'Place order' })).toBeEnabled();
+  await check(page);
+  await page.getByRole('button', { name: 'Place order' }).dblclick();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+  await check(page);
+  await page.reload();
+  await expect(page.getByText('Waiting for the kitchen to accept')).toBeVisible();
+
+  // Going back must not return to a checkout that would order again.
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Place order' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a price changed while ordering has to be confirmed', async ({ page }) => {
+  await page.goto('/t/demo/dish/dal-makhani');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await expect(page.getByRole('button', { name: 'Place order' })).toBeEnabled();
+
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: 'Raise prices by ₹10' }).click();
+  await page.getByRole('button', { name: 'Place order' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('Prices have changed');
+  await expect(page.getByText('₹231.00').first()).toBeVisible();
+  await check(page);
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+});

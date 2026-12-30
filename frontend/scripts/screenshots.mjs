@@ -20,6 +20,17 @@ await mkdir(folder, { recursive: true });
 const phone = { ...devices['iPhone 13'], deviceScaleFactor: 2 };
 const desktop = { viewport: { width: 1280, height: 720 } };
 
+async function chooseBiryani(page) {
+  await page.getByRole('radio', { name: /Large/ }).check();
+  await page.getByRole('radio', { name: 'Hot' }).check();
+  await page.getByRole('checkbox', { name: /Extra raita/ }).check();
+}
+
+async function addBiryani(page) {
+  await chooseBiryani(page);
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+}
+
 /** name, address, screen size, and anything to do on the page before the picture. */
 const shots = [
   ['customer-menu', '/t/demo', phone],
@@ -30,6 +41,41 @@ const shots = [
     (page) => page.getByRole('searchbox', { name: 'Search the menu' }).fill('biryani'),
   ],
   ['customer-invalid-qr', '/t/wrong-code', phone],
+  ['customer-dish', '/t/demo/dish/chicken-biryani', phone, chooseBiryani],
+  [
+    'customer-cart',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await addBiryani(page);
+      await page.getByRole('link', { name: /View cart/ }).click();
+      await page.getByRole('link', { name: 'Go to checkout' }).waitFor();
+    },
+  ],
+  [
+    'customer-checkout',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await addBiryani(page);
+      await page.getByRole('link', { name: /View cart/ }).click();
+      await page.getByRole('link', { name: 'Go to checkout' }).click();
+      await page.getByRole('button', { name: 'Place order' }).waitFor();
+      await page.getByText('Total', { exact: true }).waitFor();
+    },
+  ],
+  [
+    'customer-order',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await addBiryani(page);
+      await page.getByRole('link', { name: /View cart/ }).click();
+      await page.getByRole('link', { name: 'Go to checkout' }).click();
+      await page.getByRole('button', { name: 'Place order' }).click();
+      await page.getByRole('heading', { level: 1, name: /Order \d+/ }).waitFor();
+    },
+  ],
   ['kitchen', '/kitchen', desktop],
   ['owner', '/owner', desktop],
   ['tv', '/display', desktop],
@@ -49,6 +95,7 @@ try {
     // The menu arrives after the restaurant name.
     if (path === '/t/demo') await page.getByRole('region', { name: 'Menu' }).waitFor();
     await prepare?.(page);
+    await page.evaluate('window.scrollTo(0, 0)');
     await page.screenshot({ path: `${folder}/${name}.png` });
     await context.close();
     console.log(`saved docs/screenshots/day-${day}/${name}.png`);

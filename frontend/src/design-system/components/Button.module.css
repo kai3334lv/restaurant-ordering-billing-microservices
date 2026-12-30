@@ -55,3 +55,9 @@
     transform: rotate(360deg);
   }
 }
+
+/* ButtonLink: a link has its own underline to remove. */
+a.button {
+  text-decoration: none;
+  text-align: center;
+}

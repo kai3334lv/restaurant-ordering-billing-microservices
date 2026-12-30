@@ -1,4 +1,5 @@
 .card {
+  position: relative;
   display: flex;
   gap: var(--space-3);
 }
@@ -43,4 +44,15 @@
 
 .price {
   font-weight: var(--font-weight-bold);
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* Stretches the link over the card. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }

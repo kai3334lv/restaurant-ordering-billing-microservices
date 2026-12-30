@@ -1,6 +1,7 @@
 // One place to import every reusable component from.
 
 export { Button } from './components/Button';
+export { ButtonLink } from './components/ButtonLink';
 export { Card } from './components/Card';
 export { EmptyState } from './components/EmptyState';
 export { ErrorState } from './components/ErrorState';

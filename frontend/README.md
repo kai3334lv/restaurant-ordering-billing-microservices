@@ -3,7 +3,7 @@
 React app for a restaurant ordering and billing system. It has a customer page (opened by scanning
 the QR code on the table), a kitchen screen, an owner dashboard and a TV screen.
 
-So far: the customer menu.
+So far: menu, cart and ordering.
 
 ## Running it
 

@@ -8,12 +8,20 @@ import { StartPage } from './StartPage';
 
 // Each interface is loaded only when opened, so a customer's phone never downloads the others.
 // This saves data; it does not protect anything. The backend must enforce every permission.
+const customer = () => import('../features/customer/customerPages');
+
 const screens: RouteObject[] = [
   {
+    // The customer pages share one frame, which checks the table code first.
     path: 't/:tableToken',
-    lazy: async () => ({
-      Component: (await import('../features/customer/CustomerScreen')).CustomerScreen,
-    }),
+    lazy: async () => ({ Component: (await customer()).CustomerScreen }),
+    children: [
+      { index: true, lazy: async () => ({ Component: (await customer()).MenuPage }) },
+      { path: 'dish/:itemId', lazy: async () => ({ Component: (await customer()).DishPage }) },
+      { path: 'cart', lazy: async () => ({ Component: (await customer()).CartPage }) },
+      { path: 'checkout', lazy: async () => ({ Component: (await customer()).CheckoutPage }) },
+      { path: 'orders/:orderId', lazy: async () => ({ Component: (await customer()).OrderPage }) },
+    ],
   },
   {
     path: 'kitchen',

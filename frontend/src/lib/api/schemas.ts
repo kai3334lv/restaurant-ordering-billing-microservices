@@ -70,6 +70,71 @@ export const menuSchema = z.object({
   items: z.array(menuItemSchema),
 });
 
+// What the customer wants to buy. The phone sends no prices: the backend works them out.
+export const cartItemSchema = z.object({
+  menuItemId: z.string().min(1),
+  quantity: z.int().positive(),
+  optionIds: z.array(z.string()),
+  note: z.string(),
+});
+
+const lineSchema = z.object({
+  menuItemId: z.string(),
+  name: z.string(),
+  quantity: z.int().positive(),
+  unitPrice: money,
+  options: z.array(z.object({ name: z.string(), priceDelta: z.int() })),
+  note: z.string(),
+  lineTotal: money,
+});
+
+const namedAmount = z.object({ name: z.string(), amount: money });
+
+const totals = {
+  subtotal: money,
+  discounts: z.array(namedAmount),
+  charges: z.array(namedAmount),
+  taxes: z.array(namedAmount.extend({ includedInPrices: z.boolean() })),
+  total: money,
+};
+
+export const quoteSchema = z.object({ ...totals, lines: z.array(lineSchema) });
+
+export const orderStatusSchema = z.enum([
+  'PLACED',
+  'ACCEPTED',
+  'PREPARING',
+  'READY',
+  'SERVED',
+  'REJECTED',
+  'CANCELLED',
+]);
+
+export const orderSchema = z.object({
+  ...totals,
+  id: z.string().min(1),
+  orderNumber: z.int(),
+  tableLabel: z.string(),
+  status: orderStatusSchema,
+  statusReason: z.string().nullable(),
+  estimatedReadyAt: z.string().nullable(),
+  specialInstructions: z.string(),
+  lines: z.array(lineSchema),
+  billId: z.string(),
+  version: z.int(),
+  createdAt: z.string(),
+});
+
 export type TableSession = z.infer<typeof tableSessionSchema>;
+export type CartItem = z.infer<typeof cartItemSchema>;
+export type Quote = z.infer<typeof quoteSchema>;
+export type Order = z.infer<typeof orderSchema>;
+export type OrderStatus = z.infer<typeof orderStatusSchema>;
+export interface NewOrder {
+  items: CartItem[];
+  specialInstructions: string;
+  /** The total the customer saw. The backend refuses the order if it no longer matches. */
+  expectedTotal: number;
+}
 export type Menu = z.infer<typeof menuSchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;

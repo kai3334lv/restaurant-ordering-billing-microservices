@@ -45,7 +45,7 @@ test('the production build contains no mock backend or sample data', async ({ pa
   await expect(page.getByText(/Sample data/)).toHaveCount(0);
 
   const code = (await Promise.all(scripts)).join('\n');
-  expect(code).not.toMatch(/Sample Kitchen|Paneer Tikka|session-demo/);
+  expect(code).not.toMatch(/Sample Kitchen|Paneer Tikka|session-demo|Test controls/);
 });
 
 test('opening the kitchen does not download the other interfaces', async ({ page }) => {
@@ -58,5 +58,5 @@ test('opening the kitchen does not download the other interfaces', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   expect(scripts.join(' ')).toContain('KitchenScreen');
-  expect(scripts.join(' ')).not.toMatch(/CustomerScreen|OwnerScreen|TvScreen/);
+  expect(scripts.join(' ')).not.toMatch(/customerPages|OwnerScreen|TvScreen/);
 });

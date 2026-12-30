@@ -17,8 +17,16 @@ export default defineConfig({
       testMatch: ['screens.spec.ts', 'components.spec.ts'],
       use: devices['Desktop Chrome'],
     },
-    { name: 'iphone', testMatch: ['customer.spec.ts', 'menu.spec.ts'], use: devices['iPhone 13'] },
-    { name: 'android', testMatch: ['customer.spec.ts', 'menu.spec.ts'], use: devices['Pixel 7'] },
+    {
+      name: 'iphone',
+      testMatch: ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts'],
+      use: devices['iPhone 13'],
+    },
+    {
+      name: 'android',
+      testMatch: ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts'],
+      use: devices['Pixel 7'],
+    },
     {
       name: 'tv',
       testMatch: 'tv.spec.ts',

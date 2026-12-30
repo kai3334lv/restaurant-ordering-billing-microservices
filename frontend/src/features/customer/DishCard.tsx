@@ -1,24 +1,23 @@
 // One dish on the menu: picture, name, veg or non-veg, description and price.
 
+import { Link } from 'react-router';
 import { Card, StatusBadge } from '../../design-system';
 import type { MenuItem } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { dietLabels } from './diet';
 import styles from './DishCard.module.css';
-
-const dietLabels: Record<MenuItem['diet'], { mark: string; label: string }> = {
-  VEG: { mark: '●', label: 'Veg' },
-  NON_VEG: { mark: '▲', label: 'Non-veg' },
-};
 
 interface DishCardProps {
   item: MenuItem;
   currency: string;
   /** Depends on what the card sits under, so that heading levels are never skipped. */
   headingLevel: 3 | 4;
+  /** The dish's own page. */
+  to: string;
 }
 
-/** Not clickable yet: dish details and ordering arrive in part 2B. */
-export function DishCard({ item, currency, headingLevel }: DishCardProps) {
+/** The whole card can be tapped; the link itself is the dish name. */
+export function DishCard({ item, currency, headingLevel, to }: DishCardProps) {
   const diet = dietLabels[item.diet];
   const Heading = `h${headingLevel}` as const;
 
@@ -32,7 +31,11 @@ export function DishCard({ item, currency, headingLevel }: DishCardProps) {
         </span>
       )}
       <div className={styles.body}>
-        <Heading className={styles.name}>{item.name}</Heading>
+        <Heading className={styles.name}>
+          <Link className={styles.link} to={to}>
+            {item.name}
+          </Link>
+        </Heading>
         <p className={styles.meta}>
           <span aria-hidden="true">{diet.mark}</span> {diet.label}
           {item.optionGroups.length > 0 && ' · Customisable'}

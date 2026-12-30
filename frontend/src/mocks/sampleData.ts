@@ -43,6 +43,20 @@ const spice: MenuItem['optionGroups'][number] = {
   ],
 };
 
+// An optional group, so that "up to 2" and a sold-out choice can be tried.
+const addOns: MenuItem['optionGroups'][number] = {
+  id: 'add-ons',
+  name: 'Add-ons',
+  minSelect: 0,
+  maxSelect: 2,
+  options: [
+    { id: 'raita', name: 'Extra raita', priceDelta: 4000, available: true },
+    { id: 'onions', name: 'Fried onions', priceDelta: 2000, available: true },
+    { id: 'papad', name: 'Papad', priceDelta: 3000, available: true },
+    { id: 'gravy', name: 'Extra gravy', priceDelta: 5000, available: false },
+  ],
+};
+
 type Dish = Pick<MenuItem, 'id' | 'categoryId' | 'name' | 'price' | 'diet' | 'description'> &
   Partial<MenuItem>;
 
@@ -115,7 +129,7 @@ export const sampleMenu: Menu = {
       description: 'Fragrant rice layered with seasonal vegetables.',
       price: 24000,
       diet: 'VEG',
-      optionGroups: [portion, spice],
+      optionGroups: [portion, spice, addOns],
     }),
     dish({
       id: 'chicken-biryani',
@@ -125,7 +139,7 @@ export const sampleMenu: Menu = {
       price: 29000,
       diet: 'NON_VEG',
       popular: true,
-      optionGroups: [portion, spice],
+      optionGroups: [portion, spice, addOns],
     }),
     dish({
       id: 'gulab-jamun',

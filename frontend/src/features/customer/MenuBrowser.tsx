@@ -1,6 +1,6 @@
 // The menu with its search box, category and diet buttons, and sort list.
 
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { Button, EmptyState, TextField } from '../../design-system';
 import type { Menu, MenuItem } from '../../lib/api/schemas';
 import { DishCard } from './DishCard';
@@ -27,11 +27,19 @@ const sortChoices: [SortOrder, string][] = [
   ['name', 'Name'],
 ];
 
-export function MenuBrowser({ menu, currency }: { menu: Menu; currency: string }) {
-  // What the customer has typed and chosen. Changing it redraws the list.
-  const [query, setQuery] = useState<MenuQuery>(defaultQuery);
+interface MenuBrowserProps {
+  menu: Menu;
+  currency: string;
+  /** The address of this table's menu, for links to dishes. */
+  base: string;
+  /** What the customer has typed and chosen. */
+  query: MenuQuery;
+  onQueryChange: (change: (old: MenuQuery) => MenuQuery) => void;
+}
+
+export function MenuBrowser({ menu, currency, base, query, onQueryChange }: MenuBrowserProps) {
   const sortId = useId();
-  const change = (values: Partial<MenuQuery>) => setQuery((old) => ({ ...old, ...values }));
+  const change = (values: Partial<MenuQuery>) => onQueryChange((old) => ({ ...old, ...values }));
 
   const sections = menuSections(menu, query);
   const highlights: [string, MenuItem[]][] = [
@@ -47,7 +55,12 @@ export function MenuBrowser({ menu, currency }: { menu: Menu; currency: string }
     <ul className={styles.dishes}>
       {items.map((item) => (
         <li key={item.id}>
-          <DishCard item={item} currency={currency} headingLevel={headingLevel} />
+          <DishCard
+            item={item}
+            currency={currency}
+            headingLevel={headingLevel}
+            to={`${base}/dish/${encodeURIComponent(item.id)}`}
+          />
         </li>
       ))}
     </ul>
@@ -129,7 +142,7 @@ export function MenuBrowser({ menu, currency }: { menu: Menu; currency: string }
           <EmptyState
             title="No dishes match"
             action={
-              <Button variant="secondary" onClick={() => setQuery(defaultQuery)}>
+              <Button variant="secondary" onClick={() => onQueryChange(() => defaultQuery)}>
                 Clear search and filters
               </Button>
             }

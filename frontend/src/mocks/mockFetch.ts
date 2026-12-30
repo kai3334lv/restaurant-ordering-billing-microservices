@@ -1,6 +1,7 @@
 // Pretend backend. Table codes: demo, demo-closed, demo-inactive.
 import type { TableSession } from '../lib/api/schemas';
-import { sampleMenu, sampleRestaurant } from './sampleData';
+import { createOrder, currentMenu, findOrder, limits, quote, Refusal } from './mockOrders';
+import { sampleRestaurant } from './sampleData';
 
 export const MOCK_BASE_URL = '/api';
 const SESSION_HOURS = 4;
@@ -12,8 +13,8 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-const failure = (status: number, code: string) =>
-  json({ error: { code, message: 'Mock backend error', details: {} } }, status);
+const failure = (status: number, code: string, details: object = {}) =>
+  json({ error: { code, message: 'Mock backend error', details } }, status);
 
 // The session ID follows from the table code, so it survives a page refresh.
 const sessions: Record<string, { sessionId: string; acceptingOrders: boolean }> = {
@@ -35,9 +36,29 @@ function startSession(tableToken: unknown): Response {
     table: { label: 'T04' },
     restaurant: { ...sampleRestaurant, acceptingOrders: found.acceptingOrders },
     paymentMethods: ['UPI', 'CARD', 'CASH'],
-    limits: { maxQuantity: 20, maxNoteLength: 200, maxInstructionsLength: 500 },
+    limits,
   };
   return json(session);
+}
+
+/** Everything under one visit: menu, quote and orders. */
+function visit(method: string, sessionId: string, path: string, init?: RequestInit): Response {
+  const session = Object.values(sessions).find((known) => known.sessionId === sessionId);
+  if (!session) return failure(404, 'NOT_FOUND');
+  const rawBody = String(init?.body ?? '{}');
+
+  if (method === 'GET' && path === 'menu') return json(currentMenu());
+  if (method === 'POST' && path === 'quote') {
+    return json(quote((JSON.parse(rawBody) as { items?: unknown }).items));
+  }
+  if (method === 'POST' && path === 'orders') {
+    const key = new Headers(init?.headers).get('Idempotency-Key');
+    return json(createOrder(sessionId, session.acceptingOrders, key, rawBody), 201);
+  }
+  const order = /^orders\/([^/]+)$/.exec(path);
+  if (method === 'GET' && order) return json(findOrder(sessionId, order[1]!));
+
+  return failure(404, 'NOT_FOUND');
 }
 
 export const mockFetch: typeof fetch = async (input, init) => {
@@ -45,16 +66,16 @@ export const mockFetch: typeof fetch = async (input, init) => {
   const path = url.slice(url.indexOf(`${MOCK_BASE_URL}/v1/`) + MOCK_BASE_URL.length);
   const method = init?.method ?? 'GET';
 
-  if (method === 'POST' && path === '/v1/public/table-sessions') {
-    const body = JSON.parse(String(init?.body ?? '{}')) as { tableToken?: unknown };
-    return startSession(body.tableToken);
+  try {
+    if (method === 'POST' && path === '/v1/public/table-sessions') {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { tableToken?: unknown };
+      return startSession(body.tableToken);
+    }
+    const match = /^\/v1\/public\/table-sessions\/([^/]+)\/(.+)$/.exec(path);
+    if (match) return visit(method, match[1]!, match[2]!, init);
+    return failure(404, 'NOT_FOUND');
+  } catch (error) {
+    if (error instanceof Refusal) return failure(error.status, error.code, error.details);
+    throw error;
   }
-
-  const menu = /^\/v1\/public\/table-sessions\/([^/]+)\/menu$/.exec(path);
-  if (method === 'GET' && menu) {
-    const known = Object.values(sessions).some((session) => session.sessionId === menu[1]);
-    return known ? json(sampleMenu) : failure(404, 'NOT_FOUND');
-  }
-
-  return failure(404, 'NOT_FOUND');
 };

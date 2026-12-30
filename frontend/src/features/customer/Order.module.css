@@ -1,0 +1,145 @@
+/* Dish, cart, checkout and order pages. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.price {
+  font-weight: var(--font-weight-bold);
+}
+
+.grow {
+  flex: 1;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-medium);
+}
+
+.photo {
+  width: 100%;
+  max-height: 14rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.group {
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.group legend {
+  padding: 0 var(--space-1);
+  font-weight: var(--font-weight-bold);
+}
+
+/* The whole row can be tapped. */
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+}
+
+.option input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-on-action);
+}
+
+.option:has(input:disabled) {
+  color: var(--color-text-muted);
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.quantity button {
+  min-width: var(--control-height);
+}
+
+.quantity output {
+  min-width: 2ch;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.cartBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) 0;
+  background: var(--color-background);
+}
+
+.lines,
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lineHead,
+.lineActions,
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lineActions {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.lineName {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.totals dd {
+  margin: 0;
+}
+
+.grandTotal {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.textarea {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  resize: vertical;
+}
