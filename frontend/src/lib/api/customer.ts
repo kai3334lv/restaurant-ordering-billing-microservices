@@ -3,14 +3,19 @@ import { z } from 'zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import {
+  billSchema,
   menuSchema,
   orderSchema,
+  paymentSchema,
   quoteSchema,
   tableSessionSchema,
+  type Bill,
   type CartItem,
   type Menu,
   type NewOrder,
+  type NewPayment,
   type Order,
+  type Payment,
   type Quote,
   type TableSession,
 } from './schemas';
@@ -92,4 +97,39 @@ export async function cancelOrder(
   const path = `${sessionPath(sessionId)}/orders/${encodeURIComponent(orderId)}/cancel`;
   const data = await apiRequest(path, { method: 'POST', body: { expectedVersion } });
   return parse(orderSchema, data);
+}
+
+export async function getBills(sessionId: string, signal?: AbortSignal): Promise<Bill[]> {
+  const data = await apiRequest(`${sessionPath(sessionId)}/bills`, { signal });
+  return parse(z.object({ bills: z.array(billSchema) }), data).bills;
+}
+
+export async function getBill(
+  sessionId: string,
+  billId: string,
+  signal?: AbortSignal,
+): Promise<Bill> {
+  const path = `${sessionPath(sessionId)}/bills/${encodeURIComponent(billId)}`;
+  return parse(billSchema, await apiRequest(path, { signal }));
+}
+
+/** Starts a payment. It is not paid until the backend says so; see the bill's status. */
+export async function startPayment(
+  sessionId: string,
+  billId: string,
+  payment: NewPayment,
+  idempotencyKey: string,
+): Promise<Payment> {
+  const path = `${sessionPath(sessionId)}/bills/${encodeURIComponent(billId)}/payments`;
+  const data = await apiRequest(path, {
+    method: 'POST',
+    body: payment,
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
+  return parse(paymentSchema, data);
+}
+
+export async function cancelPayment(sessionId: string, paymentId: string): Promise<Payment> {
+  const path = `${sessionPath(sessionId)}/payments/${encodeURIComponent(paymentId)}/cancel`;
+  return parse(paymentSchema, await apiRequest(path, { method: 'POST', body: {} }));
 }

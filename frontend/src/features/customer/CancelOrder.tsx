@@ -77,7 +77,10 @@ export function CancelOrder({ order }: { order: Order }) {
         }
       >
         {allowed ? (
-          <p>The kitchen has not accepted it yet. Cancelling removes the whole order.</p>
+          <p>
+            The kitchen has not accepted it yet. Cancelling removes the whole order. If you have
+            already paid, the restaurant's staff will arrange the refund.
+          </p>
         ) : (
           <p role="alert">
             The kitchen has already dealt with this order, so it cannot be cancelled here. Please

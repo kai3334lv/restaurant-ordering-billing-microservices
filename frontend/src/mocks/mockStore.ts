@@ -1,17 +1,26 @@
 // What the pretend backend remembers, kept in browser storage.
-import type { Order } from '../lib/api/schemas';
+import type { Bill, Order, Payment } from '../lib/api/schemas';
+
+export interface BillRecord {
+  payments: Payment[];
+  refunds: Bill['refunds'];
+  /** The orders that were paid for, once a payment has succeeded. */
+  paidOrderIds: string[] | null;
+  version: number;
+}
 
 export interface MockState {
   orders: (Order & { sessionId: string })[];
-  /** Idempotency keys already used: what was sent with each, and the order it made. */
-  keys: Record<string, { body: string; orderId: string }>;
+  bills: Record<string, BillRecord>;
+  /** Idempotency keys already used: what was sent with each, and what it created. */
+  keys: Record<string, { body: string; resultId: string }>;
   /** Added to every dish price, in paise. */
   priceRise: number;
   soldOut: string[];
 }
 
 const STORAGE_KEY = 'mock-backend';
-const empty = (): MockState => ({ orders: [], keys: {}, priceRise: 0, soldOut: [] });
+const empty = (): MockState => ({ orders: [], bills: {}, keys: {}, priceRise: 0, soldOut: [] });
 
 export function readState(): MockState {
   try {

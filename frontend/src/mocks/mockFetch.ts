@@ -1,5 +1,6 @@
 // Pretend backend. Table codes: demo, demo-closed, demo-inactive.
 import type { TableSession } from '../lib/api/schemas';
+import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
 import {
   cancelOrder,
   createOrder,
@@ -8,8 +9,8 @@ import {
   limits,
   listOrders,
   quote,
-  Refusal,
 } from './mockOrders';
+import { Refusal } from './mockRefusal';
 import { sampleRestaurant } from './sampleData';
 
 export const MOCK_BASE_URL = '/api';
@@ -50,7 +51,7 @@ function startSession(tableToken: unknown): Response {
   return json(session);
 }
 
-/** Everything under one visit: menu, quote and orders. */
+/** Everything under one visit: menu, quote, orders, bills and payments. */
 function visit(method: string, sessionId: string, path: string, init?: RequestInit): Response {
   const session = Object.values(sessions).find((known) => known.sessionId === sessionId);
   if (!session) return failure(404, 'NOT_FOUND');
@@ -72,6 +73,16 @@ function visit(method: string, sessionId: string, path: string, init?: RequestIn
     const { expectedVersion } = JSON.parse(rawBody) as { expectedVersion?: unknown };
     return json(cancelOrder(sessionId, cancel[1]!, expectedVersion));
   }
+  if (method === 'GET' && path === 'bills') return json(listBills(sessionId));
+  const bill = /^bills\/([^/]+)$/.exec(path);
+  if (method === 'GET' && bill) return json(findBill(sessionId, bill[1]!));
+  const pay = /^bills\/([^/]+)\/payments$/.exec(path);
+  if (method === 'POST' && pay) {
+    const key = new Headers(init?.headers).get('Idempotency-Key');
+    return json(startPayment(sessionId, pay[1]!, key, rawBody), 201);
+  }
+  const abandon = /^payments\/([^/]+)\/cancel$/.exec(path);
+  if (method === 'POST' && abandon) return json(cancelPayment(sessionId, abandon[1]!));
 
   return failure(404, 'NOT_FOUND');
 }

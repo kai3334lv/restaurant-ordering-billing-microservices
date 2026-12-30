@@ -6,11 +6,12 @@ import { Navigate, useNavigate } from 'react-router';
 import { Button, ButtonLink, ScreenLayout, Spinner } from '../../design-system';
 import { errorCode, userMessage } from '../../lib/api';
 import { placeOrder } from '../../lib/api/customer';
+import type { NewOrder } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
 import { toCartItems } from './cart';
 import { useCustomer } from './context';
 import { newQuote, orderMessage } from './orderErrors';
-import { forgetAttempt, orderAttempt, wasRefused, type OrderAttempt } from './pendingOrder';
+import { forgetAttempt, orderAttempt, wasRefused, type Attempt } from './pendingOrder';
 import { menuKey, orderKey, quoteKey, useQuote } from './queries';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
@@ -36,7 +37,7 @@ export function CheckoutPage() {
   const sending = useRef(false);
 
   const order = useMutation({
-    mutationFn: (attempt: OrderAttempt) => placeOrder(sessionId, attempt.order, attempt.key),
+    mutationFn: (attempt: Attempt<NewOrder>) => placeOrder(sessionId, attempt.body, attempt.key),
     onSuccess: async (placed) => {
       forgetAttempt(sessionId);
       queryClient.setQueryData(orderKey(sessionId, placed.id), placed);

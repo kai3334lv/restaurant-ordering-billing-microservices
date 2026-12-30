@@ -9,14 +9,15 @@ import styles from './Order.module.css';
 export function CurrentOrders() {
   const { base } = useCustomer();
   // If this cannot be loaded, the menu still works, so nothing is shown.
-  const orders = useOrders().data?.filter(
+  const orders = useOrders().data;
+  if (!orders?.length) return null;
+  const current = orders.filter(
     (order) => order.status !== 'SERVED' && order.status !== 'CANCELLED',
   );
-  if (!orders?.length) return null;
 
   return (
     <section className={styles.stack} aria-label="Your orders">
-      {orders.map((order) => (
+      {current.map((order) => (
         <Card key={order.id} className={styles.current}>
           <p>
             <strong>Order {order.orderNumber}</strong>
@@ -31,6 +32,7 @@ export function CurrentOrders() {
           </ButtonLink>
         </Card>
       ))}
+      <ButtonLink to={`${base}/orders`}>Your orders and bill</ButtonLink>
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { watchSession } from '../../lib/realtime/sessionEvents';
-import { menuKey, orderKey, ordersKey, quotesKey } from './queries';
+import { billKey, billsKey, menuKey, orderKey, ordersKey, quotesKey } from './queries';
 
 export type Connection = 'connecting' | 'live' | 'paused';
 
@@ -21,8 +21,9 @@ export function useLiveUpdates(sessionId: string): Connection {
       onConnect: () => {
         setConnection('live');
         menu();
-        // Every single order as well as the list of them.
+        // Every single order and bill as well as the lists of them.
         reload(ordersKey(sessionId), ['customer', 'order', sessionId]);
+        reload(billsKey(sessionId), ['customer', 'bill', sessionId]);
       },
       onDisconnect: () => setConnection('paused'),
       onEvent: (event) => {
@@ -30,7 +31,9 @@ export function useLiveUpdates(sessionId: string): Connection {
         if (event.type === 'order.updated') {
           reload(orderKey(sessionId, event.orderId), ordersKey(sessionId));
         }
-        // Bill messages will be used in part 2D.
+        if (event.type === 'bill.updated') {
+          reload(billKey(sessionId, event.billId), billsKey(sessionId));
+        }
       },
     });
   }, [sessionId, queryClient]);

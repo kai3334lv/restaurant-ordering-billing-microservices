@@ -125,7 +125,53 @@ export const orderSchema = z.object({
   createdAt: z.string(),
 });
 
+// Links that start a payment. Only these kinds of address are ever put on screen.
+const nextStepSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('OPEN_UPI_APP'), uri: z.string().regex(/^upi:\/\//i) }),
+  z.object({ type: z.literal('REDIRECT'), url: z.string().regex(/^https:\/\//i) }),
+  z.object({ type: z.literal('PAY_AT_COUNTER') }),
+]);
+
+export const paymentSchema = z.object({
+  id: z.string().min(1),
+  method: paymentMethodSchema,
+  amount: money,
+  status: z.enum(['PENDING', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'EXPIRED']),
+  nextStep: nextStepSchema.nullable(),
+  transactionReference: z.string().nullable(),
+  expiresAt: z.string().nullable(),
+  paidAt: z.string().nullable(),
+});
+
+export const billSchema = z.object({
+  ...totals,
+  id: z.string().min(1),
+  receiptNumber: z.string().nullable(),
+  status: z.enum(['UNPAID', 'PENDING', 'PAID', 'PARTIALLY_REFUNDED', 'REFUNDED']),
+  orderIds: z.array(z.string()),
+  lines: z.array(lineSchema),
+  payments: z.array(paymentSchema),
+  refunds: z.array(
+    z.object({
+      amount: money,
+      status: z.enum(['REQUESTED', 'PROCESSING', 'SUCCEEDED', 'FAILED']),
+      reference: z.string().nullable(),
+      createdAt: z.string(),
+    }),
+  ),
+  version: z.int(),
+  createdAt: z.string(),
+});
+
 export type TableSession = z.infer<typeof tableSessionSchema>;
+export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
+export type Payment = z.infer<typeof paymentSchema>;
+export type Bill = z.infer<typeof billSchema>;
+export interface NewPayment {
+  method: PaymentMethod;
+  /** The amount the customer saw. The backend refuses the payment if it no longer matches. */
+  expectedAmount: number;
+}
 export type CartItem = z.infer<typeof cartItemSchema>;
 export type Quote = z.infer<typeof quoteSchema>;
 export type Order = z.infer<typeof orderSchema>;

@@ -1,23 +1,13 @@
 // Pretend prices and orders.
 import { cartItemSchema, type CartItem, type Menu, type NewOrder } from '../lib/api/schemas';
+import { changeBill, findBill, flagRefund, openBillId } from './mockBills';
+import { Refusal } from './mockRefusal';
 import { changeState, readState } from './mockStore';
 import { sampleMenu } from './sampleData';
 
 export const limits = { maxQuantity: 20, maxNoteLength: 200, maxInstructionsLength: 500 };
 /** An invented tax rate, only so that the screens have a tax line to show. */
 const TAX_PERCENT = 5;
-
-export class Refusal {
-  readonly status: number;
-  readonly code: string;
-  readonly details: object;
-
-  constructor(status: number, code: string, details: object = {}) {
-    this.status = status;
-    this.code = code;
-    this.details = details;
-  }
-}
 
 /** The menu as it stands now, including changes made with the test buttons. */
 export function currentMenu(): Menu {
@@ -96,7 +86,7 @@ export function createOrder(
   const used = state.keys[`${sessionId}:${key}`];
   if (used) {
     if (used.body !== rawBody) throw new Refusal(422, 'IDEMPOTENCY_KEY_REUSED');
-    return state.orders.find((order) => order.id === used.orderId);
+    return state.orders.find((order) => order.id === used.resultId);
   }
 
   if (!acceptingOrders) throw new Refusal(409, 'RESTAURANT_CLOSED');
@@ -121,14 +111,16 @@ export function createOrder(
     statusReason: null,
     estimatedReadyAt: null,
     specialInstructions: instructions,
-    billId: `bill-${sessionId}`,
+    billId: openBillId(state, sessionId),
     version: 1,
     createdAt: new Date().toISOString(),
   };
   changeState((next) => {
     next.orders.push(order);
-    next.keys[`${sessionId}:${key}`] = { body: rawBody, orderId: order.id };
+    next.keys[`${sessionId}:${key}`] = { body: rawBody, resultId: order.id };
   });
+  // The bill now has one more order on it.
+  changeBill(sessionId, order.billId, () => {});
   return order;
 }
 
@@ -149,6 +141,10 @@ export function cancelOrder(sessionId: string, orderId: string, expectedVersion:
   const order = findOrder(sessionId, orderId);
   if (order.status !== 'PLACED') throw new Refusal(409, 'ORDER_NOT_CANCELLABLE');
   if (order.version !== expectedVersion) throw new Refusal(409, 'VERSION_CONFLICT');
+  // An order cannot be taken off a bill while that bill is being paid.
+  if (findBill(sessionId, order.billId).status === 'PENDING') {
+    throw new Refusal(409, 'PAYMENT_ALREADY_PENDING');
+  }
 
   const cancelled = {
     ...order,
@@ -159,5 +155,7 @@ export function cancelOrder(sessionId: string, orderId: string, expectedVersion:
   changeState((state) => {
     state.orders = state.orders.map((other) => (other.id === orderId ? cancelled : other));
   });
+  flagRefund(sessionId, order.billId, order.id, order.total);
+  changeBill(sessionId, order.billId, () => {});
   return cancelled;
 }

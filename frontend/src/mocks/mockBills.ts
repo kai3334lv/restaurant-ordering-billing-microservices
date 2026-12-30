@@ -1,0 +1,212 @@
+// Pretend bills and payments. A test button confirms them.
+import { paymentMethodSchema, type Bill, type Payment } from '../lib/api/schemas';
+import { announce } from './mockEvents';
+import { Refusal } from './mockRefusal';
+import { changeState, readState, type BillRecord, type MockState } from './mockStore';
+
+const UPI_MINUTES = 10;
+
+const emptyRecord = (): BillRecord => ({
+  payments: [],
+  refunds: [],
+  paidOrderIds: null,
+  version: 1,
+});
+
+/** A waiting payment that has run out of time shows as expired. */
+function withExpiry(payment: Payment): Payment {
+  const late =
+    payment.status === 'PENDING' && payment.expiresAt && Date.parse(payment.expiresAt) < Date.now();
+  return late ? { ...payment, status: 'EXPIRED', nextStep: null } : payment;
+}
+
+/** A bill is worked out from its orders; only its payments and refunds are stored. */
+function buildBill(state: MockState, sessionId: string, billId: string): Bill | undefined {
+  const record = state.bills[billId] ?? emptyRecord();
+  const orders = state.orders.filter(
+    (order) =>
+      order.sessionId === sessionId &&
+      order.billId === billId &&
+      // A paid bill keeps what was paid for; an unpaid one drops cancelled and rejected orders.
+      (record.paidOrderIds?.includes(order.id) ??
+        (order.status !== 'CANCELLED' && order.status !== 'REJECTED')),
+  );
+  const first = orders[0];
+  if (!first) return undefined;
+
+  const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
+  const payments = record.payments.map(withExpiry);
+  const paid = record.paidOrderIds !== null;
+  const refunded = sum(record.refunds.map((refund) => refund.amount));
+  const total = sum(orders.map((order) => order.total));
+
+  let status: Bill['status'] = 'UNPAID';
+  if (payments.some((payment) => payment.status === 'PENDING')) status = 'PENDING';
+  if (paid) status = 'PAID';
+  if (record.refunds.some((refund) => refund.status === 'SUCCEEDED')) {
+    status = refunded < total ? 'PARTIALLY_REFUNDED' : 'REFUNDED';
+  }
+
+  return {
+    id: billId,
+    receiptNumber: paid ? `R-${first.orderNumber}` : null,
+    status,
+    orderIds: orders.map((order) => order.id),
+    lines: orders.flatMap((order) => order.lines),
+    subtotal: sum(orders.map((order) => order.subtotal)),
+    discounts: [],
+    charges: [],
+    taxes: [
+      {
+        name: 'Sample tax',
+        amount: sum(orders.flatMap((order) => order.taxes.map((tax) => tax.amount))),
+        includedInPrices: false,
+      },
+    ],
+    total,
+    payments,
+    refunds: record.refunds,
+    version: record.version,
+    createdAt: first.createdAt,
+  };
+}
+
+export function listBills(sessionId: string) {
+  const state = readState();
+  const ids = new Set(
+    state.orders.filter((order) => order.sessionId === sessionId).map((order) => order.billId),
+  );
+  return { bills: [...ids].flatMap((id) => buildBill(state, sessionId, id) ?? []) };
+}
+
+export function findBill(sessionId: string, billId: string): Bill {
+  const bill = buildBill(readState(), sessionId, billId);
+  if (!bill) throw new Refusal(404, 'NOT_FOUND');
+  return bill;
+}
+
+/** New orders join the open bill. Starting a payment closes a bill to new orders. */
+export function openBillId(state: MockState, sessionId: string): string {
+  let number = 1;
+  while (state.bills[`bill-${sessionId}-${number}`]?.payments.length) number += 1;
+  return `bill-${sessionId}-${number}`;
+}
+
+/** Changes one bill's stored record and tells the customer's phone. */
+export function changeBill(
+  sessionId: string,
+  billId: string,
+  change: (record: BillRecord) => void,
+): void {
+  let version = 0;
+  changeState((state) => {
+    const record = state.bills[billId] ?? emptyRecord();
+    change(record);
+    version = record.version += 1;
+    state.bills[billId] = record;
+  });
+  announce({ type: 'bill.updated', billId, version }, sessionId);
+}
+
+export function startPayment(
+  sessionId: string,
+  billId: string,
+  key: string | null,
+  rawBody: string,
+): Payment {
+  if (!key) throw new Refusal(400, 'VALIDATION_FAILED');
+  const bill = findBill(sessionId, billId);
+
+  const used = readState().keys[`${sessionId}:${key}`];
+  if (used) {
+    if (used.body !== rawBody) throw new Refusal(422, 'IDEMPOTENCY_KEY_REUSED');
+    const first = bill.payments.find((payment) => payment.id === used.resultId);
+    if (first) return first;
+  }
+
+  const body = JSON.parse(rawBody) as { method?: unknown; expectedAmount?: unknown };
+  const method = paymentMethodSchema.safeParse(body.method);
+  if (!method.success) throw new Refusal(400, 'VALIDATION_FAILED');
+  if (bill.status === 'PAID' || bill.status.endsWith('REFUNDED')) {
+    throw new Refusal(409, 'BILL_ALREADY_PAID');
+  }
+  const pending = bill.payments.find((payment) => payment.status === 'PENDING');
+  if (pending) throw new Refusal(409, 'PAYMENT_ALREADY_PENDING', { payment: pending });
+  if (body.expectedAmount !== bill.total) throw new Refusal(409, 'AMOUNT_CHANGED', { bill });
+
+  const id = `pay-${billId}-${bill.payments.length + 1}`;
+  const nextStep: Payment['nextStep'] =
+    method.data === 'UPI'
+      ? // Deliberately names nobody to pay, so no real money can be sent from a test.
+        { type: 'OPEN_UPI_APP', uri: 'upi://sample-not-a-payment' }
+      : method.data === 'CARD'
+        ? { type: 'REDIRECT', url: 'https://example.com/sample-card-page' }
+        : { type: 'PAY_AT_COUNTER' };
+  const payment: Payment = {
+    id,
+    method: method.data,
+    amount: bill.total,
+    status: 'PENDING',
+    nextStep,
+    transactionReference: null,
+    expiresAt:
+      method.data === 'CASH' ? null : new Date(Date.now() + UPI_MINUTES * 60_000).toISOString(),
+    paidAt: null,
+  };
+  changeState(
+    (state) => void (state.keys[`${sessionId}:${key}`] = { body: rawBody, resultId: id }),
+  );
+  changeBill(sessionId, billId, (record) => void record.payments.push(payment));
+  return payment;
+}
+
+/** Ends the waiting payment on a bill, one way or another. */
+export function finishPayment(
+  sessionId: string,
+  billId: string,
+  status: 'SUCCEEDED' | 'FAILED' | 'CANCELLED',
+): Payment | undefined {
+  const bill = buildBill(readState(), sessionId, billId);
+  const pending = bill?.payments.find((payment) => payment.status === 'PENDING');
+  if (!bill || !pending) return undefined;
+
+  const finished: Payment = {
+    ...pending,
+    status,
+    nextStep: null,
+    expiresAt: null,
+    ...(status === 'SUCCEEDED' && {
+      paidAt: new Date().toISOString(),
+      transactionReference: `SAMPLE-${pending.id.toUpperCase()}`,
+    }),
+  };
+  changeBill(sessionId, billId, (record) => {
+    record.payments = record.payments.map((other) => (other.id === pending.id ? finished : other));
+    if (status === 'SUCCEEDED') record.paidOrderIds = bill.orderIds;
+  });
+  return finished;
+}
+
+export function cancelPayment(sessionId: string, paymentId: string): Payment {
+  const bill = listBills(sessionId).bills.find((candidate) =>
+    candidate.payments.some((payment) => payment.id === paymentId),
+  );
+  const payment = bill?.payments.find((candidate) => candidate.id === paymentId);
+  if (!bill || !payment) throw new Refusal(404, 'NOT_FOUND');
+  // A finished payment is reported as it is; only a waiting one can be abandoned.
+  if (payment.status !== 'PENDING') return payment;
+  return finishPayment(sessionId, bill.id, 'CANCELLED')!;
+}
+
+/** When an order that was already paid for is dropped, staff are asked to return the money. */
+export function flagRefund(sessionId: string, billId: string, orderId: string, amount: number) {
+  if (!readState().bills[billId]?.paidOrderIds?.includes(orderId)) return;
+  changeBill(sessionId, billId, (record) => {
+    record.refunds.push({
+      amount,
+      status: 'REQUESTED',
+      reference: null,
+      createdAt: new Date().toISOString(),
+    });
+  });
+}

@@ -127,8 +127,11 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+/* A long payment reference wraps instead of widening the page. */
 .totals dd {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .grandTotal {
@@ -164,6 +167,37 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+/* A link to a UPI app or card page, drawn as the main button. */
+.payLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height-lg);
+  border-radius: var(--radius-md);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
 }
 
 .textarea {

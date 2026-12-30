@@ -1,7 +1,7 @@
 // Loading data. Checks every 15 s if live updates are off.
 
 import { useQuery } from '@tanstack/react-query';
-import { getMenu, getOrder, getOrders, getQuote } from '../../lib/api/customer';
+import { getBill, getBills, getMenu, getOrder, getOrders, getQuote } from '../../lib/api/customer';
 import type { CartItem } from '../../lib/api/schemas';
 import { useCustomer } from './context';
 import { isFinished } from './orderStatus';
@@ -15,6 +15,9 @@ export const quoteKey = (sessionId: string, items: CartItem[]) =>
 export const ordersKey = (sessionId: string) => ['customer', 'orders', sessionId] as const;
 export const orderKey = (sessionId: string, orderId: string) =>
   ['customer', 'order', sessionId, orderId] as const;
+export const billsKey = (sessionId: string) => ['customer', 'bills', sessionId] as const;
+export const billKey = (sessionId: string, billId: string) =>
+  ['customer', 'bill', sessionId, billId] as const;
 
 export function useMenu() {
   const { session, connection } = useCustomer();
@@ -47,6 +50,27 @@ export function useOrder(orderId: string) {
     queryFn: ({ signal }) => getOrder(sessionId, orderId, signal),
     refetchInterval: ({ state }) =>
       connection === 'live' || (state.data && isFinished(state.data.status)) ? false : POLL_MS,
+  });
+}
+
+export function useBill(billId: string) {
+  const { session, connection } = useCustomer();
+  const { sessionId } = session;
+  return useQuery({
+    queryKey: billKey(sessionId, billId),
+    queryFn: ({ signal }) => getBill(sessionId, billId, signal),
+    // Only a payment being confirmed changes by itself.
+    refetchInterval: ({ state }) =>
+      connection !== 'live' && state.data?.status === 'PENDING' ? POLL_MS : false,
+  });
+}
+
+export function useBills() {
+  const { session } = useCustomer();
+  const { sessionId } = session;
+  return useQuery({
+    queryKey: billsKey(sessionId),
+    queryFn: ({ signal }) => getBills(sessionId, signal),
   });
 }
 

@@ -1,5 +1,6 @@
 // The test buttons: they act as the kitchen and the staff.
-import type { OrderStatus } from '../lib/api/schemas';
+import type { Bill, OrderStatus } from '../lib/api/schemas';
+import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
 import { changeState, readState, resetState, type MockState } from './mockStore';
 
@@ -36,6 +37,22 @@ function changeNewestOrder(
   return changed;
 }
 
+/** The newest bill, of any visit, that qualifies. */
+function newestBill(qualifies: (bill: Bill) => boolean) {
+  const sessionIds = new Set(readState().orders.map((order) => order.sessionId));
+  return [...sessionIds]
+    .flatMap((sessionId) => listBills(sessionId).bills.map((bill) => ({ sessionId, bill })))
+    .filter(({ bill }) => qualifies(bill))
+    .at(-1);
+}
+
+function finishWaitingPayment(status: 'SUCCEEDED' | 'FAILED') {
+  const found = newestBill((bill) => bill.status === 'PENDING');
+  if (!found) return 'No payment is waiting.';
+  finishPayment(found.sessionId, found.bill.id, status);
+  return status === 'SUCCEEDED' ? 'Payment confirmed.' : 'Payment failed.';
+}
+
 export const testControls = {
   // The two menu changes are silent here, as if the message had been missed.
   raisePrices() {
@@ -69,7 +86,28 @@ export const testControls = {
         target.statusReason = 'The kitchen is out of an ingredient.';
       },
     );
-    return order ? `Order ${order.orderNumber} rejected.` : 'No order waiting to be accepted.';
+    if (!order) return 'No order waiting to be accepted.';
+    flagRefund(order.sessionId, order.billId, order.id, order.total);
+    changeBill(order.sessionId, order.billId, () => {});
+    return `Order ${order.orderNumber} rejected.`;
+  },
+  // The payment provider (UPI, card) or a member of staff (cash) answers.
+  confirmPayment: () => finishWaitingPayment('SUCCEEDED'),
+  failPayment: () => finishWaitingPayment('FAILED'),
+  refundLastPaidBill() {
+    const found = newestBill((bill) => bill.status === 'PAID');
+    if (!found) return 'No paid bill to refund.';
+    changeBill(found.sessionId, found.bill.id, (record) => {
+      record.refunds = [
+        {
+          amount: found.bill.total,
+          status: 'SUCCEEDED',
+          reference: 'SAMPLE-REFUND',
+          createdAt: new Date().toISOString(),
+        },
+      ];
+    });
+    return 'Bill refunded.';
   },
   reset() {
     resetState();

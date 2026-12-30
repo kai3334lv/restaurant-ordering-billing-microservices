@@ -4,7 +4,13 @@ import { defineConfig, devices } from '@playwright/test';
 const production = 'http://localhost:4174';
 const development = 'http://localhost:5174';
 /** The customer's screens, run on both kinds of phone. */
-const phoneTests = ['customer.spec.ts', 'menu.spec.ts', 'ordering.spec.ts', 'tracking.spec.ts'];
+const phoneTests = [
+  'customer.spec.ts',
+  'menu.spec.ts',
+  'ordering.spec.ts',
+  'tracking.spec.ts',
+  'bill.spec.ts',
+];
 
 export default defineConfig({
   testDir: 'e2e',

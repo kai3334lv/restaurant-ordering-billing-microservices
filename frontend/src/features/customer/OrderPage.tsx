@@ -11,11 +11,9 @@ import { OrderProgress } from './OrderProgress';
 import { isFinished, statuses } from './orderStatus';
 import { Problem } from './Problem';
 import { useOrder } from './queries';
+import { clockTime } from './time';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
-
-const clockTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 const opening: Partial<Record<Order['status'], string>> = {
   REJECTED: 'was not accepted.',
@@ -77,6 +75,11 @@ export function OrderPage() {
           </ul>
           {order.specialInstructions && <p>Instructions: {order.specialInstructions}</p>}
           <Totals totals={order} currency={currency} />
+          {order.status !== 'CANCELLED' && order.status !== 'REJECTED' && (
+            <ButtonLink to={`${base}/bills/${encodeURIComponent(order.billId)}`}>
+              View bill and pay
+            </ButtonLink>
+          )}
           <CancelOrder order={order} />
         </>
       )}

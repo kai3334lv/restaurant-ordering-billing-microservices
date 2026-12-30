@@ -16,8 +16,9 @@ export const sampleRestaurant: TableSession['restaurant'] = {
   openingHours: 'Every day, 11:00 to 23:00',
   currency: 'INR',
   acceptingOrders: true,
-  instagramUrl: null,
-  googleReviewUrl: null,
+  // example.com is reserved for examples: these lead to no real account.
+  instagramUrl: 'https://example.com/sample-instagram',
+  googleReviewUrl: 'https://example.com/sample-review',
 };
 
 const portion: MenuItem['optionGroups'][number] = {

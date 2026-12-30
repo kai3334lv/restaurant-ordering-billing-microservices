@@ -46,6 +46,23 @@ async function kitchenMovesOn(page) {
   await page.getByText('Test controls').click();
 }
 
+async function openBill(page) {
+  await placeOrder(page);
+  await page.getByRole('link', { name: 'View bill and pay' }).click();
+  await page.getByRole('button', { name: /^Pay / }).waitFor();
+}
+
+/** Pays in cash and lets the test button stand in for the member of staff. */
+async function payInCash(page) {
+  await openBill(page);
+  await page.getByRole('radio', { name: 'Cash at the counter' }).check();
+  await page.getByRole('button', { name: /^Pay / }).click();
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: 'Payment: confirm it' }).click();
+  await page.getByText('Test controls').click();
+  await page.getByRole('region', { name: 'Receipt' }).waitFor();
+}
+
 /** name, address, screen size, and anything to do on the page before the picture. */
 const shots = [
   ['customer-menu', '/t/demo', phone],
@@ -101,6 +118,8 @@ const shots = [
       await page.getByRole('dialog').waitFor();
     },
   ],
+  ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
+  ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
   ['kitchen', '/kitchen', desktop],
   ['owner', '/owner', desktop],
   ['tv', '/display', desktop],
