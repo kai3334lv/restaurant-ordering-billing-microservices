@@ -1,3 +1,5 @@
+// Dining-area TV. Only a placeholder for now.
+
 import { EmptyState, ScreenLayout } from '../../design-system';
 
 export function TvScreen() {

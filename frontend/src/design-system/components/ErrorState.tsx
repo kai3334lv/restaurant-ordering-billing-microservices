@@ -1,3 +1,5 @@
+// Shown when something fails, with an optional "Try again" button.
+
 import { Button } from './Button';
 import styles from './State.module.css';
 

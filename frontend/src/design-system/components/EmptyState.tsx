@@ -1,3 +1,5 @@
+// Shown when there is nothing to display, for example an empty search.
+
 import type { ReactNode } from 'react';
 import styles from './State.module.css';
 

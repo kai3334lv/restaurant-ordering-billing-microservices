@@ -1,3 +1,5 @@
+// The turning circle shown while something loads.
+
 import styles from './Spinner.module.css';
 
 export function Spinner({ label = 'Loading' }: { label?: string }) {

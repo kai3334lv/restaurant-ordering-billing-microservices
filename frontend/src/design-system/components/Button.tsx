@@ -1,3 +1,5 @@
+// The button used everywhere. It comes in three colours and two sizes.
+
 import type { ButtonHTMLAttributes } from 'react';
 import styles from './Button.module.css';
 

@@ -1,3 +1,5 @@
+// A text box with its label, hint and error message.
+
 import { useId, type InputHTMLAttributes } from 'react';
 import styles from './TextField.module.css';
 
@@ -8,6 +10,7 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id
 }
 
 export function TextField({ label, hint, error, className, ...rest }: TextFieldProps) {
+  // A unique ID links the label and messages to the box, so screen readers read them together.
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;

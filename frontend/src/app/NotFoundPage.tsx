@@ -1,3 +1,5 @@
+// Shown for any web address the app does not know.
+
 import { Link } from 'react-router';
 import { EmptyState, ScreenLayout } from '../design-system';
 

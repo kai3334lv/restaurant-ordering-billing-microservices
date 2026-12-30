@@ -1,3 +1,5 @@
+// Settings for loading server data, mainly when a failed request is tried again.
+
 import { QueryClient } from '@tanstack/react-query';
 import { ApiError } from '../lib/api';
 

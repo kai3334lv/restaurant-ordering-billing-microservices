@@ -15,6 +15,7 @@ export function Modal({ open, title, onClose, children, footer }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
+  // React says whether the pop-up is open; this tells the browser dialog to match.
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;

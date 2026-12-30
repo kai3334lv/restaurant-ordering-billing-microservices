@@ -1,3 +1,5 @@
+// Owner dashboard, not built yet. The owner gets every admin right except preparation status.
+
 import { EmptyState, ScreenLayout } from '../../design-system';
 
 export function OwnerScreen() {

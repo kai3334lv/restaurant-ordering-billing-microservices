@@ -1,0 +1,7 @@
+.banner {
+  padding: var(--space-1) var(--space-3);
+  background: var(--palette-forest);
+  color: var(--palette-oatmilk);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}

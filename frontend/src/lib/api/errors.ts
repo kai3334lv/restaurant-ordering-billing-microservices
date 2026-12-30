@@ -1,3 +1,5 @@
+// One error type for every way a request can fail, and the message to show for each.
+
 export type ApiErrorKind =
   'not-configured' | 'network' | 'timeout' | 'aborted' | 'http' | 'invalid-response';
 
@@ -22,6 +24,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The machine-readable `code` from an error body shaped as in the API contract, if present. */
+export function errorCode(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  const body = error.body as { error?: { code?: unknown } } | null | undefined;
+  const code = body?.error?.code;
+  return typeof code === 'string' ? code : undefined;
+}
+
 /** A message that is safe to show anyone. Server error text is never passed through. */
 export function userMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Something went wrong. Please try again.';
@@ -34,6 +44,8 @@ export function userMessage(error: unknown): string {
     case 'timeout':
       return 'The server took too long to reply. Please try again.';
     case 'http':
+      // A guest has nothing to sign in to: the table QR code starts a new session.
+      if (errorCode(error) === 'SESSION_EXPIRED') return 'Please scan the table QR code again.';
       if (error.status === 401) return 'Your session has ended. Please sign in again.';
       if (error.status === 403) return 'You do not have permission to do this.';
       return 'The server could not complete the request.';

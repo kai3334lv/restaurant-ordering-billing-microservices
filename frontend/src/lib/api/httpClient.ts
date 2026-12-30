@@ -23,6 +23,7 @@ export function createHttpClient({ baseUrl, fetchFn, timeoutMs = 10_000 }: Clien
     if (!baseUrl) throw new ApiError('not-configured');
 
     const { method = 'GET', body, headers, signal } = options;
+    // Give up if the server is too slow, or if the screen that asked has been closed.
     const controller = new AbortController();
     let timedOut = false;
     const timer = setTimeout(() => {
@@ -58,6 +59,7 @@ export function createHttpClient({ baseUrl, fetchFn, timeoutMs = 10_000 }: Clien
         throw transportError(cause);
       }
 
+      // The reply should be JSON, but an error page may not be.
       let data: unknown;
       let parseError: unknown;
       if (text) {

@@ -1,3 +1,5 @@
+// The frame around every screen: the title bar and the main area.
+
 import { useEffect, type ReactNode } from 'react';
 import styles from './ScreenLayout.module.css';
 
@@ -15,6 +17,7 @@ export function ScreenLayout({
   theme = 'light',
   children,
 }: ScreenLayoutProps) {
+  // Puts the screen name in the browser tab.
   useEffect(() => {
     document.title = `${title} · Restaurant ordering`;
   }, [title]);

@@ -1,3 +1,5 @@
+// Kitchen screen. Only a placeholder until Phase 3.
+
 import { EmptyState, ScreenLayout } from '../../design-system';
 
 export function KitchenScreen() {

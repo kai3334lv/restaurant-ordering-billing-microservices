@@ -1,3 +1,5 @@
+// One place to import every reusable component from.
+
 export { Button } from './components/Button';
 export { Card } from './components/Card';
 export { EmptyState } from './components/EmptyState';

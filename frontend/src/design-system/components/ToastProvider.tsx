@@ -1,3 +1,5 @@
+// Small notifications at the bottom of the screen ("toasts").
+
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ToastContext, type ShowToast, type ToastOptions } from './toastContext';
 import styles from './Toast.module.css';
@@ -12,6 +14,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
 
+  // Any screen calls show() through useToast() to add a notification.
   const show = useCallback<ShowToast>((toast) => {
     nextId.current += 1;
     const item = { ...toast, id: nextId.current };

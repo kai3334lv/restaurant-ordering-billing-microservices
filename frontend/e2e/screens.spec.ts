@@ -34,6 +34,20 @@ test('the production build has no developer links or preview page', async ({ pag
   await expect(page.getByRole('heading', { name: 'Page not found', level: 1 })).toBeVisible();
 });
 
+test('the production build contains no mock backend or sample data', async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script') scripts.push(response.text());
+  });
+
+  await page.goto('/t/demo');
+  await expect(page.getByRole('heading', { name: 'Ordering is not connected yet' })).toBeVisible();
+  await expect(page.getByText(/Sample data/)).toHaveCount(0);
+
+  const code = (await Promise.all(scripts)).join('\n');
+  expect(code).not.toMatch(/Sample Kitchen|Paneer Tikka|session-demo/);
+});
+
 test('opening the kitchen does not download the other interfaces', async ({ page }) => {
   const scripts: string[] = [];
   page.on('request', (request) => {

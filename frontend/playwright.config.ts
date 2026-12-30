@@ -7,6 +7,8 @@ const development = 'http://localhost:5174';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // With one worker per half-core, browsers crashed now and then on a 16-thread Windows machine.
+  workers: 2,
   reporter: 'list',
   use: { baseURL: production },
   projects: [
@@ -15,8 +17,8 @@ export default defineConfig({
       testMatch: ['screens.spec.ts', 'components.spec.ts'],
       use: devices['Desktop Chrome'],
     },
-    { name: 'iphone', testMatch: 'customer.spec.ts', use: devices['iPhone 13'] },
-    { name: 'android', testMatch: 'customer.spec.ts', use: devices['Pixel 7'] },
+    { name: 'iphone', testMatch: ['customer.spec.ts', 'menu.spec.ts'], use: devices['iPhone 13'] },
+    { name: 'android', testMatch: ['customer.spec.ts', 'menu.spec.ts'], use: devices['Pixel 7'] },
     {
       name: 'tv',
       testMatch: 'tv.spec.ts',
@@ -34,6 +36,11 @@ export default defineConfig({
       // The component preview page exists only in development.
       command: 'npm run dev -- --port 5174 --strictPort',
       url: development,
+      reuseExistingServer: false,
+    },
+    {
+      command: 'npm run dev:mock -- --port 5175 --strictPort',
+      url: 'http://localhost:5175',
       reuseExistingServer: false,
     },
   ],

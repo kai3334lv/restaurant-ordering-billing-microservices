@@ -1,3 +1,5 @@
+// Lets any component reach the notification function without passing it down by hand.
+
 import { createContext, useContext } from 'react';
 
 export interface ToastOptions {

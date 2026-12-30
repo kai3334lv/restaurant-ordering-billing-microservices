@@ -1,3 +1,5 @@
+// The list of web addresses and the screen each one opens. To add a screen, add it here.
+
 import type { RouteObject } from 'react-router';
 import { Spinner } from '../design-system';
 import { NotFoundPage } from './NotFoundPage';
@@ -33,6 +35,7 @@ const screens: RouteObject[] = [
   },
 ];
 
+// Extra pages that exist while developing, never on the live site.
 const developmentOnly: RouteObject[] = import.meta.env.DEV
   ? [
       {

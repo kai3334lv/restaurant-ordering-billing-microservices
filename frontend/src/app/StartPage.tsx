@@ -1,3 +1,5 @@
+// The page at "/". While developing it also lists links to every screen.
+
 import { Link } from 'react-router';
 import { Card, EmptyState, ScreenLayout } from '../design-system';
 
