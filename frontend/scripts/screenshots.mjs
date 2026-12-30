@@ -73,6 +73,15 @@ const ownerTab = (tab, ready) => async (page) => {
   await ready(page).waitFor();
 };
 
+/** Types a number and the pretend code, stopping before the Google account. */
+async function checkPhone(page) {
+  await page.getByRole('textbox', { name: 'Mobile number' }).fill('98765 43210');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByRole('textbox', { name: /Code sent to/ }).fill('123456');
+  await page.getByRole('button', { name: 'Check code' }).click();
+  await page.getByText(/checked/).waitFor();
+}
+
 /** name, address, screen size, anything to do before the picture, and how much to take. */
 const shots = [
   ['customer-menu', '/t/demo', phone, undefined, 'whole page'],
@@ -137,6 +146,17 @@ const shots = [
   ],
   ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
   ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
+  ['customer-sign-in', '/t/demo/sign-in', phone, checkPhone],
+  [
+    'customer-signed-in',
+    '/t/demo/sign-in',
+    phone,
+    async (page) => {
+      await checkPhone(page);
+      await page.getByRole('button', { name: 'Use this sample Google account' }).click();
+      await page.getByText(/You are signed in/).waitFor();
+    },
+  ],
   ['kitchen', '/kitchen', desktop],
   [
     'owner-orders',

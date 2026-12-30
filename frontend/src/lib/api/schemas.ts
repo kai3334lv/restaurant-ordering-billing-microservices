@@ -55,7 +55,6 @@ const menuItemSchema = z.object({
   categoryId: z.string(),
   name: z.string(),
   description: z.string().nullable(),
-  imageUrl: imageUrl.nullable(),
   price: money,
   diet: z.enum(['VEG', 'NON_VEG']),
   dietaryTags: z.array(z.string()),
@@ -69,6 +68,30 @@ export const menuSchema = z.object({
   categories: z.array(z.object({ id: z.string(), name: z.string() })),
   items: z.array(menuItemSchema),
 });
+
+/** Who is signed in. The phone number arrives with all but its last digits hidden. */
+export const meSchema = z.object({
+  signedIn: z.boolean(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  /** The number was linked over a year ago, so the SMS code alone is no longer enough. */
+  needsGoogle: z.boolean(),
+});
+
+/** The sign-in discount at this restaurant. Null means there is nothing to offer. */
+export const rewardSchema = z.object({
+  reward: z
+    .object({
+      percent: z.int().positive(),
+      uses: z.int().positive(),
+      /** How many are left, or null for someone who has not signed in. */
+      remaining: z.int().nonnegative().nullable(),
+    })
+    .nullable(),
+});
+
+export type Me = z.infer<typeof meSchema>;
+export type Reward = z.infer<typeof rewardSchema>['reward'];
 
 // The owner sees every dish, including the ones taken off for today.
 export const ownerDishSchema = menuItemSchema.extend({ onToday: z.boolean() });
@@ -85,7 +108,6 @@ export const dishInputSchema = z.object({
   price: money.positive(),
   diet: z.enum(['VEG', 'NON_VEG']),
   description: z.string().max(200).nullable(),
-  imageUrl: imageUrl.nullable(),
 });
 
 export type OwnerDish = z.infer<typeof ownerDishSchema>;

@@ -6,6 +6,7 @@ const development = 'http://localhost:5174';
 /** The customer's screens and the owner's dashboard, run on both kinds of phone. */
 const phoneTests = [
   'owner.spec.ts',
+  'sign-in.spec.ts',
   'customer.spec.ts',
   'menu.spec.ts',
   'ordering.spec.ts',

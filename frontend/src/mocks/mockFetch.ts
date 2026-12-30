@@ -1,5 +1,6 @@
 // Pretend backend. Table codes: demo, demo-closed, demo-inactive, and any table the owner adds.
 import type { TableSession } from '../lib/api/schemas';
+import { google, logout, me, reward, sendCode, verifyCode } from './mockAuth';
 import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
 import { currentMenu } from './mockMenu';
 import { cancelOrder, createOrder, findOrder, limits, listOrders, quote } from './mockOrders';
@@ -44,6 +45,7 @@ function customer(method: string, sessionId: string, path: string, init?: Reques
   const rawBody = String(init?.body ?? '{}');
 
   if (method === 'GET' && path === 'menu') return json(currentMenu());
+  if (method === 'GET' && path === 'reward') return json(reward());
   if (method === 'POST' && path === 'quote') {
     return json(quote((JSON.parse(rawBody) as { items?: unknown }).items));
   }
@@ -73,6 +75,20 @@ function customer(method: string, sessionId: string, path: string, init?: Reques
   return failure(404, 'NOT_FOUND');
 }
 
+function auth(method: string, path: string, init?: RequestInit): Response {
+  const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+  if (method === 'GET' && path === 'me') return json(me());
+  if (method !== 'POST') return failure(404, 'NOT_FOUND');
+  if (path === 'otp') {
+    sendCode(body.phone);
+    return new Response(null, { status: 204 });
+  }
+  if (path === 'otp/verify') return json(verifyCode(body.phone, body.code));
+  if (path === 'google') return json(google(body.credential));
+  if (path === 'logout') return json(logout());
+  return failure(404, 'NOT_FOUND');
+}
+
 function owner(method: string, path: string, init?: RequestInit): Response {
   const { status, data } = ownerRequest(method, path, String(init?.body ?? '{}'));
   return data === undefined ? new Response(null, { status }) : json(data, status);
@@ -90,6 +106,9 @@ export const mockFetch: typeof fetch = async (input, init) => {
     }
     const match = /^\/v1\/public\/table-sessions\/([^/]+)\/(.+)$/.exec(path);
     if (match) return customer(method, match[1]!, match[2]!, init);
+    if (path.startsWith('/v1/public/auth/')) {
+      return auth(method, path.slice('/v1/public/auth/'.length), init);
+    }
     if (path.startsWith('/v1/owner/')) return owner(method, path.slice('/v1/owner/'.length), init);
     return failure(404, 'NOT_FOUND');
   } catch (error) {

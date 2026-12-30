@@ -3,55 +3,18 @@ div.card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   height: 100%;
-  padding: var(--space-2);
+  padding: var(--space-3);
   overflow-wrap: break-word;
 }
 
-/* Picture left of the name. On a very narrow phone the name drops underneath. */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.image {
-  flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-}
-
-.plate {
-  border: 0.5rem solid var(--color-accent);
-  border-radius: 50%;
-}
-
 .name {
-  flex: 1 1 4.375rem;
-  min-width: 0;
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
 
-.meta {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-/* Two lines at most, so the two cards in a row stay a similar height. */
-.description {
-  display: -webkit-box;
-  overflow: hidden;
-  font-size: var(--font-size-sm);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
+/* The veg symbol stays at the bottom right, whatever the length of the name. */
 .foot {
   display: flex;
   flex-wrap: wrap;
@@ -59,10 +22,6 @@ div.card {
   justify-content: space-between;
   gap: var(--space-1);
   margin-top: auto;
-}
-
-.price {
-  font-weight: var(--font-weight-bold);
 }
 
 .foot > :last-child {

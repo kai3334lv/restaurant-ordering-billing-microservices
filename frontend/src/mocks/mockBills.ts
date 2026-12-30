@@ -39,6 +39,7 @@ function buildBill(state: MockState, sessionId: string, billId: string): Bill | 
   const paid = record.paidOrderIds !== null;
   const refunded = sum(record.refunds.map((refund) => refund.amount));
   const total = sum(orders.map((order) => order.total));
+  const discounts = orders.flatMap((order) => order.discounts);
 
   let status: Bill['status'] = 'UNPAID';
   if (payments.some((payment) => payment.status === 'PENDING')) status = 'PENDING';
@@ -54,7 +55,9 @@ function buildBill(state: MockState, sessionId: string, billId: string): Bill | 
     orderIds: orders.map((order) => order.id),
     lines: orders.flatMap((order) => order.lines),
     subtotal: sum(orders.map((order) => order.subtotal)),
-    discounts: [],
+    discounts: discounts[0]
+      ? [{ name: discounts[0].name, amount: sum(discounts.map((one) => one.amount)) }]
+      : [],
     charges: [],
     taxes: [
       {

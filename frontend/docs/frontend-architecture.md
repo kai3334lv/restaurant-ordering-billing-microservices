@@ -22,9 +22,9 @@ What has been decided for the frontend.
 - The kitchen gets an order before it is paid. A customer can cancel only before it is accepted.
 - One language and one currency per restaurant. Website and API on one address, under `/api`.
 
-## Sign-in discount (not built yet)
+## Sign-in discount (screens built; SMS and Google are pretend)
 
-- Signing in is optional. Guests can order and pay without it, and see "Sign in to get 5% off".
+- Signing in is optional. Guests can order and pay without it, and see "5% discount if signed in".
 - It needs a verified phone number and a Google account, both checked on the first day only.
 - 5% off the first three fully paid orders at each restaurant. They can all be on the same day.
 - The customer stays signed in after closing the browser. Our own cookie does this first, then

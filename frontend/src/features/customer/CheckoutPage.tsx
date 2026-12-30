@@ -13,6 +13,7 @@ import { useCustomer } from './context';
 import { newQuote, orderMessage } from './orderErrors';
 import { forgetAttempt, orderAttempt, wasRefused, type Attempt } from './pendingOrder';
 import { menuKey, orderKey, quoteKey, useQuote } from './queries';
+import { RewardNote } from './RewardNote';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
 
@@ -122,6 +123,7 @@ export function CheckoutPage() {
             ))}
           </ul>
           <Totals totals={quote.data} currency={currency} />
+          <RewardNote />
         </>
       )}
 

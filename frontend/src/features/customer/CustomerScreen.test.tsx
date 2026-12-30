@@ -30,7 +30,8 @@ describe('customer menu', () => {
     expect(screen.getByText('Table T04')).toBeInTheDocument();
     const starters = await screen.findByRole('region', { name: 'Starters' });
     expect(within(starters).getByRole('heading', { name: 'Paneer Tikka' })).toBeInTheDocument();
-    expect(within(starters).getByText('₹220.00')).toBeInTheDocument();
+    // The card has the name and the veg symbol; the price is on the dish's own page.
+    expect(within(starters).getAllByRole('img', { name: 'Veg' })).not.toHaveLength(0);
   });
 
   it('searches, filters and can be cleared', async () => {

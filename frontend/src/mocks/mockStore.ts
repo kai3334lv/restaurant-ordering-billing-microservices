@@ -20,7 +20,16 @@ export interface BillRecord {
 }
 
 export interface MockState {
-  orders: (Order & { sessionId: string })[];
+  /** `rewardTo` is the Google account whose discount an order used. */
+  orders: (Order & { sessionId: string; rewardTo?: string })[];
+  /** Sign-in. Which account each number is locked to, and each account's number. */
+  links: Record<string, { email: string; linkedAt: string }>;
+  accounts: Record<string, { phone: string | null }>;
+  /** What this browser has proved so far, and who it is signed in as. */
+  signedIn: string | null;
+  verifiedPhone: string | null;
+  verifiedEmail: string | null;
+  code: { phone: string; expiresAt: number } | null;
   bills: Record<string, BillRecord>;
   /** Idempotency keys already used: what was sent with each, and what it created. */
   keys: Record<string, { body: string; resultId: string }>;
@@ -59,6 +68,12 @@ const empty = (): MockState => ({
   removedTables: [],
   settings: {},
   staff: [],
+  links: {},
+  accounts: {},
+  signedIn: null,
+  verifiedPhone: null,
+  verifiedEmail: null,
+  code: null,
 });
 
 export function readState(): MockState {

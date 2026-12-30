@@ -18,11 +18,6 @@ export function MenuTab({ currency }: { currency: string }) {
 
   const row = (dish: OwnerDish) => (
     <li key={dish.id} className={styles.item}>
-      {dish.imageUrl ? (
-        <img className={styles.thumb} src={dish.imageUrl} alt="" />
-      ) : (
-        <span className={styles.thumb} />
-      )}
       <div className={styles.main}>
         <p className={styles.name}>
           <DietMark diet={dish.diet} />

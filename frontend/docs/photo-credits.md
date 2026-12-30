@@ -1,9 +1,7 @@
 # Photo credits
 
-The sample menu's photos come from Wikimedia Commons. Each was cropped to a square and made smaller.
-They are only for the made-up sample data: a real restaurant adds its own photos.
-
-The cropped copies in `src/mocks/photos` are shared under the same licence as their originals.
+The sample menu no longer has photos. The [Day 7](day-7.md) screenshots still show the ones it had,
+which came from Wikimedia Commons, cropped to a square and made smaller.
 
 | Sample dish       | Photo by        | Licence             | Original                                                                                                                                     |
 | ----------------- | --------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |

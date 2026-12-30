@@ -23,6 +23,7 @@ const screens: RouteObject[] = [
       { path: 'orders', lazy: async () => ({ Component: (await customer()).VisitPage }) },
       { path: 'orders/:orderId', lazy: async () => ({ Component: (await customer()).OrderPage }) },
       { path: 'bills/:billId', lazy: async () => ({ Component: (await customer()).BillPage }) },
+      { path: 'sign-in', lazy: async () => ({ Component: (await customer()).SignInPage }) },
     ],
   },
   {

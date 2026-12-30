@@ -89,8 +89,8 @@ suggestions that still need a yes:
 - The account that loses a number keeps its history, and needs a new number for its next discount.
 - A number or Google account belongs to one customer at a time.
 - The 5% is on the food, before charges and tax (check with an accountant).
-- An unpaid discounted order holds one of the three. It counts when paid, and comes back if the
-  order is cancelled or refunded. It then goes to the oldest unpaid order, or the next one.
+- An unpaid discounted order holds one of the three. It counts when paid. If the order is cancelled
+  or refunded in full, the next order gets the discount.
 - The percentage and number of uses come from the backend. No reward means no offer on screen.
 - Identify a Google account by the ID token's `sub`, and verify the token on the server.
 - Decide what happens when someone asks for their data to be deleted (get legal advice). The owner
@@ -123,8 +123,16 @@ Proposed too. Every call needs a signed-in owner and answers only for their own 
 - "Today" ends at midnight in the restaurant's time zone.
 - A dish removed from the menu stays on old orders and bills.
 - Extra error codes: `NOTHING_TO_REFUND`, `TABLE_EXISTS`, `TABLE_IN_USE`, `STORAGE_FULL`.
-- Photos are sent inside the dish for now. A real backend should take uploads separately.
+- Dishes have no photos.
 - The owner calls give no currency yet, so the dashboard assumes rupees.
+
+What the calls return, as built:
+
+- `me`, `otp/verify`, `google` and `logout` answer with `signedIn`, `phone` (only the last digits),
+  `email` and `needsGoogle`.
+- `reward` answers with `percent`, `uses` and `remaining` (null for a guest), or `reward: null`.
+- `google` is sent the ID token as `credential`. The server must verify it.
+- Error codes here: `OTP_INVALID`, `OTP_EXPIRED`, `IDENTITY_IN_USE`, `SIGN_IN_FAILED`.
 
 ## The backend must check
 

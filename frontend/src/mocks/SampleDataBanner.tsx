@@ -1,6 +1,7 @@
 // The dark strip that warns that everything on screen is sample data, with the test buttons.
 
 import { useState } from 'react';
+import { SAMPLE_CODE } from './mockAuth';
 import { announceMenuChange, testControls } from './mockControls';
 import styles from './SampleDataBanner.module.css';
 
@@ -19,6 +20,7 @@ const buttons: [string, () => string][] = [
   ['Staff: refund last paid bill', testControls.refundLastPaidBill],
   ['Raise prices by ₹10', changeMenu(testControls.raisePrices)],
   ['Sell out Paneer Tikka', changeMenu(testControls.sellOutPaneerTikka)],
+  ['Sign-in: let a year pass', testControls.aYearPasses],
   ['Reset sample data', testControls.reset],
 ];
 
@@ -27,7 +29,7 @@ export function SampleDataBanner() {
 
   return (
     <aside className={styles.banner} aria-label="Development notice">
-      Sample data: no real restaurant, orders or payments
+      Sample data: no real restaurant, orders or payments. The SMS code is always {SAMPLE_CODE}.
       <details className={styles.controls}>
         <summary>Test controls</summary>
         {buttons.map(([label, run]) => (

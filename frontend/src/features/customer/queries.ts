@@ -8,6 +8,8 @@ import { isFinished } from './orderStatus';
 
 const POLL_MS = 15_000;
 
+export const meKey = ['customer', 'me'] as const;
+export const rewardKey = (sessionId: string) => ['customer', 'reward', sessionId] as const;
 export const menuKey = (sessionId: string) => ['customer', 'menu', sessionId] as const;
 export const quotesKey = (sessionId: string) => ['customer', 'quote', sessionId] as const;
 export const quoteKey = (sessionId: string, items: CartItem[]) =>

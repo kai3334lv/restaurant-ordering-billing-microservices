@@ -8,6 +8,7 @@ import { MenuBrowser } from './MenuBrowser';
 import { Problem } from './Problem';
 import { useMenu } from './queries';
 import { RestaurantHeader } from './RestaurantHeader';
+import { RewardNote } from './RewardNote';
 
 export function MenuPage() {
   const { session, menuQuery, setMenuQuery, base } = useCustomer();
@@ -16,19 +17,14 @@ export function MenuPage() {
   return (
     <ScreenLayout title={session.restaurant.name} width="narrow">
       <RestaurantHeader session={session} />
+      <RewardNote />
       <CurrentOrders />
       {menu.isPending && <Spinner label="Loading the menu" />}
       {menu.isError && !menu.data && (
         <Problem error={menu.error} onRetry={() => void menu.refetch()} />
       )}
       {menu.data && (
-        <MenuBrowser
-          menu={menu.data}
-          currency={session.restaurant.currency}
-          base={base}
-          query={menuQuery}
-          onQueryChange={setMenuQuery}
-        />
+        <MenuBrowser menu={menu.data} base={base} query={menuQuery} onQueryChange={setMenuQuery} />
       )}
       <CartBar />
     </ScreenLayout>

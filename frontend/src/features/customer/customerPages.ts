@@ -7,4 +7,5 @@ export { CustomerScreen } from './CustomerScreen';
 export { DishPage } from './DishPage';
 export { MenuPage } from './MenuPage';
 export { OrderPage } from './OrderPage';
+export { SignInPage } from './SignInPage';
 export { VisitPage } from './VisitPage';

@@ -1,5 +1,6 @@
 // Pretend prices and orders.
 import { cartItemSchema, type CartItem, type Menu, type NewOrder } from '../lib/api/schemas';
+import { remaining, REWARD, signedInEmail } from './mockAuth';
 import { changeBill, findBill, flagRefund, openBillId } from './mockBills';
 import { currentMenu } from './mockMenu';
 import { Refusal } from './mockRefusal';
@@ -56,14 +57,17 @@ export function quote(items: unknown) {
   const menu = currentMenu();
   const lines = parsed.data.map((item) => priceLine(menu, item));
   const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const tax = Math.round((subtotal * TAX_PERCENT) / 100);
+  // The discount comes off the food, and tax is worked out on what is left.
+  const email = signedInEmail();
+  const off = email && remaining(email) > 0 ? Math.round((subtotal * REWARD.percent) / 100) : 0;
+  const tax = Math.round(((subtotal - off) * TAX_PERCENT) / 100);
   return {
     lines,
     subtotal,
-    discounts: [],
+    discounts: off ? [{ name: `${REWARD.percent}% sign-in discount`, amount: off }] : [],
     charges: [],
     taxes: [{ name: 'Sample tax', amount: tax, includedInPrices: false }],
-    total: subtotal + tax,
+    total: subtotal - off + tax,
   };
 }
 
@@ -95,6 +99,7 @@ export function createOrder(
   const number = 101 + state.orders.length;
   const order = {
     ...priced,
+    ...(priced.discounts.length > 0 && { rewardTo: signedInEmail()! }),
     sessionId,
     id: `order-${number}`,
     orderNumber: number,

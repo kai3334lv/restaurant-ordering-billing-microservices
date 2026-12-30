@@ -69,7 +69,6 @@ function DishForm({ item }: { item: MenuItem }) {
 
   return (
     <form className={styles.stack} onSubmit={add} noValidate>
-      {item.imageUrl && <img className={styles.photo} src={item.imageUrl} alt="" />}
       <p className={`${styles.muted} ${styles.diet}`}>
         <DietMark diet={item.diet} />
         {item.dietaryTags.join(' · ')}

@@ -1,0 +1,35 @@
+.note {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.note a {
+  font-weight: var(--font-weight-bold);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.step {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

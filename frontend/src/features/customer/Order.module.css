@@ -36,13 +36,6 @@
   font-weight: var(--font-weight-medium);
 }
 
-.photo {
-  width: 100%;
-  max-height: 14rem;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-}
-
 .group {
   /* A fieldset is otherwise never narrower than its longest content. */
   min-width: 0;

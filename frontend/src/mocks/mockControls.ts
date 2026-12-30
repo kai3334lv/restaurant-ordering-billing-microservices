@@ -109,6 +109,15 @@ export const testControls = {
     });
     return 'Bill refunded.';
   },
+  /** Ages every linked phone number, to try the one-year rule. */
+  aYearPasses() {
+    changeState((state) => {
+      for (const link of Object.values(state.links)) {
+        link.linkedAt = new Date(Date.parse(link.linkedAt) - 366 * 24 * 3_600_000).toISOString();
+      }
+    });
+    return 'A year has passed for linked phone numbers.';
+  },
   reset() {
     resetState();
     return 'Sample data reset. Reload the page.';

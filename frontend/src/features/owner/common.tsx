@@ -25,7 +25,7 @@ const refusals: Record<string, string> = {
   NOTHING_TO_REFUND: 'There is nothing left to refund on this bill.',
   TABLE_EXISTS: 'There is already a table with that name.',
   TABLE_IN_USE: 'This table has a bill that is not paid yet.',
-  STORAGE_FULL: 'There is no room left to save this. Try a smaller photo.',
+  STORAGE_FULL: 'There is no room left to save this.',
   VALIDATION_FAILED: 'Check what you typed and try again.',
 };
 

@@ -12,6 +12,7 @@ import { useCustomer } from './context';
 import { refusedIds } from './orderErrors';
 import { menuKey, useMenu, useQuote } from './queries';
 import { QuantityPicker } from './QuantityPicker';
+import { RewardNote } from './RewardNote';
 import { Totals } from './Totals';
 import styles from './Order.module.css';
 
@@ -123,6 +124,7 @@ export function CartPage() {
             </div>
           )}
           {quote.data && !quote.isError && <Totals totals={quote.data} currency={currency} />}
+          <RewardNote />
 
           {!acceptingOrders && <p role="status">The restaurant is not taking orders right now.</p>}
           {ready ? (

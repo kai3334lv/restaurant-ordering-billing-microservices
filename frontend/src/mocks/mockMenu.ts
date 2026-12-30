@@ -60,7 +60,7 @@ function save(change: (state: MockState) => void) {
   try {
     changeState(change);
   } catch {
-    // Browser storage is full, which big photos can do.
+    // Browser storage is full.
     throw new Refusal(507, 'STORAGE_FULL');
   }
   announce({ type: 'menu.updated' });

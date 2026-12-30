@@ -9,7 +9,7 @@ const check = async (page: Page) => {
   await expectAccessible(page);
 };
 
-test('the owner adds a dish with a photo and customers see it', async ({ page }) => {
+test('the owner adds a dish and customers see it', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
@@ -22,13 +22,6 @@ test('the owner adds a dish with a photo and customers see it', async ({ page })
   await page.getByRole('button', { name: 'Add a dish' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Masala Dosa');
   await page.getByRole('textbox', { name: 'Price in rupees' }).fill('120');
-  // A picture of the page itself stands in for a photo from the owner's phone.
-  await page.getByLabel('Photo (optional)').setInputFiles({
-    name: 'dosa.png',
-    mimeType: 'image/png',
-    buffer: await page.screenshot(),
-  });
-  await expect(page.getByRole('img', { name: 'Chosen for this dish' })).toBeVisible();
   await check(page);
   await page.getByRole('button', { name: 'Save dish' }).click();
   await expect(page.getByText('Masala Dosa')).toBeVisible();

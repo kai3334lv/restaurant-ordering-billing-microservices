@@ -16,7 +16,6 @@ const sortChoices: [SortOrder, string][] = [
 
 interface MenuBrowserProps {
   menu: Menu;
-  currency: string;
   /** The address of this table's menu, for links to dishes. */
   base: string;
   /** What the customer has typed and chosen. */
@@ -24,7 +23,7 @@ interface MenuBrowserProps {
   onQueryChange: (change: (old: MenuQuery) => MenuQuery) => void;
 }
 
-export function MenuBrowser({ menu, currency, base, query, onQueryChange }: MenuBrowserProps) {
+export function MenuBrowser({ menu, base, query, onQueryChange }: MenuBrowserProps) {
   const sortId = useId();
   const change = (values: Partial<MenuQuery>) => onQueryChange((old) => ({ ...old, ...values }));
 
@@ -50,7 +49,6 @@ export function MenuBrowser({ menu, currency, base, query, onQueryChange }: Menu
         <li key={item.id}>
           <DishCard
             item={item}
-            currency={currency}
             headingLevel={headingLevel}
             to={`${base}/dish/${encodeURIComponent(item.id)}`}
           />

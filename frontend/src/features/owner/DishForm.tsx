@@ -1,12 +1,11 @@
 // The form for adding a dish or changing one.
 
 import { useState, type FormEvent } from 'react';
-import { Button, TextField, useToast } from '../../design-system';
+import { Button, TextField } from '../../design-system';
 import { addCategory, addDish, changeDish } from '../../lib/api/owner';
 import type { OwnerDish, OwnerMenu } from '../../lib/api/schemas';
 import { useOwnerAction } from './common';
 import styles from './Owner.module.css';
-import { squarePhoto } from './photo';
 
 const NEW_CATEGORY = 'new';
 
@@ -19,14 +18,12 @@ interface DishFormProps {
 
 export function DishForm({ dish, categories, onDone }: DishFormProps) {
   const action = useOwnerAction();
-  const toast = useToast();
   const [name, setName] = useState(dish?.name ?? '');
   const [price, setPrice] = useState(dish ? String(dish.price / 100) : '');
   const [categoryId, setCategoryId] = useState(dish?.categoryId ?? categories[0]?.id ?? '');
   const [newCategory, setNewCategory] = useState('');
   const [diet, setDiet] = useState(dish?.diet ?? 'VEG');
   const [description, setDescription] = useState(dish?.description ?? '');
-  const [imageUrl, setImageUrl] = useState(dish?.imageUrl ?? null);
   const [tried, setTried] = useState(false);
 
   const paise = /^\d{1,6}(\.\d{1,2})?$/.test(price.trim()) ? Math.round(Number(price) * 100) : 0;
@@ -35,15 +32,6 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
     price: paise > 0 ? undefined : 'Type a price in rupees, such as 220.',
     category:
       categoryId !== NEW_CATEGORY || newCategory.trim() ? undefined : 'Name the new category.',
-  };
-
-  const choosePhoto = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      setImageUrl(await squarePhoto(file));
-    } catch {
-      toast({ message: 'That photo could not be read. Try another.', tone: 'danger' });
-    }
   };
 
   const save = (event: FormEvent) => {
@@ -64,7 +52,6 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
           price: paise,
           diet,
           description: description.trim() || null,
-          imageUrl,
         };
         await (dish ? changeDish(dish.id, input) : addDish(input));
       },
@@ -132,23 +119,6 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
           onChange={(event) => setDescription(event.target.value)}
         />
       </label>
-      <label className={styles.field}>
-        Photo (optional)
-        <input
-          className={styles.control}
-          type="file"
-          accept="image/*"
-          onChange={(event) => void choosePhoto(event.target.files?.[0])}
-        />
-      </label>
-      {imageUrl && (
-        <div className={styles.head}>
-          <img className={styles.preview} src={imageUrl} alt="Chosen for this dish" />
-          <Button variant="secondary" onClick={() => setImageUrl(null)}>
-            Remove photo
-          </Button>
-        </div>
-      )}
       <Button type="submit" size="lg" loading={action.isPending}>
         Save dish
       </Button>
