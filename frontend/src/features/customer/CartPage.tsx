@@ -97,6 +97,7 @@ export function CartPage() {
                     <Button
                       variant="secondary"
                       aria-label={`Remove ${name}`}
+                      data-tap-guard
                       onClick={() => cart.remove(line.key)}
                     >
                       Remove

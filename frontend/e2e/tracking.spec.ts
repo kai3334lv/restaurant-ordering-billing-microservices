@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './support';
+import { expectAccessible, expectNoSidewaysScroll, readTheScreen } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -16,6 +16,7 @@ async function placeOrder(page: Page) {
   await page.getByRole('link', { name: 'Go to checkout' }).click();
   await page.getByRole('button', { name: 'Place order' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+  await readTheScreen(page);
 }
 
 /** A button among the test controls, which imitate the kitchen. */

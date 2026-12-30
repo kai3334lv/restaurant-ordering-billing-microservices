@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './support';
+import { expectAccessible, expectNoSidewaysScroll, readTheScreen } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -68,4 +68,21 @@ test('a price changed while ordering has to be confirmed', async ({ page }) => {
   await check(page);
   await page.getByRole('button', { name: 'Place order' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+});
+
+test('double taps add one dish and do not leave the bill', async ({ page }) => {
+  await page.goto('/t/demo/dish/dal-makhani');
+  await page.getByRole('button', { name: 'Add to cart' }).dblclick();
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await page.getByRole('button', { name: 'Place order' }).dblclick();
+  await readTheScreen(page);
+  await page.getByRole('link', { name: 'View bill and pay' }).click();
+
+  await page.getByRole('radio', { name: 'Cash at the counter' }).check();
+  await page.getByRole('button', { name: 'Pay ₹220.50' }).dblclick();
+  // Long enough for a second tap to have taken the customer somewhere else.
+  await page.waitForTimeout(1000);
+  await expect(page.getByRole('heading', { level: 1, name: 'Your bill' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

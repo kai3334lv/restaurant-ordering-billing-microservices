@@ -37,6 +37,8 @@ async function placeOrder(page) {
   await page.getByRole('link', { name: 'Go to checkout' }).click();
   await page.getByRole('button', { name: 'Place order' }).click();
   await page.getByRole('heading', { level: 1, name: /Order \d+/ }).waitFor();
+  // Longer than the double tap guard, as a person reading the screen would be.
+  await page.waitForTimeout(600);
 }
 
 /** Presses the test button that imitates the kitchen moving the order along. */
@@ -57,6 +59,7 @@ async function payInCash(page) {
   await openBill(page);
   await page.getByRole('radio', { name: 'Cash at the counter' }).check();
   await page.getByRole('button', { name: /^Pay / }).click();
+  await page.waitForTimeout(600);
   await page.getByText('Test controls').click();
   await page.getByRole('button', { name: 'Payment: confirm it' }).click();
   await page.getByText('Test controls').click();

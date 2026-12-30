@@ -83,7 +83,7 @@ export function PayBill({ bill }: { bill: Bill }) {
           {failureMessage(pay.error)}
         </p>
       )}
-      <Button type="submit" size="lg" loading={pay.isPending}>
+      <Button type="submit" size="lg" loading={pay.isPending} data-tap-guard>
         Pay {formatMoney(bill.total, currency)}
       </Button>
     </form>

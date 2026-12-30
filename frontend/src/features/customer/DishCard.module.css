@@ -9,8 +9,9 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 5rem;
-  height: 5rem;
+  /* The picture stays small on narrow phones, even with large text. */
+  width: min(5rem, 22vw);
+  height: min(5rem, 22vw);
   border-radius: var(--radius-sm);
   background: var(--color-accent);
   color: var(--color-on-accent);
@@ -26,6 +27,7 @@
   align-items: flex-start;
   gap: var(--space-1);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .name {

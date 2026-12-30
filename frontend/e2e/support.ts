@@ -8,6 +8,12 @@ export async function expectAccessible(page: Page) {
   );
 }
 
+/**
+ * "Place order" and "Pay" ignore a second tap in the same spot for half a second. A person takes
+ * longer than that to read the next screen; the test has to wait as long.
+ */
+export const readTheScreen = (page: Page) => page.waitForTimeout(600);
+
 export async function expectNoSidewaysScroll(page: Page) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

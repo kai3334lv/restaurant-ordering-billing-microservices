@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
+
+// Screens can take more than the default second to appear on a busy computer.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();

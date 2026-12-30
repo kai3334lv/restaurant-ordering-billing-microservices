@@ -1,6 +1,6 @@
 // One dish with its options, note and quantity.
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import {
   Button,
@@ -51,13 +51,16 @@ function DishForm({ item }: { item: MenuItem }) {
   const [note, setNote] = useState('');
   // Missing choices are pointed out only after the customer has tried to add the dish.
   const [tried, setTried] = useState(false);
+  // Stops a double tap adding the dish twice before the menu has appeared.
+  const added = useRef(false);
   const missing = problems(item, choices);
   const diet = dietLabels[item.diet];
 
   const add = (event: FormEvent) => {
     event.preventDefault();
     setTried(true);
-    if (Object.keys(missing).length > 0) return;
+    if (Object.keys(missing).length > 0 || added.current) return;
+    added.current = true;
     cart.add(
       { menuItemId: item.id, quantity, optionIds: chosenIds(item, choices), note: note.trim() },
       maxQuantity,

@@ -21,6 +21,8 @@
 
 .grow {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .error {
@@ -36,6 +38,8 @@
 }
 
 .group {
+  /* A fieldset is otherwise never narrower than its longest content. */
+  min-width: 0;
   margin: 0;
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -50,6 +54,7 @@
 /* The whole row can be tapped. */
 .option {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-height: var(--control-height);
@@ -67,6 +72,7 @@
 
 .quantity {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
 }
@@ -104,12 +110,12 @@
 .lineActions,
 .totalRow {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
 .lineActions {
-  flex-wrap: wrap;
   align-items: center;
 }
 

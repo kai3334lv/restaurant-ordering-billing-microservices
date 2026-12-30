@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './support';
+import { expectAccessible, expectNoSidewaysScroll, readTheScreen } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -15,6 +15,7 @@ async function orderAndOpenBill(page: Page) {
   await page.getByRole('link', { name: 'View cart · 1 item' }).click();
   await page.getByRole('link', { name: 'Go to checkout' }).click();
   await page.getByRole('button', { name: 'Place order' }).click();
+  await readTheScreen(page);
   await page.getByRole('link', { name: 'View bill and pay' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Your bill' })).toBeVisible();
 }
@@ -58,6 +59,7 @@ test('a failed UPI payment can be tried again, or stopped', async ({ page }) => 
   await orderAndOpenBill(page);
   await page.getByRole('button', { name: 'Pay ₹220.50' }).click();
   await expect(page.getByRole('link', { name: 'Open your UPI app' })).toBeVisible();
+  await readTheScreen(page);
 
   await control(page, 'Payment: make it fail');
   await expect(page.getByText(/did not go through/)).toBeVisible();

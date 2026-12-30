@@ -11,10 +11,12 @@ import type { CustomerContext } from './context';
 import { useLiveUpdates } from './live';
 import { defaultQuery } from './menuView';
 import { Problem } from './Problem';
+import { useTapGuard } from './tapGuard';
 
 const SESSION_STALE_MS = 5 * 60_000;
 
 export function CustomerScreen() {
+  useTapGuard();
   // The token is only ever sent to the backend. The restaurant and table come from its answer.
   const { tableToken = '' } = useParams();
   const session = useQuery({

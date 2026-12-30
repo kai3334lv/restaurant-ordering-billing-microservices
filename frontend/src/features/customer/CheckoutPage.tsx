@@ -158,6 +158,7 @@ export function CheckoutPage() {
         loading={order.isPending}
         disabled={!quote.data || quote.isError || quote.isFetching || !acceptingOrders}
         onClick={submit}
+        data-tap-guard
       >
         Place order
       </Button>

@@ -10,6 +10,7 @@ const phoneTests = [
   'ordering.spec.ts',
   'tracking.spec.ts',
   'bill.spec.ts',
+  'small-phones.spec.ts',
 ];
 
 export default defineConfig({
@@ -25,7 +26,8 @@ export default defineConfig({
       testMatch: ['screens.spec.ts', 'components.spec.ts'],
       use: devices['Desktop Chrome'],
     },
-    { name: 'iphone', testMatch: phoneTests, use: devices['iPhone 13'] },
+    // WebKit on Windows crashes when two copies run at once, so these go one at a time.
+    { name: 'iphone', testMatch: phoneTests, workers: 1, use: devices['iPhone 13'] },
     { name: 'android', testMatch: phoneTests, use: devices['Pixel 7'] },
     {
       name: 'tv',
