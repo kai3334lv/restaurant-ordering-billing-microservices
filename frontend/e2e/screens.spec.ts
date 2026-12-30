@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+import { expectAccessible } from './support';
+
+const screens = [
+  ['/', 'Restaurant ordering'],
+  ['/t/example', 'Menu'],
+  ['/kitchen', 'Kitchen'],
+  ['/owner', 'Owner dashboard'],
+  ['/display', 'Order status'],
+  ['/nothing-here', 'Page not found'],
+] as const;
+
+for (const [path, heading] of screens) {
+  test(`${path} opens directly, without errors, and is accessible`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (['error', 'warning'].includes(message.type())) errors.push(message.text());
+    });
+
+    await page.goto(path);
+
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expectAccessible(page);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the production build has no developer links or preview page', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Development links')).toHaveCount(0);
+
+  await page.goto('/dev/components');
+  await expect(page.getByRole('heading', { name: 'Page not found', level: 1 })).toBeVisible();
+});
+
+test('opening the kitchen does not download the other interfaces', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script') scripts.push(request.url());
+  });
+
+  await page.goto('/kitchen');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  expect(scripts.join(' ')).toContain('KitchenScreen');
+  expect(scripts.join(' ')).not.toMatch(/CustomerScreen|OwnerScreen|TvScreen/);
+});

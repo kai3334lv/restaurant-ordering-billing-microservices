@@ -1,0 +1,58 @@
+# Decisions
+
+What has been decided for the frontend.
+
+## Basics
+
+- This folder is the frontend only. The backend has not been started.
+- React, TypeScript, Vite, React Router, TanStack Query, CSS Modules, Vitest and Playwright.
+  TypeScript stays on 6 until the lint tool supports 7.
+- Nothing is deployed to AWS yet.
+
+## Rules
+
+- Four screens: customer, kitchen, owner, TV. Built in that order.
+- Many restaurants, kept separate. Never hardcode the number of tables or orders.
+- Only the kitchen changes how far an order has got. The owner has every other admin right for
+  their own restaurant, and can send "Hurry Up", which changes nothing.
+- Order status and payment status are separate.
+- No prices on the kitchen or TV screens, and no personal details on the TV.
+- The TV shows 9 orders per slide, with as many slides as needed.
+- The backend works out all money and confirms payments and refunds.
+- The kitchen gets an order before it is paid. A customer can cancel only before it is accepted.
+- One language and one currency per restaurant. Website and API on one address, under `/api`.
+
+## Sign-in discount (not built yet)
+
+- Signing in is optional. Guests can order and pay without it, and see "Sign in to get 5% off".
+- It needs a verified phone number and a Google account, both checked on the first day only.
+- 5% off the first three fully paid orders at each restaurant. They can all be on the same day.
+- The customer stays signed in after closing the browser. Our own cookie does this first, then
+  Google automatic sign-in (which does not work on iPhone browsers).
+- All phone numbers and Google accounts are saved. A Google account that has used its discounts at
+  a restaurant never gets them there again.
+- After a year, a phone number can be linked to a different Google account, which gets its own
+  three.
+
+## Colours
+
+Pearl Oatmilk `#F9F6F1`, Citrus Spice `#D07E42`, Golden Matcha `#B7AD76`, Forest Depth `#181B17`,
+and red (`#A8332A`, `#F08A7D` on the TV) only for errors, refunds and deleting.
+
+Text on orange is dark, because white is hard to read on it. A status always has an icon and a
+word, not just a colour.
+
+## Backend
+
+- Don't invent endpoints, and don't pass made-up data off as real.
+- What the customer pages need is in [customer-api-proposal.md](customer-api-proposal.md).
+- All requests go through `src/lib/api`.
+- Ask for an OpenAPI file once there is a backend.
+
+## Still open
+
+- Who builds the backend, and when?
+- Is there a payment gateway account? Until then staff confirm payments.
+- How long is a customer remembered? Suggested: one year.
+- Can the owner cancel orders? Suggested: only before the kitchen accepts.
+- How long do ready orders stay on the TV? Suggested: until served, at most 15 minutes.

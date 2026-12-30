@@ -1,0 +1,111 @@
+# API the customer pages need (proposal)
+
+Nobody has agreed this yet. The exact fields are in `src/lib/api/schemas.ts`, so change both
+together.
+
+## Basics
+
+- Everything is under `/api/v1` and uses JSON.
+- Money is a whole number of paise. Times are ISO 8601, UTC.
+- The backend works out every price.
+- Errors look like `{ "error": { "code": "PRICE_CHANGED", "message": "", "details": {} } }`. The
+  phone shows its own words for each code.
+- Placing an order and starting a payment send an `Idempotency-Key` header, so a retry does not
+  create a second one. Keep keys for 24 hours.
+
+## Table session
+
+The QR code opens `/t/{tableToken}`. The backend swaps the token for a session and sets an
+`HttpOnly`, `Secure`, `SameSite=Lax` cookie. Restaurant and table come from the session, never from
+the request. The same phone at the same table gets the same session. After it expires there are no
+new orders, but old orders and bills can be read for 24 hours.
+
+## Calls
+
+`{s}` means `/public/table-sessions/{sessionId}`.
+
+| Call                                   | What it does           |
+| -------------------------------------- | ---------------------- |
+| `POST /public/table-sessions`          | Check the QR, start    |
+| `GET {s}/menu`                         | The whole menu         |
+| `POST {s}/quote`                       | Price the cart         |
+| `POST {s}/orders`                      | Place an order         |
+| `GET {s}/orders`                       | This customer's orders |
+| `GET {s}/orders/{orderId}`             | One order              |
+| `POST {s}/orders/{orderId}/cancel`     | Cancel before accepted |
+| `GET {s}/events`                       | Live updates           |
+| `GET {s}/bills`                        | Bills                  |
+| `GET {s}/bills/{billId}`               | Bill and receipt       |
+| `POST {s}/bills/{billId}/payments`     | Start a payment        |
+| `POST {s}/payments/{paymentId}/cancel` | Stop a payment         |
+| `POST /public/auth/otp`                | Send an SMS code       |
+| `POST /public/auth/otp/verify`         | Check the code         |
+| `POST /public/auth/google`             | Check Google sign-in   |
+| `GET /public/auth/me`                  | Who is signed in       |
+| `POST /public/auth/logout`             | Sign out               |
+| `GET {s}/reward`                       | Discounts left         |
+
+Lines in a quote or order come back in the same order as the items sent.
+
+Error codes: `VALIDATION_FAILED`, `SESSION_EXPIRED`, `TABLE_CODE_INVALID`, `NOT_FOUND`,
+`TABLE_UNAVAILABLE`, `RESTAURANT_CLOSED`, `PRICE_CHANGED` (sends the new quote), `AMOUNT_CHANGED`,
+`ITEM_UNAVAILABLE` (sends the ids), `INVALID_OPTIONS`, `VERSION_CONFLICT`,
+`ORDER_NOT_CANCELLABLE`, `PAYMENT_ALREADY_PENDING`, `BILL_ALREADY_PAID`, `SIGN_IN_FAILED`,
+`IDENTITY_IN_USE`, `OTP_EXPIRED`, `OTP_INVALID`, `IDEMPOTENCY_KEY_REUSED`, `RATE_LIMITED`,
+`INTERNAL`.
+
+## Live updates
+
+A Server-Sent Events stream that only says what changed. The phone then loads it again.
+
+```
+data: {"type":"order.updated","orderId":"order-1","version":2}
+data: {"type":"bill.updated","billId":"bill-1","version":3}
+data: {"type":"menu.updated"}
+```
+
+Send a heartbeat every 20 seconds. If the stream is down the phone checks every 15 seconds.
+
+## Bills and payments
+
+- One open bill per session, and new orders join it. Starting a payment freezes it.
+- Only one payment can be waiting. A failed, expired or stopped one can be tried again.
+- A payment succeeds only when the payment company confirms it, or staff record cash or card.
+  Coming back from a UPI app proves nothing.
+- Money that arrives for a stopped payment is flagged for refund.
+- Cancelling an unpaid order takes it off the bill. It is refused while a payment is waiting.
+- Cancelling a paid order (before acceptance) flags a refund for staff.
+
+## Sign-in and discount
+
+The confirmed rules are in [frontend-architecture.md](frontend-architecture.md). These details are
+suggestions that still need a yes:
+
+- Phone and Google can be verified in either order. Until both are done the customer is a guest.
+- A returning customer who is not recognised can verify either one. Once a phone link is a year
+  old, the SMS code alone is not enough (`NEEDS_GOOGLE`).
+- The year is counted from the day the number was linked to its current Google account. The number
+  stays locked for that year even if the Google account moves to another number.
+- The account that loses a number keeps its history, and needs a new number for its next discount.
+- A number or Google account belongs to one customer at a time.
+- The 5% is on the food, before charges and tax (check with an accountant).
+- An unpaid discounted order holds one of the three. It counts when paid, and comes back if the
+  order is cancelled or refunded. It then goes to the oldest unpaid order, or the next one.
+- The percentage and number of uses come from the backend. No reward means no offer on screen.
+- Identify a Google account by the ID token's `sub`, and verify the token on the server.
+- Decide what happens when someone asks for their data to be deleted (get legal advice). The owner
+  does not see phone numbers or emails.
+
+## The backend must check
+
+- One restaurant never sees another's data, and one customer never sees another's orders.
+- Table, availability, options, quantities and text length, again, when the order is made.
+- Changes are accepted only as JSON from our own website, with rate limits.
+- Card numbers and payment secrets never touch the frontend.
+
+## Questions for the backend
+
+1. Ordering needs table, menu, order and billing data. How is that kept consistent?
+2. Which payment provider?
+3. How long should a table session last?
+4. Should menus mark "contains egg"?

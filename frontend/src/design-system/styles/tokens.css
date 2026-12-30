@@ -1,0 +1,81 @@
+/* Components use the --color-* names, not the palette, so themes are easy. */
+:root {
+  /* Brand palette */
+  --palette-oatmilk: #f9f6f1;
+  --palette-citrus: #d07e42;
+  --palette-matcha: #b7ad76;
+  --palette-forest: #181b17;
+  /* Red is only for errors, refunds and destructive actions. */
+  --palette-red: #a8332a;
+  --palette-red-light: #f08a7d;
+  --palette-forest-soft: #50524e;
+
+  /* Light theme (customer, kitchen, owner) */
+  --color-background: var(--palette-oatmilk);
+  --color-surface: var(--palette-oatmilk);
+  --color-text: var(--palette-forest);
+  --color-text-muted: var(--palette-forest-soft);
+  --color-border: var(--palette-matcha);
+  --color-border-strong: var(--palette-forest-soft);
+  --color-action: var(--palette-citrus);
+  --color-on-action: var(--palette-forest);
+  --color-accent: var(--palette-matcha);
+  --color-on-accent: var(--palette-forest);
+  --color-danger: var(--palette-red);
+  --color-on-danger: var(--palette-oatmilk);
+  --color-focus: var(--palette-forest);
+  --color-overlay: rgb(24 27 23 / 60%);
+
+  /* Typography */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.2;
+  --line-height-body: 1.5;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape and depth */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --shadow-raised: 0 4px 16px rgb(24 27 23 / 16%);
+
+  /* Layout. Media queries cannot read variables: breakpoints are 40rem and 64rem. */
+  --width-narrow: 30rem;
+  --width-wide: 80rem;
+  --control-height: 2.75rem;
+  --control-height-lg: 3.5rem;
+}
+
+/* Dining-area TV: dark background, large type, readable from a distance. */
+[data-theme='tv'] {
+  --color-background: var(--palette-forest);
+  --color-surface: var(--palette-forest);
+  --color-text: var(--palette-oatmilk);
+  --color-text-muted: var(--palette-matcha);
+  --color-border: var(--palette-matcha);
+  --color-border-strong: var(--palette-oatmilk);
+  --color-danger: var(--palette-red-light);
+  --color-on-danger: var(--palette-forest);
+  --color-focus: var(--palette-citrus);
+
+  --font-size-md: 1.5rem;
+  --font-size-lg: 2rem;
+  --font-size-xl: 2.5rem;
+  --font-size-2xl: 3rem;
+}

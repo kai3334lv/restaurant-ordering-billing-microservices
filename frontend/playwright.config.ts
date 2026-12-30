@@ -1,0 +1,40 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Own ports, so tests never collide with a running `npm run dev`.
+const production = 'http://localhost:4174';
+const development = 'http://localhost:5174';
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  reporter: 'list',
+  use: { baseURL: production },
+  projects: [
+    {
+      name: 'desktop',
+      testMatch: ['screens.spec.ts', 'components.spec.ts'],
+      use: devices['Desktop Chrome'],
+    },
+    { name: 'iphone', testMatch: 'customer.spec.ts', use: devices['iPhone 13'] },
+    { name: 'android', testMatch: 'customer.spec.ts', use: devices['Pixel 7'] },
+    {
+      name: 'tv',
+      testMatch: 'tv.spec.ts',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1920, height: 1080 } },
+    },
+  ],
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --port 4174 --strictPort',
+      url: production,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+    {
+      // The component preview page exists only in development.
+      command: 'npm run dev -- --port 5174 --strictPort',
+      url: development,
+      reuseExistingServer: false,
+    },
+  ],
+});
