@@ -37,8 +37,9 @@ press "Install app" (on an iPhone: Share, then "Add to Home Screen"). Installing
 On an iPhone the app on the home screen keeps its own sample data, so place an order there with
 "Customer: order a dish" under Test controls.
 
-To open it on your phone, run `npm run dev:mock -- --host` and use the "Network" address while on
-the same Wi-Fi.
+To try it on your phone, connect the phone to the same Wi-Fi, run `npm run phone` and open one of
+the addresses it prints. It uses made-up data, and there are no alerts, because the address is not
+`https`. Run it again after changing the code.
 
 ## Checking
 

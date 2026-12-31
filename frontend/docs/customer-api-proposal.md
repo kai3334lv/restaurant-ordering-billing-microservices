@@ -138,25 +138,27 @@ secure cookies, never in the page.
 Proposed too. Every call needs a signed-in owner or manager and answers only for their own
 restaurant.
 
-| Call                               | What it does                           |
-| ---------------------------------- | -------------------------------------- |
-| `GET /owner/orders`                | All orders, newest first               |
-| `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting  |
-| `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts           |
-| `GET /owner/bills`                 | All bills, with the table              |
-| `POST /owner/bills/{id}/collect`   | Staff received the money               |
-| `POST /owner/bills/{id}/refund`    | Refund what was asked for, or the bill |
-| `GET /owner/menu`                  | All dishes, with `onToday`             |
-| `POST /owner/categories`           | Add a category                         |
-| `POST /owner/dishes`               | Add a dish                             |
-| `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                |
-| `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu        |
-| `GET`, `POST /owner/tables`        | List or add tables                     |
-| `DELETE /owner/tables/{id}`        | Remove a table with nothing owing      |
-| `GET`, `PUT /owner/settings`       | Restaurant details, taking orders      |
-| `GET`, `POST /owner/staff`         | List or add staff                      |
-| `DELETE /owner/staff/{id}`         | Remove a staff member                  |
+| Call                               | What it does                            |
+| ---------------------------------- | --------------------------------------- |
+| `GET /owner/orders`                | All orders, newest first                |
+| `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting   |
+| `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts            |
+| `GET /owner/bills`                 | All bills, newest first, with the table |
+| `POST /owner/bills/{id}/collect`   | Staff received the money                |
+| `POST /owner/bills/{id}/refund`    | Refund what was asked for, or the bill  |
+| `GET /owner/menu`                  | All dishes, with `onToday`              |
+| `POST /owner/categories`           | Add a category                          |
+| `POST /owner/dishes`               | Add a dish                              |
+| `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                 |
+| `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu         |
+| `GET`, `POST /owner/tables`        | List or add tables                      |
+| `DELETE /owner/tables/{id}`        | Remove a table with nothing owing       |
+| `GET`, `PUT /owner/settings`       | Restaurant details, taking orders       |
+| `GET`, `POST /owner/staff`         | List or add staff                       |
+| `DELETE /owner/staff/{id}`         | Remove a staff member                   |
 
+- To agree with the backend: the orders and bills lists only grow. How far back should they go?
+  Every bill still owed, or with a refund asked for, has to be in the list however old it is.
 - Accepting is the only owner call that moves an order on. Only the kitchen says how far it has got.
 - Settings also hold `logoUrl` (or null) and `cookingMinutes` (1 to 180). The table session sends
   `logoUrl` to customers, who see it in the welcome.

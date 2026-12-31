@@ -13,7 +13,7 @@ end until there is a backend.
 | 4. TV                | Done, with pairing                                     | Working across two devices (backend)                  |
 | 5. Billing           | Bills, paying, receipts and UPI QR codes, all pretend  | A payment provider                                    |
 | 6. Owner dashboard   | Orders, menu, money, sales, staff, settings, phone app | Real figures, alerts to a closed app (backend)        |
-| 7. Release           | Security review, warning when the internet is lost     | Real devices, deployment on AWS                       |
+| 7. Release           | Security review, offline warning, busy-day check       | Real devices, deployment on AWS                       |
 | 8. Self-healing      | Not started                                            |                                                       |
 
 They were not built strictly in order: the owner dashboard came early.

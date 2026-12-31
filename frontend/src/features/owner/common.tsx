@@ -1,7 +1,7 @@
 // Pieces every tab of the owner dashboard uses: loading, making changes and confirming them.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button, EmptyState, Modal, Spinner, useToast } from '../../design-system';
 import { errorCode, userMessage } from '../../lib/api';
 import styles from './Owner.module.css';
@@ -66,6 +66,38 @@ export function Loaded<T>({ query, children }: LoadedProps<T>) {
       description="This will work once the backend exists."
       action={<Quiet onClick={() => void query.refetch()}>Try again</Quiet>}
     />
+  );
+}
+
+const PAGE = 20;
+
+/**
+ * A list that can grow all day. It shows the first few and keeps the rest behind a button, so that
+ * the dashboard stays quick on a cheap tablet.
+ */
+export function LongList<T>({
+  items,
+  row,
+  always = () => false,
+}: {
+  /** Newest first. */
+  items: T[];
+  row: (item: T) => ReactNode;
+  /** Items that are shown however far down they are, because someone still has to act on them. */
+  always?: (item: T) => boolean;
+}) {
+  const [limit, setLimit] = useState(PAGE);
+  const others = items.filter((item) => !always(item));
+  const behind = new Set(others.slice(limit));
+  return (
+    <>
+      <ul className={styles.list}>{items.filter((item) => !behind.has(item)).map(row)}</ul>
+      {behind.size > 0 && (
+        <Quiet onClick={() => setLimit(limit + PAGE)}>
+          Show {Math.min(behind.size, PAGE)} more
+        </Quiet>
+      )}
+    </>
   );
 }
 

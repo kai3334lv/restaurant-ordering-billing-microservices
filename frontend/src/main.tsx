@@ -13,7 +13,8 @@ if (!root) throw new Error('Missing #root element');
 
 async function start(container: HTMLElement) {
   let notice: ReactNode = null;
-  // `npm run dev:mock` only. A production build drops this block and the whole mocks folder.
+  // `npm run dev:mock` and `npm run phone` only. A release build drops this block and the whole
+  // mocks folder.
   if (import.meta.env.DEV && import.meta.env.MODE === 'mock') {
     const { enableMockBackend, SampleDataBanner } = await import('./mocks');
     enableMockBackend();

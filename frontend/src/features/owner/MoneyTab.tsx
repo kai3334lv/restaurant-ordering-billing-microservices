@@ -5,7 +5,15 @@ import { EmptyState, StatusBadge, type StatusTone } from '../../design-system';
 import { getOwnerBills, markBillPaid, refundBill, startCounterUpi } from '../../lib/api/owner';
 import type { Bill, OwnerBill } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
-import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
+import {
+  Confirm,
+  LongList,
+  Loaded,
+  Quiet,
+  useOwnerAction,
+  useOwnerData,
+  type Question,
+} from './common';
 import { CounterQr } from './CounterQr';
 import styles from './Owner.module.css';
 
@@ -18,6 +26,8 @@ const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
 };
 
 const owing = (bill: OwnerBill) => bill.status === 'UNPAID' || bill.status === 'PENDING';
+const needsStaff = (bill: OwnerBill) =>
+  owing(bill) || bill.refunds.some((one) => one.status === 'REQUESTED');
 const payingByCard = (bill: OwnerBill) =>
   bill.payments.some((one) => one.status === 'PENDING' && one.method === 'CARD');
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
@@ -129,7 +139,8 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
           {bills.length === 0 ? (
             <EmptyState title="No bills yet" />
           ) : (
-            <ul className={styles.list}>{bills.map(row)}</ul>
+            // However old, a bill that is owed or has a refund asked for is never tucked away.
+            <LongList items={bills} row={row} always={needsStaff} />
           )}
           <Confirm question={question} onClose={() => setQuestion(null)} />
           <CounterQr

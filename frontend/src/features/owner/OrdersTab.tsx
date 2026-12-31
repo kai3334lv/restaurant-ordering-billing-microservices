@@ -11,7 +11,15 @@ import {
 } from '../../lib/api/owner';
 import type { OrderStatus, OwnerOrder } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
-import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
+import {
+  Confirm,
+  LongList,
+  Loaded,
+  Quiet,
+  useOwnerAction,
+  useOwnerData,
+  type Question,
+} from './common';
 import styles from './Owner.module.css';
 
 export const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
@@ -117,7 +125,7 @@ export function OrdersTab({ currency }: { currency: string }) {
             {finished.length > 0 && (
               <details>
                 <summary>Finished ({finished.length})</summary>
-                <ul className={styles.list}>{finished.map(row)}</ul>
+                <LongList items={finished} row={row} />
               </details>
             )}
             <p className={styles.muted}>Only the kitchen changes how far an order has got.</p>

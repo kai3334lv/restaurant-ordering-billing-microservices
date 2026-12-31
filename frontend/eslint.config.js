@@ -27,7 +27,7 @@ const featureBoundaries = features.map((feature) => ({
 }));
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'test-results', 'playwright-report']),
+  globalIgnores(['dist', 'dist-phone', 'coverage', 'test-results', 'playwright-report']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
