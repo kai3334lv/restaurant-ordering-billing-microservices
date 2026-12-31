@@ -1,4 +1,4 @@
-# API the customer pages need (proposal)
+# API the frontend needs (proposal)
 
 Nobody has agreed this yet. The exact fields are in `src/lib/api/schemas.ts`, so change both
 together.
@@ -10,8 +10,8 @@ together.
 - The backend works out every price.
 - Errors look like `{ "error": { "code": "PRICE_CHANGED", "message": "", "details": {} } }`. The
   phone shows its own words for each code.
-- Placing an order and starting a payment send an `Idempotency-Key` header, so a retry does not
-  create a second one. Keep keys for 24 hours.
+- Placing an order, starting a payment and refunding send an `Idempotency-Key` header, so a retry
+  does not do it a second time. Keep keys for 24 hours.
 
 ## Table session
 
@@ -125,7 +125,8 @@ secure cookies, never in the page.
 | `POST /owner/devices`        | `kind`; pairs the device that is calling |
 | `DELETE /owner/devices/{id}` | Remove a screen                          |
 
-- Not signed in or not paired is `401`. Allowed to sign in but not to do this is `403`.
+- Not signed in or not paired is `401` (`UNAUTHENTICATED`). Signed in but not allowed to do this
+  is `403` (`FORBIDDEN`).
 - Error codes: `INVALID_LOGIN`, `PAIRING_CODE_INVALID`, `TOO_MANY_ATTEMPTS` (status 429).
 - A pairing code is six random digits, works once, for one kind of screen, for ten minutes.
 - `POST /owner/devices` is for a device where the owner is signed in: it sets the same device cookie
@@ -138,26 +139,29 @@ secure cookies, never in the page.
 Proposed too. Every call needs a signed-in owner or manager and answers only for their own
 restaurant.
 
-| Call                               | What it does                            |
-| ---------------------------------- | --------------------------------------- |
-| `GET /owner/orders`                | All orders, newest first                |
-| `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting   |
-| `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts            |
-| `GET /owner/bills`                 | All bills, newest first, with the table |
-| `POST /owner/bills/{id}/collect`   | Staff received the money                |
-| `POST /owner/bills/{id}/refund`    | Refund all or part of a paid bill       |
-| `GET /owner/menu`                  | All dishes, with `onToday`              |
-| `POST /owner/categories`           | Add a category                          |
-| `POST /owner/dishes`               | Add a dish                              |
-| `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                 |
-| `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu         |
-| `GET`, `POST /owner/tables`        | List or add tables                      |
-| `PATCH /owner/tables/{id}`         | Rename a table; its QR code stays       |
-| `POST /owner/tables/{id}/qr`       | New QR code; the old one stops working  |
-| `DELETE /owner/tables/{id}`        | Remove a table with nothing owing       |
-| `GET`, `PUT /owner/settings`       | Restaurant details, taking orders       |
-| `GET`, `POST /owner/staff`         | List or add staff                       |
-| `DELETE /owner/staff/{id}`         | Remove a staff member                   |
+| Call                               | What it does                             |
+| ---------------------------------- | ---------------------------------------- |
+| `GET /owner/orders`                | All orders, newest first                 |
+| `POST /owner/orders/{id}/accept`   | Accept it, which sends it to the kitchen |
+| `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting    |
+| `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts             |
+| `GET /owner/bills`                 | All bills, newest first, with the table  |
+| `POST /owner/bills/{id}/collect`   | Staff received the money                 |
+| `POST /owner/bills/{id}/refund`    | Refund all or part of a paid bill        |
+| `POST /owner/bills/{id}/upi`       | Start a UPI payment at the counter       |
+| `GET /owner/reports/sales`         | The last seven days of sales             |
+| `GET /owner/menu`                  | All dishes, with `onToday`               |
+| `POST /owner/categories`           | Add a category                           |
+| `POST /owner/dishes`               | Add a dish                               |
+| `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                  |
+| `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu          |
+| `GET`, `POST /owner/tables`        | List or add tables                       |
+| `PATCH /owner/tables/{id}`         | Rename a table; its QR code stays        |
+| `POST /owner/tables/{id}/qr`       | New QR code; the old one stops working   |
+| `DELETE /owner/tables/{id}`        | Remove a table with nothing owing        |
+| `GET`, `PUT /owner/settings`       | Restaurant details, taking orders        |
+| `GET`, `POST /owner/staff`         | List or add staff                        |
+| `DELETE /owner/staff/{id}`         | Remove a staff member                    |
 
 - To agree with the backend: the orders and bills lists only grow. How far back should they go?
   Every bill still owed, or with a refund asked for, has to be in the list however old it is.
