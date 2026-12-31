@@ -1,13 +1,13 @@
-// The owner and the manager sign in with email and password before seeing the dashboard.
+// The owner, the manager and the platform administrator sign in with email and password.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Button, TextField } from '../../design-system';
-import { errorCode, userMessage } from '../../lib/api';
-import { signInStaff } from '../../lib/api/staffAuth';
-import { signInHint } from '../../lib/auth/signInHint';
-import { unlockSound } from '../../shared/sound';
-import styles from './Owner.module.css';
+import { Button, TextField } from '../design-system';
+import { errorCode, userMessage } from '../lib/api';
+import { signInStaff } from '../lib/api/staffAuth';
+import { signInHint } from '../lib/auth/signInHint';
+import { unlockSound } from './sound';
+import styles from './StaffSignIn.module.css';
 
 const refusals: Record<string, string> = {
   INVALID_LOGIN: 'That email or password is not right.',
@@ -24,6 +24,7 @@ export function SignIn() {
     onSuccess: () => {
       // A sign-in that ran out leaves lists behind. The next person must not see them.
       client.removeQueries({ queryKey: ['owner'] });
+      client.removeQueries({ queryKey: ['admin'] });
       return client.invalidateQueries({ queryKey: ['staff'] });
     },
   });

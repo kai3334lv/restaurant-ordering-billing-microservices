@@ -5,6 +5,7 @@ const production = 'http://localhost:4174';
 const development = 'http://localhost:5174';
 /** The customer's screens, the kitchen and the owner's dashboard, run on both kinds of phone. */
 const phoneTests = [
+  'admin.spec.ts',
   'kitchen.spec.ts',
   'owner.spec.ts',
   'staff.spec.ts',

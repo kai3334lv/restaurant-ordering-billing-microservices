@@ -3,6 +3,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import proposal from '../../../docs/customer-api-proposal.md?raw';
+import * as admin from './admin';
 import * as auth from './auth';
 import * as customer from './customer';
 import * as display from './display';
@@ -43,7 +44,7 @@ async function made() {
   });
   // Stands in for an ID, a key or an abort signal, whichever the function takes there.
   const anything = Object.assign(new AbortController().signal, { toString: () => 'SOMETHING' });
-  for (const module of [auth, customer, display, kitchen, owner, staffAuth]) {
+  for (const module of [admin, auth, customer, display, kitchen, owner, staffAuth]) {
     for (const call of Object.values(module)) {
       if (typeof call !== 'function') continue;
       // The empty answer is refused by the functions that expect data. Only the request matters.

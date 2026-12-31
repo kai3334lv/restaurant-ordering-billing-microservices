@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const features = ['customer', 'kitchen', 'owner', 'tv'];
+const features = ['admin', 'customer', 'kitchen', 'owner', 'tv'];
 
 /** Each interface may use shared code, but never another interface's code. */
 const featureBoundaries = features.map((feature) => ({

@@ -6,6 +6,10 @@ import { useSearchParams } from 'react-router';
 import { ScreenLayout, Spinner } from '../../design-system';
 import { getOwnerOrders, getSettings } from '../../lib/api/owner';
 import type { StaffSession } from '../../lib/api/schemas';
+import { useSignOut, useStaffSession } from '../../shared/staffSession';
+import { SignIn } from '../../shared/StaffSignIn';
+import { isSwitchedOff, SwitchedOff } from '../../shared/SwitchedOff';
+import { PlatformSignIn } from './PlatformSignIn';
 import { useWaitingAlert } from './alerts';
 import { CURRENCY, Loaded, Quiet, useOwnerData } from './common';
 import { MenuTab } from './MenuTab';
@@ -14,8 +18,6 @@ import { isWaiting, OrdersTab } from './OrdersTab';
 import styles from './Owner.module.css';
 import { SalesTab } from './SalesTab';
 import { SettingsTab } from './SettingsTab';
-import { SignIn } from './SignIn';
-import { useSignOut, useStaffSession } from './staffSession';
 import { TablesTab } from './TablesTab';
 
 const allTabs = ['Orders', 'Menu', 'Tables', 'Money', 'Sales', 'Settings'] as const;
@@ -55,6 +57,15 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
   const waiting = waitingOrders?.length ?? 0;
   const sound = useWaitingAlert(waitingOrders);
 
+  if (isSwitchedOff(settings.error)) {
+    return (
+      <>
+        {who && <SignedInAs who={who} sound={sound} />}
+        <SwitchedOff />
+      </>
+    );
+  }
+
   return (
     <Loaded query={settings}>
       {(restaurant) => (
@@ -90,7 +101,15 @@ export function OwnerScreen() {
 
   return (
     <ScreenLayout title="Owner dashboard" width="narrow">
-      {!me.isFetched ? <Spinner /> : me.data === null ? <SignIn /> : <Dashboard who={me.data} />}
+      {!me.isFetched ? (
+        <Spinner />
+      ) : me.data === null ? (
+        <SignIn />
+      ) : me.data?.role === 'ADMIN' ? (
+        <PlatformSignIn />
+      ) : (
+        <Dashboard who={me.data} />
+      )}
     </ScreenLayout>
   );
 }

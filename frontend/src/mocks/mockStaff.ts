@@ -4,13 +4,14 @@ import type { Device, DeviceKind, PairingCode, StaffSession } from '../lib/api/s
 import { randomId } from '../shared/randomId';
 import { Refusal } from './mockRefusal';
 import type { Body } from './mockRoutes';
-import { changeState, readState } from './mockStore';
+import { changeState, readState, sampleIsOff } from './mockStore';
 
 /** Sample accounts only. */
 export const SAMPLE_PASSWORD = 'sample-password';
 const accounts: Record<string, StaffSession['role']> = {
   'owner@example.com': 'OWNER',
   'manager@example.com': 'MANAGER',
+  'admin@example.com': 'ADMIN',
 };
 
 const CODE_MINUTES = 10;
@@ -146,11 +147,20 @@ const ownerOnly = (method: string, path: string) =>
  * paired kitchen screen can change preparation status.
  */
 export function requireStaff(area: string, method: string, path: string): void {
+  if (area === 'admin') {
+    if (staffMe().role !== 'ADMIN') throw new Refusal(403, 'FORBIDDEN');
+    return;
+  }
   if (area === 'kitchen') deviceMe('KITCHEN');
   else if (area === 'display') deviceMe('DISPLAY');
-  else if (staffMe().role !== 'OWNER' && ownerOnly(method, path)) {
-    throw new Refusal(403, 'FORBIDDEN');
+  else {
+    // The administrator belongs to no restaurant, so sees none of its orders or money.
+    const { role } = staffMe();
+    if (role === 'ADMIN' || (role === 'MANAGER' && ownerOnly(method, path))) {
+      throw new Refusal(403, 'FORBIDDEN');
+    }
   }
+  if (sampleIsOff()) throw new Refusal(403, 'RESTAURANT_UNAVAILABLE');
 }
 
 /** For the test controls and tests: this browser is the owner, a kitchen screen and a TV. */

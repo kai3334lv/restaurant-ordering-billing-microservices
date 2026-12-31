@@ -308,6 +308,23 @@ const shots = [
     ownerTab('Money', (page) => page.getByText('Still to collect')),
   ],
   [
+    'platform-admin',
+    '/admin',
+    phone,
+    async (page) => {
+      // The pictures start signed in as the owner, who may not open this page.
+      await page.getByRole('button', { name: 'Sign out' }).click();
+      await page.getByLabel('Email').fill('admin@example.com');
+      await page.getByLabel('Password').fill('sample-password');
+      await page.getByRole('button', { name: 'Sign in' }).click();
+      await page.getByRole('textbox', { name: 'Restaurant name' }).fill('Spice Route');
+      await page.getByRole('textbox', { name: 'Owner’s email' }).fill('asha@example.com');
+      await page.getByRole('button', { name: 'Add restaurant' }).click();
+      await page.getByText('Spice Route').waitFor();
+    },
+    true,
+  ],
+  [
     'owner-refund',
     '/t/demo/dish/chicken-biryani',
     phone,

@@ -9,6 +9,7 @@ import { useTapGuard } from '../../shared/tapGuard';
 import { useLiveReload } from '../../shared/useLiveReload';
 import { useScreenAwake } from '../../shared/useScreenAwake';
 import { unlockSound } from '../../shared/sound';
+import { isSwitchedOff, SwitchedOff } from '../../shared/SwitchedOff';
 import { useChimes } from './alerts';
 import { DishList } from './DishList';
 import styles from './Kitchen.module.css';
@@ -30,6 +31,7 @@ function KitchenWork() {
     setSound(!sound);
   };
 
+  if (isSwitchedOff(query.error)) return <SwitchedOff />;
   if (query.isPending) return <Spinner />;
   if (!query.data) {
     return (

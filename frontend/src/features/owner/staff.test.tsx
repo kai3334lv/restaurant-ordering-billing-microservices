@@ -13,7 +13,7 @@ import { overrideTransport } from '../../lib/api';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { SAMPLE_PASSWORD, signInEverywhere } from '../../mocks/mockStaff';
 import { readState } from '../../mocks/mockStore';
-import { SignIn } from './SignIn';
+import { SignIn } from '../../shared/StaffSignIn';
 
 function open(path: string) {
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });

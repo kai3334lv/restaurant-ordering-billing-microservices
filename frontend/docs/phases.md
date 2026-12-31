@@ -7,7 +7,7 @@ end until there is a backend.
 | Phase                | Frontend so far                                        | Still missing                                         |
 | -------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
 | 0. Foundation        | Done                                                   |                                                       |
-| 1. Tenancy, tables   | Tables, QR codes, staff sign-in, roles                 | Real accounts and keeping restaurants apart (backend) |
+| 1. Tenancy, tables   | Tables, QR codes, sign-in, roles, platform admin       | Real accounts and keeping restaurants apart (backend) |
 | 2. Menu              | Done, without photos                                   |                                                       |
 | 3. Ordering, kitchen | Done                                                   | Working across two devices (backend)                  |
 | 4. TV                | Done, with pairing                                     | Working across two devices (backend)                  |

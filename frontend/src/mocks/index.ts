@@ -15,7 +15,7 @@ export function enableMockBackend(): void {
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch, openEvents: openMockEvents });
   setGoogleButton(PretendGoogle);
   setSignInHint(
-    `Sample sign-in: owner@example.com or manager@example.com, password ${SAMPLE_PASSWORD}`,
+    `Sample sign-ins: owner@, manager@ or admin@example.com, password ${SAMPLE_PASSWORD}`,
   );
   // Another tab of this browser, such as the owner dashboard, changed something.
   window.addEventListener('storage', (event) => {

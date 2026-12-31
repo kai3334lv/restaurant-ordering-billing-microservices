@@ -255,6 +255,14 @@ export const tableSchema = z.object({
   status: z.enum(['FREE', 'IN_USE', 'NEEDS_ATTENTION']),
 });
 
+/** A restaurant as the platform administrator sees it: no orders and no money. */
+export const restaurantAccountSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  ownerEmail: z.string(),
+  active: z.boolean(),
+});
+
 export const settingsSchema = z.object({
   name: z.string().trim().min(1).max(60),
   /** Shown to customers when they scan a table's code. A new one is sent as a `data:` picture. */
@@ -298,7 +306,8 @@ export type DishCount = z.infer<typeof dishCountSchema>;
 
 /** Who is signed in to the owner dashboard. */
 export const staffSessionSchema = z.object({
-  role: z.enum(['OWNER', 'MANAGER']),
+  /** ADMIN runs the platform and belongs to no restaurant. */
+  role: z.enum(['OWNER', 'MANAGER', 'ADMIN']),
   email: z.string().min(1),
 });
 
@@ -324,6 +333,7 @@ export type OwnerOrder = z.infer<typeof ownerOrderSchema>;
 export type OwnerBill = z.infer<typeof ownerBillSchema>;
 export type Table = z.infer<typeof tableSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
+export type RestaurantAccount = z.infer<typeof restaurantAccountSchema>;
 export type StaffRole = z.infer<typeof staffRoleSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 

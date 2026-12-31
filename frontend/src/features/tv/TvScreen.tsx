@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { EmptyState, ScreenLayout, Spinner } from '../../design-system';
 import { getBoard } from '../../lib/api/display';
 import { DeviceGate } from '../../shared/DeviceGate';
+import { isSwitchedOff, SwitchedOff } from '../../shared/SwitchedOff';
 import { useLiveReload } from '../../shared/useLiveReload';
 import { useScreenAwake } from '../../shared/useScreenAwake';
 import styles from './Tv.module.css';
@@ -23,6 +24,7 @@ function Board() {
     refetchIntervalInBackground: true,
   });
 
+  if (isSwitchedOff(query.error)) return <SwitchedOff />;
   if (query.data) {
     return (
       <>

@@ -1,5 +1,6 @@
 // Pretend backend. Table codes: demo, demo-closed, demo-inactive, and any table the owner adds.
 import type { TableSession } from '../lib/api/schemas';
+import { adminRequest } from './mockAdmin';
 import { google, logout, me, reward, sendCode, verifyCode } from './mockAuth';
 import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
 import { kitchenRequest } from './mockKitchen';
@@ -11,6 +12,7 @@ import { Refusal } from './mockRefusal';
 import { restaurant, visitById, visitFor } from './mockRestaurant';
 import type { Reply } from './mockRoutes';
 import { deviceMe, pairDevice, requireStaff, staffLogin, staffLogout, staffMe } from './mockStaff';
+import { sampleIsOff } from './mockStore';
 
 export const MOCK_BASE_URL = '/api';
 const SESSION_HOURS = 4;
@@ -29,6 +31,7 @@ function startSession(tableToken: unknown): Response {
   if (tableToken === 'demo-inactive') return failure(409, 'TABLE_UNAVAILABLE');
   const visit = typeof tableToken === 'string' ? visitFor(tableToken) : undefined;
   if (!visit) return failure(404, 'TABLE_CODE_INVALID');
+  if (sampleIsOff()) return failure(409, 'RESTAURANT_UNAVAILABLE');
 
   // The session ID follows from the table code, so it survives a page refresh.
   const session: TableSession = {
@@ -46,6 +49,7 @@ function startSession(tableToken: unknown): Response {
 function customer(method: string, sessionId: string, path: string, init?: RequestInit): Response {
   const visit = visitById(sessionId);
   if (!visit) return failure(404, 'NOT_FOUND');
+  if (sampleIsOff()) return failure(409, 'RESTAURANT_UNAVAILABLE');
   const rawBody = String(init?.body ?? '{}');
 
   if (method === 'GET' && path === 'menu') return json(currentMenu());
@@ -132,10 +136,15 @@ export const mockFetch: typeof fetch = async (input, init) => {
     if (/^\/v1\/(staff|devices)\//.test(path)) {
       return staffAccess(method, path.slice('/v1/'.length), init);
     }
-    const staff = /^\/v1\/(owner|kitchen|display)\/(.+)$/.exec(path);
+    const staff = /^\/v1\/(owner|kitchen|display|admin)\/(.+)$/.exec(path);
     if (staff) {
       requireStaff(staff[1]!, method, staff[2]!);
-      const handlers = { owner: ownerRequest, kitchen: kitchenRequest, display: displayRequest };
+      const handlers = {
+        owner: ownerRequest,
+        kitchen: kitchenRequest,
+        display: displayRequest,
+        admin: adminRequest,
+      };
       const handle = handlers[staff[1] as keyof typeof handlers];
       const key = new Headers(init?.headers).get('Idempotency-Key');
       return reply(handle(method, staff[2]!, String(init?.body ?? '{}'), key));

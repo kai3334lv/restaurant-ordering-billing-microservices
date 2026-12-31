@@ -13,6 +13,10 @@ const tableProblems: Record<string, { title: string; description: string }> = {
     title: 'This table is not taking orders',
     description: 'Please ask a member of staff.',
   },
+  RESTAURANT_UNAVAILABLE: {
+    title: 'Ordering is not available here',
+    description: 'Please order with a member of staff.',
+  },
   SESSION_EXPIRED: {
     title: 'Please scan the QR code again',
     description: 'Your visit has timed out.',

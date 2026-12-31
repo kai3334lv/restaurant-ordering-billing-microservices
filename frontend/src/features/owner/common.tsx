@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { Button, EmptyState, Modal, Spinner, useToast } from '../../design-system';
 import { errorCode, userMessage } from '../../lib/api';
+import { isSwitchedOff, SwitchedOff } from '../../shared/SwitchedOff';
 import styles from './Owner.module.css';
 
 const REFRESH_MS = 10_000;
@@ -57,12 +58,14 @@ export function useOwnerAction({ quiet = false } = {}) {
 }
 
 interface LoadedProps<T> {
-  query: { data: T | undefined; isPending: boolean; refetch: () => unknown };
+  query: { data: T | undefined; error: unknown; isPending: boolean; refetch: () => unknown };
   children: (data: T) => ReactNode;
 }
 
 /** Waits for a list, or says that there is nothing to connect to. */
 export function Loaded<T>({ query, children }: LoadedProps<T>) {
+  // Before the old list, which must not stay up.
+  if (isSwitchedOff(query.error)) return <SwitchedOff />;
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isPending) return <Spinner />;
   return (

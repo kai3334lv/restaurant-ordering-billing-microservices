@@ -46,6 +46,13 @@ const screens: RouteObject[] = [
     }),
   },
   {
+    // Whoever runs the service: adds restaurants and switches them off.
+    path: 'admin',
+    lazy: async () => ({
+      Component: (await import('../features/admin/AdminScreen')).AdminScreen,
+    }),
+  },
+  {
     path: 'display',
     lazy: async () => ({
       Component: (await import('../features/tv/TvScreen')).TvScreen,

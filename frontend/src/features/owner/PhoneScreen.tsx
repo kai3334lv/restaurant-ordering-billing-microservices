@@ -7,14 +7,15 @@ import { EmptyState, ScreenLayout, Spinner, StatusBadge } from '../../design-sys
 import { getOwnerOrders } from '../../lib/api/owner';
 import type { OwnerOrder, StaffSession } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { useSignOut, useStaffSession } from '../../shared/staffSession';
+import { SignIn } from '../../shared/StaffSignIn';
+import { PlatformSignIn } from './PlatformSignIn';
 import { useWaitingAlert } from './alerts';
 import { CURRENCY, Loaded, Quiet, useOwnerData } from './common';
 import { useOrderAlerts } from './notifications';
 import { clock, isWaiting, open, statuses } from './OrdersTab';
 import styles from './Owner.module.css';
 import { needsIphoneSteps, useInstall, useServiceWorker } from './phoneApp';
-import { SignIn } from './SignIn';
-import { useSignOut, useStaffSession } from './staffSession';
 
 /** `who` is missing only when there is no backend to ask. */
 function LiveOrders({ who }: { who: StaffSession | undefined }) {
@@ -117,7 +118,15 @@ export function PhoneScreen() {
           To put this app on your iPhone, tap Share, then “Add to Home Screen”.
         </p>
       )}
-      {!me.isFetched ? <Spinner /> : me.data === null ? <SignIn /> : <LiveOrders who={me.data} />}
+      {!me.isFetched ? (
+        <Spinner />
+      ) : me.data === null ? (
+        <SignIn />
+      ) : me.data?.role === 'ADMIN' ? (
+        <PlatformSignIn />
+      ) : (
+        <LiveOrders who={me.data} />
+      )}
     </ScreenLayout>
   );
 }

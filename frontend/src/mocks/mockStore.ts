@@ -71,6 +71,9 @@ export interface MockState {
   /** Table ID to its new name or new QR code. */
   tableChanges: Record<string, { label?: string; token?: string }>;
   settings: Partial<Settings>;
+  /** Restaurants the administrator added, and the IDs of those switched off. */
+  addedRestaurants: { id: string; name: string; ownerEmail: string }[];
+  restaurantsOff: string[];
   staff: Staff[];
   /** The owner or manager signed in on this browser. */
   staffEmail: string | null;
@@ -101,6 +104,8 @@ const empty = (): MockState => ({
   removedTables: [],
   tableChanges: {},
   settings: {},
+  addedRestaurants: [],
+  restaurantsOff: [],
   staff: [],
   pastSales: [],
   staffEmail: null,
@@ -137,5 +142,9 @@ export function changeState(change: (state: MockState) => void): void {
   change(state);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
+
+/** The one sample restaurant that has tables, a menu and screens. */
+export const SAMPLE_RESTAURANT_ID = 'sample';
+export const sampleIsOff = () => readState().restaurantsOff.includes(SAMPLE_RESTAURANT_ID);
 
 export const resetState = () => localStorage.removeItem(STORAGE_KEY);

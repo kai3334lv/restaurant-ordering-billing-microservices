@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner`, `/phone` and `/display` (TV).
+The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner`, `/phone`, `/display` (TV) and `/admin` (whoever runs the service).
 
 There is no backend yet. To try it with made-up data, run `npm run dev:mock` and open `/t/demo`
 (customer), `/kitchen`, `/owner` and `/display` in tabs of the same browser. The made-up data is kept in the
@@ -26,7 +26,7 @@ browser, so they only share it on the same device and browser. The "Test control
 in for the payment company and the staff. The pretend SMS code is shown up there too.
 
 The owner dashboard asks for a sign-in: `owner@example.com` or `manager@example.com`, password
-`sample-password` (made up, and only in the sample data). Where the owner is signed in, the kitchen
+`sample-password` (made up, and only in the sample data). `/admin` takes `admin@example.com`. Where the owner is signed in, the kitchen
 screen and TV open by themselves; another device asks once for a pairing code from the owner's
 Settings. An order reaches the kitchen once it is accepted on the dashboard, with the usual cooking
 time set there.

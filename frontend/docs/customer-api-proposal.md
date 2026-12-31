@@ -228,6 +228,24 @@ messages. Proposed, and not yet called by the app:
 - Stop sending on sign-out, when the person is removed, and when the push service says the phone is
   gone. The private key never leaves the server.
 
+## Platform administrator
+
+Proposed too. Whoever runs the service signs in like staff, and `GET /staff/me` answers with the
+role `ADMIN`. They belong to no restaurant: every owner, kitchen and TV call refuses them.
+
+| Call                            | What it does                            |
+| ------------------------------- | --------------------------------------- |
+| `GET /admin/restaurants`        | `id`, `name`, `ownerEmail` and `active` |
+| `POST /admin/restaurants`       | Add one: `name` and `ownerEmail`        |
+| `PATCH /admin/restaurants/{id}` | Switch it off or on: `active`           |
+
+- These calls are refused to everyone else (`FORBIDDEN`). No reply holds an order or an amount.
+- The same owner cannot have two restaurants of one name (`RESTAURANT_EXISTS`).
+- A switched-off restaurant takes no customers, and its staff calls are refused
+  (`RESTAURANT_UNAVAILABLE`). Nothing is deleted.
+- Open: how a new owner gets a password (an emailed invitation?), how administrators are created, and
+  what happens to unpaid bills when a restaurant is switched off. The sample stops everything.
+
 ## Kitchen screen
 
 Proposed too. Every call needs a paired kitchen screen of that restaurant; an owner's sign-in is

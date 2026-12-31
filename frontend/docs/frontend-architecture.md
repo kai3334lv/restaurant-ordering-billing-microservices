@@ -48,6 +48,11 @@ What has been decided for the frontend.
 - It is read only: live orders and alerts. Orders are accepted on the dashboard.
 - Alerts work while the app is open. Alerts while it is closed need the backend to send them.
 
+## Platform administrator
+
+- Adds restaurants and switches them off, at `/admin`. Sees no orders or money.
+- A switched-off restaurant takes no orders and its staff screens say so. Nothing is deleted.
+
 ## Losing the internet
 
 - Every screen says when there is no connection, so that nobody trusts an old list.
