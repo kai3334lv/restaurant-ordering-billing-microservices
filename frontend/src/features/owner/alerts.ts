@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { OwnerOrder } from '../../lib/api/schemas';
 import { playOrderChime } from '../../shared/orderChime';
 import { soundUnlocked, unlockSound } from '../../shared/sound';
+import { useSoundAwake } from '../../shared/useSoundAwake';
 import { showOrderAlert } from './notifications';
 
 const ring = () => playOrderChime(2);
@@ -29,12 +30,7 @@ export function useWaitingAlert(waiting: OwnerOrder[] | undefined, notify = fals
     if (notify) fresh.forEach((order) => void showOrderAlert(order).catch(() => {}));
   }, [waiting, on, notify]);
 
-  // Phones can put sound to sleep while the screen is locked; the next tap wakes it.
-  useEffect(() => {
-    if (!on) return;
-    window.addEventListener('pointerdown', unlockSound);
-    return () => window.removeEventListener('pointerdown', unlockSound);
-  }, [on]);
+  useSoundAwake(on);
 
   /** Turning it on rings at once, so that the person knows what to listen for. */
   const toggle = () => {

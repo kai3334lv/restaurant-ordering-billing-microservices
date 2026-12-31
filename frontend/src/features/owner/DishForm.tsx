@@ -21,7 +21,10 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
   const action = useOwnerAction();
   const [name, setName] = useState(dish?.name ?? '');
   const [price, setPrice] = useState(dish ? String(dish.price / 100) : '');
-  const [categoryId, setCategoryId] = useState(dish?.categoryId ?? categories[0]?.id ?? '');
+  // A restaurant that is just starting has no category yet, so the first one is named here.
+  const [categoryId, setCategoryId] = useState(
+    dish?.categoryId ?? categories[0]?.id ?? NEW_CATEGORY,
+  );
   const [newCategory, setNewCategory] = useState('');
   const [diet, setDiet] = useState(dish?.diet ?? 'VEG');
   const [description, setDescription] = useState(dish?.description ?? '');
@@ -105,7 +108,13 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
         <legend className="visually-hidden">Veg or non-veg</legend>
         {(['VEG', 'NON_VEG'] as const).map((value) => (
           <label key={value}>
-            <input type="radio" checked={diet === value} onChange={() => setDiet(value)} />
+            <input
+              type="radio"
+              // Sharing a name lets the arrow keys move between the two.
+              name="diet"
+              checked={diet === value}
+              onChange={() => setDiet(value)}
+            />
             {value === 'VEG' ? 'Veg' : 'Non-veg'}
           </label>
         ))}
