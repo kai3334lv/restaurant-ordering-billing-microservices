@@ -14,6 +14,7 @@ import {
 import { cancelOrder } from './mockOrders';
 import { Refusal } from './mockRefusal';
 import { runRoutes, type Route } from './mockRoutes';
+import { salesReport } from './mockSales';
 import { createPairingCode, listDevices, removeDevice } from './mockStaff';
 import {
   createStaff,
@@ -88,6 +89,7 @@ const routes: Route[] = [
     },
   ],
   ['GET', 'bills', () => ({ bills: allBills() })],
+  ['GET', 'reports/sales', () => salesReport()],
   ['POST', 'bills/:id/collect', (id) => onBill(id, collectBill)],
   ['POST', 'bills/:id/refund', (id) => onBill(id, refund)],
   ['POST', 'bills/:id/upi', (id) => onBill(id, startCounterUpi)],

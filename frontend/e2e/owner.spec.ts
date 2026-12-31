@@ -98,6 +98,19 @@ test('the owner holds up a UPI QR code and sees when the bill is paid', async ({
   await expect(code).toHaveCount(0);
 });
 
+test('the sales report shows each day on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signInStaff(page);
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: 'Sales: add earlier days' }).click();
+  await page.goto('/owner?tab=Sales');
+  const days = page.getByRole('list', { name: 'Sales by day' }).getByRole('listitem');
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toContainText('Nothing sold');
+  await expect(days.nth(1)).toContainText('Yesterday');
+  await check(page);
+});
+
 test('every part of the dashboard fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signInStaff(page);
@@ -118,6 +131,7 @@ test('every part of the dashboard fits a small phone', async ({ page }) => {
     Menu: page.getByRole('button', { name: 'Add a dish' }),
     Tables: page.getByRole('button', { name: 'Remove table T04' }),
     Money: page.getByText('Still to collect'),
+    Sales: page.getByText('No sales in the last 7 days'),
     Settings: page.getByRole('button', { name: 'Add staff member' }),
   };
   for (const [name, content] of Object.entries(loaded)) {

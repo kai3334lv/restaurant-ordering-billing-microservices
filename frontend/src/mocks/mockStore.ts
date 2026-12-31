@@ -22,7 +22,16 @@ export interface BillRecord {
   version: number;
 }
 
+/** A paid bill, as much of it as the sales report needs. */
+export interface PastSale {
+  paidAt: string;
+  total: number;
+  lines: { name: string; quantity: number }[];
+}
+
 export interface MockState {
+  /** Invented sales from earlier days, added by a test control. Only the report reads them. */
+  pastSales: PastSale[];
   /** `rewardTo` is the Google account whose discount an order used. */
   orders: (Order & { sessionId: string; rewardTo?: string })[];
   /** Sign-in. Which account each number is locked to, and each account's number. */
@@ -90,6 +99,7 @@ const empty = (): MockState => ({
   removedTables: [],
   settings: {},
   staff: [],
+  pastSales: [],
   staffEmail: null,
   devices: [],
   thisDevice: {},

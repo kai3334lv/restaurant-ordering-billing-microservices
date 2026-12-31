@@ -22,6 +22,7 @@ const buttons: [string, () => string][] = [
   ['Sell out Paneer Tikka', changeMenu(testControls.sellOutPaneerTikka)],
   ['Sign-in: let a year pass', testControls.aYearPasses],
   ['Staff: skip sign-in and pairing', testControls.signInEverywhere],
+  ['Sales: add earlier days', testControls.addPastSales],
   ['Reset sample data', testControls.reset],
 ];
 

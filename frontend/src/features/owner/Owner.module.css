@@ -9,11 +9,20 @@
 .tab {
   flex: 1 1 auto;
   min-height: var(--control-height);
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
+  font-size: var(--font-size-sm);
   cursor: pointer;
+}
+
+/* On the smallest phones six tabs make two even rows instead of one left over. */
+@media (max-width: 359px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .tab[aria-current='page'] {
@@ -161,6 +170,29 @@
 .address {
   overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
+}
+
+/* One day of the sales report: its amount, a thin bar to compare, and what sold. */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.dayHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: var(--font-weight-medium);
+}
+
+.bar {
+  height: 0.5rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-action);
 }
 
 /* The counter's QR code, large enough to scan from across the counter. */

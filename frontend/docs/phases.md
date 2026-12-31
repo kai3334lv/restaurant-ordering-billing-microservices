@@ -12,7 +12,7 @@ end until there is a backend.
 | 3. Ordering, kitchen | Done                                                  | Working across two devices (backend)                  |
 | 4. TV                | Done, with pairing                                    | Working across two devices (backend)                  |
 | 5. Billing           | Bills, paying, receipts and UPI QR codes, all pretend | A payment provider                                    |
-| 6. Owner dashboard   | Orders, menu, money, staff, settings                  | Reports beyond today's money                          |
+| 6. Owner dashboard   | Orders, menu, money, sales, staff, settings           | Real figures (backend)                                |
 | 7. Release           | Not started                                           | Security review, deployment on AWS                    |
 | 8. Self-healing      | Not started                                           |                                                       |
 
@@ -20,5 +20,5 @@ They were not built strictly in order: the owner dashboard came early.
 
 The day notes and some older pages count differently. There, "Phase 2" means the customer website.
 
-**Next, in order:** Phase 6, sales reports for the owner. Phase 5 needs a payment provider before
-anything more can be real.
+**Next, in order:** Phase 7, release. Most of it needs the backend. Without one, the frontend can
+be reviewed for security and tried on real phones, a tablet and a TV.

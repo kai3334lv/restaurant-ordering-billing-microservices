@@ -53,6 +53,32 @@ test('a customer chooses a dish, orders it and gets a confirmation', async ({ pa
   expect(errors).toEqual([]);
 });
 
+test('placing an order plays the chime', async ({ page, browserName }) => {
+  // The Windows build of Safari's engine has no sound at all. Try this one on a real iPhone.
+  test.skip(browserName === 'webkit', 'No Web Audio in this test browser');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  // Counts the notes this browser is asked to play; a test cannot listen to them.
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      document.documentElement.dataset.notes = String(
+        Number(document.documentElement.dataset.notes ?? 0) + 1,
+      );
+      start.call(this, when);
+    };
+  });
+  await page.goto('/t/demo/dish/dal-makhani');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-notes');
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-notes', '6');
+  expect(errors).toEqual([]);
+});
+
 test('a price changed while ordering has to be confirmed', async ({ page }) => {
   await page.goto('/t/demo/dish/dal-makhani');
   await page.getByRole('button', { name: 'Add to cart' }).click();

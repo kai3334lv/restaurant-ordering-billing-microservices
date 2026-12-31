@@ -13,11 +13,12 @@ import { MenuTab } from './MenuTab';
 import { MoneyTab } from './MoneyTab';
 import { OrdersTab } from './OrdersTab';
 import styles from './Owner.module.css';
+import { SalesTab } from './SalesTab';
 import { SettingsTab } from './SettingsTab';
 import { SignIn } from './SignIn';
 import { TablesTab } from './TablesTab';
 
-const allTabs = ['Orders', 'Menu', 'Tables', 'Money', 'Settings'] as const;
+const allTabs = ['Orders', 'Menu', 'Tables', 'Money', 'Sales', 'Settings'] as const;
 /** The API gives no currency to the owner yet; the restaurants so far work in rupees. */
 const CURRENCY = 'INR';
 /** How often to check that the sign-in has not ended. */
@@ -77,6 +78,7 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
           {tab === 'Menu' && <MenuTab currency={CURRENCY} />}
           {tab === 'Tables' && <TablesTab restaurant={restaurant.name} />}
           {tab === 'Money' && <MoneyTab currency={CURRENCY} canRefund={!isManager} />}
+          {tab === 'Sales' && <SalesTab currency={CURRENCY} />}
           {tab === 'Settings' && <SettingsTab settings={restaurant} />}
         </>
       )}

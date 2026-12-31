@@ -260,6 +260,27 @@ export const staffSchema = z.object({
   role: staffRoleSchema,
 });
 
+const dishCountSchema = z.object({ name: z.string(), quantity: z.int().positive() });
+
+/** What was sold, worked out by the backend. Days are the restaurant's own, newest first. */
+export const salesReportSchema = z.object({
+  days: z.array(
+    z.object({
+      date: z.iso.date(),
+      received: money,
+      bills: z.int().nonnegative(),
+      /** The few dishes that sold most. */
+      dishes: z.array(dishCountSchema),
+    }),
+  ),
+  /** The same figures for all those days together. */
+  received: money,
+  bills: z.int().nonnegative(),
+  dishes: z.array(dishCountSchema),
+});
+export type SalesReport = z.infer<typeof salesReportSchema>;
+export type DishCount = z.infer<typeof dishCountSchema>;
+
 /** Who is signed in to the owner dashboard. */
 export const staffSessionSchema = z.object({
   role: z.enum(['OWNER', 'MANAGER']),

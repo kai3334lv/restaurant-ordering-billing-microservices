@@ -114,6 +114,49 @@ describe('ordering', () => {
     expect(await screen.findByText('₹462.00')).toBeInTheDocument();
   });
 
+  it('plays a chime when the order arrives, and none when it does not', async () => {
+    const user = userEvent.setup();
+    const notes: number[] = [];
+    // The browser used in tests has no sound, so this one records what it was asked to play.
+    const silent = { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} };
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        currentTime = 0;
+        destination = {};
+        resume = () => Promise.resolve();
+        createGain = () => ({ gain: silent, connect: (next: unknown) => next });
+        createOscillator = () => {
+          const tone = {
+            frequency: { value: 0 },
+            connect: (next: unknown) => next,
+            start: () => void notes.push(tone.frequency.value),
+            stop: () => {},
+          };
+          return tone;
+        };
+      },
+    );
+    let down = true;
+    open('/t/demo', async (input, init) =>
+      down && isOrderPost(input, init)
+        ? new Response('{}', { status: 500 })
+        : mockFetch(input, init),
+    );
+    await goToCheckout(user);
+
+    await placeOrder(user);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(notes).toEqual([]);
+
+    down = false;
+    await placeOrder(user);
+    await heading('Order 101');
+    // Three bell notes, each with its fainter octave.
+    expect(notes).toEqual([783.99, 1567.98, 1046.5, 2093, 1318.51, 2637.02]);
+    vi.unstubAllGlobals();
+  });
+
   it('creates one order when the button is tapped twice', async () => {
     const user = userEvent.setup();
     const spy = vi.fn<typeof fetch>(mockFetch);

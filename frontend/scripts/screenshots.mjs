@@ -308,6 +308,19 @@ const shots = [
       await page.getByRole('img', { name: /^UPI QR code/ }).waitFor();
     },
   ],
+  [
+    'owner-sales',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await payInCash(page);
+      await page.getByText('Test controls').click();
+      await page.getByRole('button', { name: 'Sales: add earlier days' }).click();
+      await page.goto(`http://localhost:${port}/owner?tab=Sales`);
+      await page.getByRole('list', { name: 'Sales by day' }).waitFor();
+    },
+    'whole page',
+  ],
   ['owner-sign-in', '/owner', phone],
   [
     'owner-settings',

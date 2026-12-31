@@ -27,7 +27,11 @@ const kept = (bill: OwnerBill) =>
   bill.total -
   sum(bill.refunds.filter((one) => one.status === 'SUCCEEDED').map((one) => one.amount));
 
-const isToday = (time: string) => new Date(time).toDateString() === new Date().toDateString();
+/** By the day the money came in, as the Sales tab counts it. */
+const paidToday = (bill: OwnerBill) => {
+  const paidAt = bill.payments.find((one) => one.status === 'SUCCEEDED')?.paidAt;
+  return Boolean(paidAt) && new Date(paidAt!).toDateString() === new Date().toDateString();
+};
 
 export function MoneyTab({ currency, canRefund }: { currency: string; canRefund: boolean }) {
   const query = useOwnerData('bills', getOwnerBills);
@@ -113,9 +117,7 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
           <dl className={styles.figures}>
             <div>
               <dt className={styles.muted}>Received today</dt>
-              <dd className={styles.figure}>
-                {money(sum(bills.filter((b) => !owing(b) && isToday(b.createdAt)).map(kept)))}
-              </dd>
+              <dd className={styles.figure}>{money(sum(bills.filter(paidToday).map(kept)))}</dd>
             </div>
             <div>
               <dt className={styles.muted}>Still to collect</dt>

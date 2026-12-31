@@ -8,8 +8,10 @@ import { errorCode, userMessage } from '../../lib/api';
 import { placeOrder } from '../../lib/api/customer';
 import type { NewOrder } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { unlockSound } from '../../shared/sound';
 import { toCartItems } from './cart';
 import { useCustomer } from './context';
+import { playOrderChime } from './orderChime';
 import { newQuote, orderMessage } from './orderErrors';
 import { forgetAttempt, orderAttempt, wasRefused, type Attempt } from './pendingOrder';
 import { menuKey, orderKey, quoteKey, useQuote } from './queries';
@@ -40,6 +42,8 @@ export function CheckoutPage() {
   const order = useMutation({
     mutationFn: (attempt: Attempt<NewOrder>) => placeOrder(sessionId, attempt.body, attempt.key),
     onSuccess: async (placed) => {
+      // Only now: the sound means the order has arrived, not just that a button was tapped.
+      playOrderChime();
       forgetAttempt(sessionId);
       queryClient.setQueryData(orderKey(sessionId, placed.id), placed);
       // Leave first, then empty the cart, so that "your cart is empty" never flashes up.
@@ -77,6 +81,7 @@ export function CheckoutPage() {
   const submit = () => {
     if (!quote.data || sending.current) return;
     sending.current = true;
+    unlockSound();
     order.mutate(
       orderAttempt(sessionId, {
         items,

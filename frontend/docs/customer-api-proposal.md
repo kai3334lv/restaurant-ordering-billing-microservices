@@ -145,6 +145,10 @@ restaurant.
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
 - No owner call changes an order's preparation status.
+- `GET /owner/reports/sales` covers the last seven days, newest first, including empty ones: for
+  each `date`, `received`, `bills` and the three top `dishes` (`name`, `quantity`), and the same
+  totals for all seven. A bill counts on the day it was paid, in the restaurant's time zone, less
+  refunds; one refunded in full does not count. A manager may see it.
 - `POST /owner/bills/{id}/upi` starts a UPI payment at the counter; its link arrives with the bill
   and is drawn as a QR code. A UPI payment already waiting is kept, a waiting cash one is
   cancelled, and a waiting card one refuses it (`CARD_PAYMENT_PENDING`). A manager may do this.

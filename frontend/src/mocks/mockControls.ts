@@ -2,6 +2,7 @@
 import type { Bill, OrderStatus } from '../lib/api/schemas';
 import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
+import { addPastSales } from './mockSales';
 import { signInEverywhere } from './mockStaff';
 import { changeState, readState, resetState, type MockState } from './mockStore';
 
@@ -121,6 +122,7 @@ export const testControls = {
     return 'A year has passed for linked phone numbers.';
   },
   signInEverywhere,
+  addPastSales,
   reset() {
     resetState();
     return 'Sample data reset. Reload the page.';

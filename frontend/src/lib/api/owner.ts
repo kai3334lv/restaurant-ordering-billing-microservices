@@ -9,6 +9,7 @@ import {
   ownerMenuSchema,
   ownerOrderSchema,
   pairingCodeSchema,
+  salesReportSchema,
   settingsSchema,
   staffSchema,
   tableSchema,
@@ -45,6 +46,9 @@ export const markBillPaid = (billId: string) => send('POST', `bills/${id(billId)
 export const refundBill = (billId: string) => send('POST', `bills/${id(billId)}/refund`);
 /** Starts a UPI payment at the counter. Its link then arrives with the bill, to draw as a QR. */
 export const startCounterUpi = (billId: string) => send('POST', `bills/${id(billId)}/upi`);
+
+/** The last seven days. */
+export const getSales = (signal?: AbortSignal) => read(salesReportSchema, 'reports/sales', signal);
 
 export const getOwnerMenu = (signal?: AbortSignal) => read(ownerMenuSchema, 'menu', signal);
 export async function addCategory(name: string) {
