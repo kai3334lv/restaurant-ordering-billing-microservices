@@ -12,7 +12,7 @@ import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { signInEverywhere } from '../../mocks/mockStaff';
 import { kitchenRequest, UNDO_MS } from '../../mocks/mockKitchen';
 import { currentMenu } from '../../mocks/mockMenu';
-import { createOrder, quote } from '../../mocks/mockOrders';
+import { createOrder, quote, visitAlreadyConfirmed } from '../../mocks/mockOrders';
 import { ownerRequest } from '../../mocks/mockOwner';
 import { changeState, readState } from '../../mocks/mockStore';
 
@@ -23,6 +23,7 @@ function customerOrders() {
   const items = [{ menuItemId: 'gulab-jamun', quantity: 2, optionIds: [], note: 'Warm, please' }];
   const visit = { sessionId: 'session-demo', tableLabel: 'T04', acceptingOrders: true };
   const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
+  visitAlreadyConfirmed();
   return createOrder(visit, `key-${readState().orders.length}`, JSON.stringify(body))!;
 }
 

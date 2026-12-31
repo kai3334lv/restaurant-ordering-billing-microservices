@@ -32,7 +32,9 @@ function undoTarget(state: MockState, order: StoredOrder): OrderStatus | null {
 function orders(): { orders: KitchenOrder[] } {
   const state = readState();
   return {
-    orders: state.orders.map((order) => {
+    // The kitchen hears nothing of an order until staff have confirmed it.
+    orders: state.orders.flatMap((order) => {
+      if (order.needsConfirmation) return [];
       const hurried = state.hurried[order.id];
       return {
         id: order.id,
@@ -58,7 +60,7 @@ function orders(): { orders: KitchenOrder[] } {
 
 function storedOrder(orderId: string): StoredOrder {
   const order = readState().orders.find((candidate) => candidate.id === orderId);
-  if (!order) throw new Refusal(404, 'NOT_FOUND');
+  if (!order || order.needsConfirmation) throw new Refusal(404, 'NOT_FOUND');
   return order;
 }
 

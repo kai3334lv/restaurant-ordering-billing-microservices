@@ -160,6 +160,8 @@ export const orderSchema = z.object({
   orderNumber: z.int(),
   tableLabel: z.string(),
   status: orderStatusSchema,
+  /** The first order of a visit: the kitchen gets it only after a member of staff confirms it. */
+  needsConfirmation: z.boolean(),
   statusReason: z.string().nullable(),
   estimatedReadyAt: z.string().nullable(),
   specialInstructions: z.string(),

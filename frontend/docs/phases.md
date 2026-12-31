@@ -21,5 +21,4 @@ They were not built strictly in order: the owner dashboard came early.
 The day notes and some older pages count differently. There, "Phase 2" means the customer website.
 
 **Next, in order:** the rest of Phase 7, release. Most of it needs the backend. Without one, the
-frontend can still be tried on real phones, a tablet and a TV. The
-[security review](security-review.md) leaves one choice open, about copied table QR codes.
+frontend can still be tried on real phones, a tablet and a TV.

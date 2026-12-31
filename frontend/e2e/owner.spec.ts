@@ -123,7 +123,10 @@ test('every part of the dashboard fits a small phone', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
 
   await page.goto('/owner');
-  await expect(page.getByText(/Table T04/)).toBeVisible();
+  // A row waiting to be confirmed is the fullest one there is.
+  await expect(page.getByRole('button', { name: 'Confirm order 101' })).toBeVisible();
+  await check(page);
+  await page.getByRole('button', { name: 'Confirm order 101' }).click();
   const tabs = page.getByRole('navigation', { name: 'Dashboard' });
   // Each tab, with something that shows only once its list has arrived.
   const loaded = {

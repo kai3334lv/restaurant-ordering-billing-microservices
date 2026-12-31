@@ -36,6 +36,9 @@ export const getOwnerOrders = (signal?: AbortSignal) =>
   read(z.object({ orders: z.array(ownerOrderSchema) }), 'orders', signal);
 /** Tells the kitchen the table is waiting. The order's progress does not change. */
 export const hurryOrder = (orderId: string) => send('POST', `orders/${id(orderId)}/hurry`);
+/** Staff have seen who is at the table, so the visit's orders may go to the kitchen. */
+export const confirmOwnerOrder = (orderId: string, expectedVersion: number) =>
+  send('POST', `orders/${id(orderId)}/confirm`, { expectedVersion });
 export const cancelOwnerOrder = (orderId: string, expectedVersion: number) =>
   send('POST', `orders/${id(orderId)}/cancel`, { expectedVersion });
 

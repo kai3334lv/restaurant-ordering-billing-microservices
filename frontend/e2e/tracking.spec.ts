@@ -37,6 +37,10 @@ test('a customer watches an order move along and finds it again from the menu', 
   await placeOrder(page);
   const progress = page.getByRole('list', { name: 'Order progress' });
 
+  await expect(page.getByText(/This is the first order of your visit/)).toBeVisible();
+  await check(page);
+  await kitchen(page, /confirm the waiting order/);
+  await expect(page.getByText(/This is the first order of your visit/)).toHaveCount(0);
   await kitchen(page, /move latest order/);
   await expect(progress.locator('[aria-current="step"]')).toContainText('Accepted');
   await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);

@@ -42,6 +42,13 @@ async function placeOrder(page) {
   await page.waitForTimeout(600);
 }
 
+/** Presses the test button that stands in for the staff confirming a visit's first order. */
+async function staffConfirms(page) {
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: 'Staff: confirm the waiting order' }).click();
+  await page.getByText('Test controls').click();
+}
+
 /** Presses the test button that imitates the kitchen moving the order along. */
 async function kitchenMovesOn(page) {
   await page.getByText('Test controls').click();
@@ -89,6 +96,8 @@ async function busyKitchen(page) {
   for (let order = 0; order < 4; order += 1) {
     await page.goto(`http://localhost:${port}/t/demo/dish/chicken-biryani`);
     await placeOrder(page);
+    // Later orders of the same visit go straight to the kitchen.
+    if (order === 0) await staffConfirms(page);
   }
   await page.goto(`http://localhost:${port}/owner?tab=Orders`);
   await page.getByRole('button', { name: 'Hurry Up order 103' }).click();
@@ -110,7 +119,8 @@ async function busyKitchen(page) {
 async function busyTv(page) {
   await page.evaluate(async () => {
     const load = (file) => import(/* @vite-ignore */ `/src/mocks/${file}`);
-    const { createOrder, quote } = await load('mockOrders.ts');
+    const { createOrder, quote, visitAlreadyConfirmed } = await load('mockOrders.ts');
+    visitAlreadyConfirmed();
     const { kitchenRequest } = await load('mockKitchen.ts');
     const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
     // How many dishes each table has, and how far the kitchen has taken it.
@@ -203,6 +213,7 @@ const shots = [
     phone,
     async (page) => {
       await placeOrder(page);
+      await staffConfirms(page);
       await kitchenMovesOn(page);
       await kitchenMovesOn(page);
       await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
@@ -264,7 +275,7 @@ const shots = [
     'owner-orders',
     '/t/demo/dish/chicken-biryani',
     phone,
-    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Hurry Up/ })),
+    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Confirm order/ })),
   ],
   [
     'owner-menu',

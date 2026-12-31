@@ -5,13 +5,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { ScreenLayout, Spinner, useToast } from '../../design-system';
 import { userMessage } from '../../lib/api';
-import { getSettings } from '../../lib/api/owner';
+import { getOwnerOrders, getSettings } from '../../lib/api/owner';
 import type { StaffSession } from '../../lib/api/schemas';
 import { getStaffSession, signOutStaff } from '../../lib/api/staffAuth';
 import { Loaded, Quiet, useOwnerData } from './common';
 import { MenuTab } from './MenuTab';
 import { MoneyTab } from './MoneyTab';
-import { OrdersTab } from './OrdersTab';
+import { isWaiting, OrdersTab } from './OrdersTab';
 import styles from './Owner.module.css';
 import { SalesTab } from './SalesTab';
 import { SettingsTab } from './SettingsTab';
@@ -55,6 +55,9 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
   const tabs = allTabs.filter((name) => !(isManager && name === 'Settings'));
   const tab = tabs.find((name) => name === params.get('tab')) ?? 'Orders';
   const settings = useOwnerData('settings', getSettings);
+  // Counted on every tab, so that a table is not left waiting while another tab is open.
+  const orders = useOwnerData('orders', getOwnerOrders);
+  const waiting = orders.data?.orders.filter(isWaiting).length ?? 0;
 
   return (
     <Loaded query={settings}>
@@ -70,7 +73,7 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
                 aria-current={name === tab ? 'page' : undefined}
                 onClick={() => setParams({ tab: name }, { replace: true })}
               >
-                {name}
+                {name === 'Orders' && waiting > 0 ? `${name} (${waiting})` : name}
               </button>
             ))}
           </nav>

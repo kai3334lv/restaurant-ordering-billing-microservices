@@ -11,7 +11,7 @@ import {
   setDishOnToday,
   updateDish,
 } from './mockMenu';
-import { cancelOrder } from './mockOrders';
+import { cancelOrder, confirmVisit } from './mockOrders';
 import { Refusal } from './mockRefusal';
 import { runRoutes, type Route } from './mockRoutes';
 import { salesReport } from './mockSales';
@@ -78,6 +78,7 @@ const routes: Route[] = [
       changeState((state) => void (state.hurried[order.id] = new Date().toISOString()));
     },
   ],
+  ['POST', 'orders/:id/confirm', (id, body) => confirmVisit(id, body.expectedVersion)],
   [
     'POST',
     'orders/:id/cancel',

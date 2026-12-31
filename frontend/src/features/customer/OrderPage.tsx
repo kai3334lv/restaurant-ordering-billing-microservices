@@ -8,7 +8,7 @@ import { formatMoney } from '../../shared/money';
 import { CancelOrder } from './CancelOrder';
 import { useCustomer } from './context';
 import { OrderProgress } from './OrderProgress';
-import { isFinished, statuses } from './orderStatus';
+import { isFinished, isWaitingForStaff, statusOf } from './orderStatus';
 import { Problem } from './Problem';
 import { useOrder } from './queries';
 import { clockTime } from './time';
@@ -46,8 +46,14 @@ export function OrderPage() {
           </p>
           {/* Read out by screen readers when it changes. */}
           <div role="status">
-            <StatusBadge {...statuses[order.status]} />
+            <StatusBadge {...statusOf(order)} />
           </div>
+          {isWaitingForStaff(order) && (
+            <p>
+              This is the first order of your visit. A member of staff will check it, then it goes
+              to the kitchen.
+            </p>
+          )}
           {order.statusReason && <p>{order.statusReason}</p>}
           {cooking && order.estimatedReadyAt && (
             <p>Expected to be ready around {clockTime(order.estimatedReadyAt)}.</p>

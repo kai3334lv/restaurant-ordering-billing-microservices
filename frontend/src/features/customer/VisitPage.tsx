@@ -11,7 +11,7 @@ import {
 import { formatMoney } from '../../shared/money';
 import { billStatuses, wasPaid } from './billStatus';
 import { useCustomer } from './context';
-import { statuses } from './orderStatus';
+import { statusOf } from './orderStatus';
 import { Problem } from './Problem';
 import { useBills, useOrders } from './queries';
 import styles from './Order.module.css';
@@ -62,7 +62,7 @@ export function VisitPage() {
               <p>
                 <strong>Order {order.orderNumber}</strong> · {formatMoney(order.total, currency)}
               </p>
-              <StatusBadge {...statuses[order.status]} />
+              <StatusBadge {...statusOf(order)} />
               <ButtonLink
                 to={`${base}/orders/${encodeURIComponent(order.id)}`}
                 variant="secondary"

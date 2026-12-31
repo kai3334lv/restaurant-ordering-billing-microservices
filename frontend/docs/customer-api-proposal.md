@@ -54,6 +54,16 @@ Error codes: `VALIDATION_FAILED`, `SESSION_EXPIRED`, `TABLE_CODE_INVALID`, `NOT_
 `IDENTITY_IN_USE`, `OTP_EXPIRED`, `OTP_INVALID`, `IDEMPOTENCY_KEY_REUSED`, `RATE_LIMITED`,
 `INTERNAL`.
 
+## The first order of a visit
+
+So that a copied table code cannot send food to the kitchen, an order has `needsConfirmation`.
+
+- It is true unless staff have already confirmed an order on the same open bill. So each phone is
+  confirmed once, and again after its bill is paid.
+- While it is true, the kitchen and TV calls leave the order out and refuse changes to it.
+- Confirming one releases every waiting order on that bill.
+- Turning it down is the usual cancel. A cancelled order confirms nothing.
+
 ## Live updates
 
 A Server-Sent Events stream that only says what changed. The phone then loads it again.
@@ -145,6 +155,8 @@ restaurant.
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
 - No owner call changes an order's preparation status.
+- `POST /owner/orders/{id}/confirm` is sent `expectedVersion`. An owner or manager may call it. See
+  "The first order of a visit".
 - `GET /owner/reports/sales` covers the last seven days, newest first, including empty ones: for
   each `date`, `received`, `bills` and the three top `dishes` (`name`, `quantity`), and the same
   totals for all seven. A bill counts on the day it was paid, in the restaurant's time zone, less

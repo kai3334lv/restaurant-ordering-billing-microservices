@@ -1,8 +1,14 @@
-// Live orders. The owner can hurry or cancel them, but only the kitchen moves them along.
+// Live orders. The owner or manager confirms the first order of a visit, and can hurry or cancel
+// orders, but only the kitchen moves them along.
 
 import { useState } from 'react';
-import { EmptyState, StatusBadge, type StatusTone } from '../../design-system';
-import { cancelOwnerOrder, getOwnerOrders, hurryOrder } from '../../lib/api/owner';
+import { Button, EmptyState, StatusBadge, type StatusTone } from '../../design-system';
+import {
+  cancelOwnerOrder,
+  confirmOwnerOrder,
+  getOwnerOrders,
+  hurryOrder,
+} from '../../lib/api/owner';
 import type { OrderStatus, OwnerOrder } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
 import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
@@ -22,6 +28,10 @@ const open: OrderStatus[] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY'];
 
 const clock = (time: string) =>
   new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+
+/** Nobody has checked yet that someone is really at the table, so the kitchen does not have it. */
+export const isWaiting = (order: OwnerOrder) =>
+  order.status === 'PLACED' && order.needsConfirmation;
 
 export function OrdersTab({ currency }: { currency: string }) {
   const query = useOwnerData('orders', getOwnerOrders);
@@ -50,10 +60,29 @@ export function OrdersTab({ currency }: { currency: string }) {
           {order.hurriedAt && ` · Hurry Up sent ${clock(order.hurriedAt)}`}
           {order.hurrySeen && ' · seen by the kitchen'}
         </p>
+        {isWaiting(order) && (
+          <p>
+            <strong>First order of this visit.</strong> Check that someone is at table{' '}
+            {order.tableLabel}.
+          </p>
+        )}
       </div>
       <div className={styles.actions}>
-        <StatusBadge {...statuses[order.status]} />
-        {open.includes(order.status) && order.status !== 'READY' && (
+        <StatusBadge
+          {...(isWaiting(order)
+            ? { label: 'To confirm', tone: 'neutral' as const }
+            : statuses[order.status])}
+        />
+        {isWaiting(order) && (
+          <Button
+            aria-label={`Confirm order ${order.orderNumber}`}
+            loading={action.isPending}
+            onClick={() => action.mutate(() => confirmOwnerOrder(order.id, order.version))}
+          >
+            Confirm
+          </Button>
+        )}
+        {!isWaiting(order) && open.includes(order.status) && order.status !== 'READY' && (
           <Quiet
             label={`Hurry Up order ${order.orderNumber}`}
             onClick={() => action.mutate(() => hurryOrder(order.id))}
@@ -84,7 +113,11 @@ export function OrdersTab({ currency }: { currency: string }) {
   return (
     <Loaded query={query}>
       {({ orders }) => {
-        const current = orders.filter((order) => open.includes(order.status));
+        // Those waiting for staff come first, the longest wait at the top.
+        const current = [
+          ...orders.filter(isWaiting).reverse(),
+          ...orders.filter((order) => open.includes(order.status) && !isWaiting(order)),
+        ];
         const finished = orders.filter((order) => !open.includes(order.status));
         return (
           <>

@@ -28,7 +28,8 @@ export async function expectNoSidewaysScroll(page: Page) {
 export async function seedOrders(page: Page, tables: number) {
   await page.evaluate(async (count) => {
     const file = '/src/mocks/mockOrders.ts';
-    const { createOrder, quote } = await import(/* @vite-ignore */ file);
+    const { createOrder, quote, visitAlreadyConfirmed } = await import(/* @vite-ignore */ file);
+    visitAlreadyConfirmed();
     // The first table orders enough to need "+2 more", the tallest a card can get.
     const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
     for (let table = 1; table <= count; table += 1) {
@@ -56,6 +57,13 @@ export async function signInStaff(page: Page) {
     const { signInEverywhere } = await import(/* @vite-ignore */ file);
     signInEverywhere();
   });
+}
+
+/** Stands in for the member of staff who confirms the first order of a visit. */
+export async function staffConfirms(page: Page) {
+  await page.getByText('Test controls').click();
+  await page.getByRole('button', { name: 'Staff: confirm the waiting order' }).click();
+  await page.getByText('Test controls').click();
 }
 
 /** Reads the code from the pretend text message that the sample data banner shows. */

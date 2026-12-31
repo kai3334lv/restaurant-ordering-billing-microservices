@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll, readTheScreen, signInStaff } from './support';
+import {
+  expectAccessible,
+  expectNoSidewaysScroll,
+  readTheScreen,
+  signInStaff,
+  staffConfirms,
+} from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -24,6 +30,17 @@ test('the kitchen gets an order and the customer watches it move', async ({ page
   await page.getByRole('link', { name: 'Go to checkout' }).click();
   await page.getByRole('button', { name: 'Place order' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+
+  // The first order of a visit: nothing reaches the kitchen until a member of staff confirms it.
+  await expect(page.getByRole('status').filter({ hasText: 'our staff to confirm' })).toBeVisible();
+  await expect(kitchen.getByRole('heading', { name: 'New (0)' })).toBeVisible();
+  const staff = await context.newPage();
+  await staff.goto('/owner');
+  await expect(staff.getByRole('button', { name: 'Confirm order 101' })).toBeVisible();
+  await expectAccessible(staff);
+  await staff.getByRole('button', { name: 'Confirm order 101' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'the kitchen to accept' })).toBeVisible();
+  await staff.close();
 
   // It arrives in the other tab by itself, without a price.
   await expect(kitchen.getByRole('button', { name: 'Accept order 101' })).toBeVisible();
@@ -64,6 +81,7 @@ test('the kitchen fits the smallest phones', async ({ page }) => {
   await page.getByRole('link', { name: 'Go to checkout' }).click();
   await page.getByRole('button', { name: 'Place order' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+  await staffConfirms(page);
 
   await page.goto('/kitchen');
   await expect(page.getByRole('button', { name: 'Accept order 101' })).toBeVisible();

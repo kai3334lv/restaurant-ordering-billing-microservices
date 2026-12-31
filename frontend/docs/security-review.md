@@ -50,15 +50,16 @@ The policy cannot do these from inside the page:
 - Send `X-Content-Type-Options: nosniff`.
 - Table codes are part of the web address, so keep access logs private.
 
-## Still to decide: a copied table QR code
+## A copied table QR code (Day 17)
 
-Orders go to the kitchen before anything is paid. Anyone with a photo of a table's QR code could
-order to that table from somewhere else. Today the owner can cancel such an order before the kitchen
-accepts it, and remove the table and add it again for a new code. Ways to close it:
+Orders go to the kitchen before anything is paid, so a photo of a table's QR code was enough to
+order from somewhere else. Now staff confirm the first order of each visit: the owner or manager
+checks that someone is at the table. Until then the kitchen and TV do not show it.
 
-1. Staff confirm the first order of each visit.
-2. Customers verify their phone number before ordering.
-3. Customers pay before the order goes to the kitchen.
+Two limits. Once a phone is confirmed, it can order again until its bill is paid, even after its
+owner has left. The backend should also end table sessions after a few hours. And someone could
+still send many first orders for staff to turn down, so it should limit how often one table can
+order.
 
 ## Not tested
 

@@ -45,6 +45,8 @@ export interface MockState {
   /** How many codes have been sent, to pick the next sample one. */
   codesSent: number;
   bills: Record<string, BillRecord>;
+  /** Bills of the visits a member of staff has confirmed. */
+  confirmedBills: string[];
   /** Idempotency keys already used: what was sent with each, and what it created. */
   keys: Record<string, { body: string; resultId: string }>;
   /** Added to every dish price, in paise. */
@@ -83,6 +85,7 @@ export const STORAGE_KEY = 'mock-backend';
 const empty = (): MockState => ({
   orders: [],
   bills: {},
+  confirmedBills: [],
   keys: {},
   priceRise: 0,
   stock: {},
