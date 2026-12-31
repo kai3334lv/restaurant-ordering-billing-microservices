@@ -21,6 +21,27 @@ export async function expectNoSidewaysScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/**
+ * Places orders straight into the mock backend, one per table, without tapping through the menu
+ * each time. Only for the server started with `npm run dev:mock`, and only after a page is open.
+ */
+export async function seedOrders(page: Page, tables: number) {
+  await page.evaluate(async (count) => {
+    const file = '/src/mocks/mockOrders.ts';
+    const { createOrder, quote } = await import(/* @vite-ignore */ file);
+    // The first table orders enough to need "+2 more", the tallest a card can get.
+    const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
+    for (let table = 1; table <= count; table += 1) {
+      const items = dishes
+        .slice(0, table === 1 ? dishes.length : 1)
+        .map((menuItemId) => ({ menuItemId, quantity: 1, optionIds: [], note: '' }));
+      const visit = { sessionId: 'session-demo', tableLabel: `T${table}`, acceptingOrders: true };
+      const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
+      createOrder(visit, `seeded-${table}`, JSON.stringify(body));
+    }
+  }, tables);
+}
+
 /** Reads the code from the pretend text message that the sample data banner shows. */
 export async function textedCode(page: Page): Promise<string> {
   const message = await page.getByText(/your code is \d{4}/).textContent();

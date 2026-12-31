@@ -29,6 +29,7 @@ function changeNewestOrder(
     if (!changed) return;
     change(changed);
     changed.version += 1;
+    if (changed.status === 'READY') state.readyAt[changed.id] = Date.now();
   });
   if (changed) {
     const { version, sessionId } = changed;

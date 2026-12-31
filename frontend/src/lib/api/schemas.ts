@@ -298,6 +298,17 @@ export const kitchenDishSchema = z.object({
   available: z.boolean(),
 });
 
+// The TV sees even less: no notes, no prices and nothing about who ordered.
+export const tvOrderSchema = z.object({
+  id: z.string().min(1),
+  orderNumber: z.int(),
+  tableLabel: z.string(),
+  status: z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'READY']),
+  estimatedReadyAt: z.string().nullable(),
+  lines: z.array(z.object({ name: z.string(), quantity: z.int().positive() })),
+});
+export type TvOrder = z.infer<typeof tvOrderSchema>;
+
 export interface StatusChange {
   to: OrderStatus;
   /** The version the kitchen was looking at. */

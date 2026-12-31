@@ -3,6 +3,7 @@ import type { TableSession } from '../lib/api/schemas';
 import { google, logout, me, reward, sendCode, verifyCode } from './mockAuth';
 import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
 import { kitchenRequest } from './mockKitchen';
+import { displayRequest } from './mockDisplay';
 import { currentMenu } from './mockMenu';
 import { cancelOrder, createOrder, findOrder, limits, listOrders, quote } from './mockOrders';
 import { ownerRequest } from './mockOwner';
@@ -109,9 +110,10 @@ export const mockFetch: typeof fetch = async (input, init) => {
     if (path.startsWith('/v1/public/auth/')) {
       return auth(method, path.slice('/v1/public/auth/'.length), init);
     }
-    const staff = /^\/v1\/(owner|kitchen)\/(.+)$/.exec(path);
+    const staff = /^\/v1\/(owner|kitchen|display)\/(.+)$/.exec(path);
     if (staff) {
-      const handle = staff[1] === 'owner' ? ownerRequest : kitchenRequest;
+      const handlers = { owner: ownerRequest, kitchen: kitchenRequest, display: displayRequest };
+      const handle = handlers[staff[1] as keyof typeof handlers];
       return reply(handle(method, staff[2]!, String(init?.body ?? '{}')));
     }
     return failure(404, 'NOT_FOUND');

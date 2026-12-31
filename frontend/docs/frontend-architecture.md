@@ -44,6 +44,14 @@ What has been decided for the frontend.
 - The kitchen can mark a dish sold out. Sound needs one tap to switch on.
 - There is no kitchen sign-in yet.
 
+## TV screen
+
+- Nine orders to a page, oldest first, turning every ten seconds.
+- Table, order number, status, minutes left and dishes. No prices, notes or personal details.
+- A status changes at once; orders join and leave only when the page turns.
+- A ready order stays until served, at most 15 minutes.
+- It should have its own read-only sign-in once there is a backend.
+
 ## Colours
 
 Pearl Oatmilk `#F9F6F1`, Citrus Spice `#D07E42`, Golden Matcha `#B7AD76`, Forest Depth `#181B17`,
@@ -66,4 +74,4 @@ word, not just a colour.
 - Is there a payment gateway account? Until then staff confirm payments.
 - How long is a customer remembered? Suggested: one year.
 - Can the owner cancel orders? Built as suggested for now: only before the kitchen accepts.
-- How long do ready orders stay on the TV? Suggested: until served, at most 15 minutes.
+- Is 15 minutes right for how long a ready order stays on the TV?

@@ -42,6 +42,8 @@ export interface MockState {
   stock: Record<string, boolean>;
   /** The kitchen's last step on each order, so that a wrong tap can be undone. */
   lastStep: Record<string, { from: OrderStatus; to: OrderStatus; at: number }>;
+  /** Order ID to when it became ready. The TV does not show it for ever. */
+  readyAt: Record<string, number>;
   /** Order ID to the "Hurry Up" time that the kitchen has seen. */
   hurrySeen: Record<string, string>;
   /** The owner's changes to the menu: whole new dishes, edits, removals and days off. */
@@ -68,6 +70,7 @@ const empty = (): MockState => ({
   stock: {},
   lastStep: {},
   hurrySeen: {},
+  readyAt: {},
   addedDishes: [],
   editedDishes: {},
   deletedDishes: [],

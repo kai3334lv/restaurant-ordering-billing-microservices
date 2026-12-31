@@ -110,6 +110,7 @@ function changeStatus(orderId: string, body: Body): void {
   }
 
   save(changed, (state) => {
+    if (to === 'READY') state.readyAt[order.id] = Date.now();
     // Refusing cannot be undone: the customer has been told, and money may be going back.
     if (refused) delete state.lastStep[order.id];
     else state.lastStep[order.id] = { from: order.status, to, at: Date.now() };

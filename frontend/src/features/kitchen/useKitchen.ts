@@ -1,35 +1,13 @@
 // Loading the kitchen's lists, keeping them current and making changes.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
 import { useToast } from '../../design-system';
 import { errorCode, userMessage } from '../../lib/api';
 import { getKitchenDishes, getKitchenOrders } from '../../lib/api/kitchen';
-import { watchEvents } from '../../lib/realtime/sessionEvents';
 
 /** Live messages do the work. These are the safety net, and much quicker when they are down. */
 const LIVE_REFRESH_MS = 30_000;
 const PAUSED_REFRESH_MS = 5_000;
-
-/** True while live messages are arriving. */
-export function useKitchenLive(): boolean {
-  const client = useQueryClient();
-  const [live, setLive] = useState(false);
-
-  useEffect(() => {
-    const reload = () => void client.invalidateQueries({ queryKey: ['kitchen'] });
-    return watchEvents('/v1/kitchen/events', {
-      onConnect: () => {
-        setLive(true);
-        reload();
-      },
-      onDisconnect: () => setLive(false),
-      onEvent: reload,
-    });
-  }, [client]);
-
-  return live;
-}
 
 export const useKitchenOrders = (live: boolean) =>
   useQuery({

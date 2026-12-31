@@ -1,0 +1,90 @@
+/* Three by three, filling the screen. Sizes follow the screen's height (see tokens.css). */
+
+.board {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: var(--line-height-tight);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  min-width: 0;
+  padding: 0.4em 0.7em;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Ready orders are light on the dark screen, so they are seen from across the room. */
+.ready {
+  --color-text: var(--palette-forest);
+  --color-text-muted: var(--palette-forest);
+  --color-accent: var(--palette-oatmilk);
+  border-color: var(--palette-matcha);
+  background: var(--palette-matcha);
+  color: var(--color-text);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.table {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.dishes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Room to spare on a full-size TV. */
+@media (min-height: 900px) and (min-width: 1600px) {
+  .dishes {
+    font-size: 1.15em;
+  }
+}
+
+.dishes li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pages {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* Someone opening this address on a phone gets one column to scroll. */
+@media (max-width: 40rem) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}

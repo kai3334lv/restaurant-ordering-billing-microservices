@@ -156,6 +156,20 @@ Proposed too. Every call needs a signed-in kitchen screen of that restaurant. No
 - `GET /owner/orders` also says `hurrySeen`.
 - Extra error code: `INVALID_TRANSITION`.
 
+## TV screen
+
+Proposed too. The screen needs its own sign-in that can only read, for one restaurant.
+
+| Call                  | What it does                 |
+| --------------------- | ---------------------------- |
+| `GET /display/board`  | Orders to show, oldest first |
+| `GET /display/events` | Live messages                |
+
+- Each order has `id`, `orderNumber`, `tableLabel`, `status`, `estimatedReadyAt` and `lines` with
+  only `name` and `quantity`. No prices, notes or anything about the customer.
+- Only placed, accepted, preparing and ready orders. The backend leaves out an order that has been
+  ready for more than 15 minutes.
+
 ## SMS codes
 
 The frontend only sends the phone number and the typed code. The backend makes a new random code

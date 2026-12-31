@@ -1,7 +1,8 @@
 // The three columns, and the orders that are over.
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { KitchenOrder, OrderStatus } from '../../lib/api/schemas';
+import { useNow } from '../../shared/useNow';
 import styles from './Kitchen.module.css';
 import { OrderCard } from './OrderCard';
 import { RefuseDialog } from './RefuseDialog';
@@ -14,16 +15,6 @@ const columns: { title: string; holds: OrderStatus[] }[] = [
 const over: OrderStatus[] = ['SERVED', 'REJECTED', 'CANCELLED'];
 /** How many finished orders are kept on screen. */
 const DONE_SHOWN = 20;
-
-/** The time, moved on often enough for "3 min ago". */
-function useNow(): number {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 15_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
 
 export function OrderBoard({ orders }: { orders: KitchenOrder[] }) {
   const now = useNow();

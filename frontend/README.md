@@ -4,9 +4,9 @@ React app for a restaurant ordering and billing system. It has a customer page (
 the QR code on the table), a kitchen screen, an owner dashboard and a TV screen.
 
 So far: the customer pages (menu, ordering, tracking, bill and payment, sign-in discount), the
-kitchen screen and the owner dashboard (orders, menu, tables, money, settings). Payments, SMS and
-Google sign-in are only pretend. It is built for current browsers and for iOS 15.4 and Chrome 93
-upwards.
+kitchen screen, the owner dashboard (orders, menu, tables, money, settings) and the TV screen.
+Payments, SMS and Google sign-in are only pretend. It is built for current browsers and for iOS 15.4
+and Chrome 93 upwards.
 
 ## Running it
 
@@ -20,7 +20,7 @@ npm run dev
 The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner` and `/display` (TV).
 
 There is no backend yet. To try it with made-up data, run `npm run dev:mock` and open `/t/demo`
-(customer), `/kitchen` and `/owner` in tabs of the same browser. The made-up data is kept in the
+(customer), `/kitchen`, `/owner` and `/display` in tabs of the same browser. The made-up data is kept in the
 browser, so they only share it on the same device and browser. The "Test controls" at the top stand
 in for the payment company and the staff. The pretend SMS code is shown up there too.
 

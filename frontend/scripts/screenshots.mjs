@@ -19,6 +19,7 @@ await mkdir(folder, { recursive: true });
 
 const phone = { ...devices['iPhone 13'], deviceScaleFactor: 2 };
 const desktop = { viewport: { width: 1280, height: 720 } };
+const television = { viewport: { width: 1920, height: 1080 } };
 
 async function chooseBiryani(page) {
   await page.getByRole('radio', { name: /Large/ }).check();
@@ -105,138 +106,179 @@ async function busyKitchen(page) {
   }
 }
 
-/** name, address, screen size, anything to do before the picture, and how much to take. */ const shots =
+/** Twelve tables' orders at different stages, so that the TV has a second page. */
+async function busyTv(page) {
+  await page.evaluate(async () => {
+    const load = (file) => import(/* @vite-ignore */ `/src/mocks/${file}`);
+    const { createOrder, quote } = await load('mockOrders.ts');
+    const { kitchenRequest } = await load('mockKitchen.ts');
+    const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
+    // How many dishes each table has, and how far the kitchen has taken it.
+    const tables = [
+      [2, 'READY'],
+      [1, 'PREPARING'],
+      [5, 'PREPARING'],
+      [1, 'ACCEPTED'],
+      [3, 'READY'],
+      [2, 'PREPARING'],
+      [1, 'ACCEPTED'],
+      [2, 'PLACED'],
+      [1, 'PLACED'],
+      [2, 'PLACED'],
+      [1, 'PLACED'],
+      [1, 'PLACED'],
+    ];
+    const steps = ['ACCEPTED', 'PREPARING', 'READY'];
+    tables.forEach(([count, status], table) => {
+      const items = dishes
+        .slice(0, count)
+        .map((menuItemId) => ({ menuItemId, quantity: 1, optionIds: [], note: '' }));
+      const tableLabel = `T${String(table + 1).padStart(2, '0')}`;
+      const visit = { sessionId: 'session-demo', tableLabel, acceptingOrders: true };
+      const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
+      const order = createOrder(visit, `tv-${table}`, JSON.stringify(body));
+      steps.slice(0, steps.indexOf(status) + 1).forEach((to, step) => {
+        const change = { to, expectedVersion: order.version + step, minutes: 15 };
+        kitchenRequest('POST', `orders/${order.id}/status`, JSON.stringify(change));
+      });
+    });
+  });
+  await page.reload();
+  await page.getByText('Page 1 of 2').waitFor();
+}
+
+/** name, address, screen size, anything to do before the picture, and how much to take. */
+const shots = [
+  ['customer-menu', '/t/demo', phone, undefined, 'whole page'],
   [
-    ['customer-menu', '/t/demo', phone, undefined, 'whole page'],
-    [
-      'customer-menu-non-veg',
-      '/t/demo',
-      phone,
-      (page) => page.getByRole('switch', { name: 'Non-veg dishes' }).click(),
-      'whole page',
-    ],
-    [
-      'customer-search',
-      '/t/demo',
-      phone,
-      (page) => page.getByRole('searchbox', { name: 'Search the menu' }).fill('biryani'),
-    ],
-    ['customer-invalid-qr', '/t/wrong-code', phone],
-    ['customer-dish', '/t/demo/dish/chicken-biryani', phone, chooseBiryani],
-    [
-      'customer-cart',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      async (page) => {
-        await addBiryani(page);
-        await page.getByRole('link', { name: /View cart/ }).click();
-        await page.getByRole('link', { name: 'Go to checkout' }).waitFor();
-      },
-    ],
-    [
-      'customer-checkout',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      async (page) => {
-        await addBiryani(page);
-        await page.getByRole('link', { name: /View cart/ }).click();
-        await page.getByRole('link', { name: 'Go to checkout' }).click();
-        await page.getByRole('button', { name: 'Place order' }).waitFor();
-        await page.getByText('Total', { exact: true }).waitFor();
-      },
-    ],
-    ['customer-order', '/t/demo/dish/chicken-biryani', phone, placeOrder],
-    [
-      'customer-tracking',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      async (page) => {
-        await placeOrder(page);
-        await kitchenMovesOn(page);
-        await kitchenMovesOn(page);
-        await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
-      },
-    ],
-    [
-      'customer-cancel',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      async (page) => {
-        await placeOrder(page);
-        await page.getByRole('button', { name: 'Cancel order' }).click();
-        await page.getByRole('dialog').waitFor();
-      },
-    ],
-    ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
-    ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
-    [
-      'customer-sms-code',
-      '/t/demo/sign-in',
-      phone,
-      async (page) => {
-        await page.getByRole('textbox', { name: 'Mobile number' }).fill('98765 43210');
-        await page.getByRole('button', { name: 'Send code' }).click();
-        await page.getByText(/your code is/).waitFor();
-      },
-    ],
-    ['customer-sign-in', '/t/demo/sign-in', phone, checkPhone],
-    [
-      'customer-signed-in',
-      '/t/demo/sign-in',
-      phone,
-      async (page) => {
-        await checkPhone(page);
-        await page.getByRole('button', { name: 'Use this sample Google account' }).click();
-        await page.getByText(/You are signed in/).waitFor();
-      },
-    ],
-    ['kitchen', '/kitchen', desktop, busyKitchen, 'whole page'],
-    ['kitchen-phone', '/kitchen', phone, busyKitchen],
-    [
-      'kitchen-sold-out',
-      '/kitchen?tab=Dishes',
-      phone,
-      (page) => page.getByRole('switch', { name: 'Paneer Tikka is available' }).click(),
-    ],
-    [
-      'owner-orders',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      ownerTab('Orders', (page) => page.getByRole('button', { name: /^Hurry Up/ })),
-    ],
-    [
-      'owner-menu',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      ownerTab('Menu', (page) => page.getByRole('button', { name: 'Add a dish' })),
-    ],
-    [
-      'owner-add-dish',
-      '/owner?tab=Menu',
-      phone,
-      (page) => page.getByRole('button', { name: 'Add a dish' }).click(),
-    ],
-    [
-      'owner-tables',
-      '/owner?tab=Tables',
-      phone,
-      (page) => page.getByRole('button', { name: 'Add table' }).waitFor(),
-    ],
-    [
-      'owner-money',
-      '/t/demo/dish/chicken-biryani',
-      phone,
-      ownerTab('Money', (page) => page.getByText('Still to collect')),
-    ],
-    [
-      'owner-settings',
-      '/owner?tab=Settings',
-      phone,
-      (page) => page.getByRole('button', { name: 'Save details' }).waitFor(),
-    ],
-    ['tv', '/display', desktop],
-    ['components', '/dev/components', desktop],
-  ];
+    'customer-menu-non-veg',
+    '/t/demo',
+    phone,
+    (page) => page.getByRole('switch', { name: 'Non-veg dishes' }).click(),
+    'whole page',
+  ],
+  [
+    'customer-search',
+    '/t/demo',
+    phone,
+    (page) => page.getByRole('searchbox', { name: 'Search the menu' }).fill('biryani'),
+  ],
+  ['customer-invalid-qr', '/t/wrong-code', phone],
+  ['customer-dish', '/t/demo/dish/chicken-biryani', phone, chooseBiryani],
+  [
+    'customer-cart',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await addBiryani(page);
+      await page.getByRole('link', { name: /View cart/ }).click();
+      await page.getByRole('link', { name: 'Go to checkout' }).waitFor();
+    },
+  ],
+  [
+    'customer-checkout',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await addBiryani(page);
+      await page.getByRole('link', { name: /View cart/ }).click();
+      await page.getByRole('link', { name: 'Go to checkout' }).click();
+      await page.getByRole('button', { name: 'Place order' }).waitFor();
+      await page.getByText('Total', { exact: true }).waitFor();
+    },
+  ],
+  ['customer-order', '/t/demo/dish/chicken-biryani', phone, placeOrder],
+  [
+    'customer-tracking',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await placeOrder(page);
+      await kitchenMovesOn(page);
+      await kitchenMovesOn(page);
+      await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
+    },
+  ],
+  [
+    'customer-cancel',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await placeOrder(page);
+      await page.getByRole('button', { name: 'Cancel order' }).click();
+      await page.getByRole('dialog').waitFor();
+    },
+  ],
+  ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
+  ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
+  [
+    'customer-sms-code',
+    '/t/demo/sign-in',
+    phone,
+    async (page) => {
+      await page.getByRole('textbox', { name: 'Mobile number' }).fill('98765 43210');
+      await page.getByRole('button', { name: 'Send code' }).click();
+      await page.getByText(/your code is/).waitFor();
+    },
+  ],
+  ['customer-sign-in', '/t/demo/sign-in', phone, checkPhone],
+  [
+    'customer-signed-in',
+    '/t/demo/sign-in',
+    phone,
+    async (page) => {
+      await checkPhone(page);
+      await page.getByRole('button', { name: 'Use this sample Google account' }).click();
+      await page.getByText(/You are signed in/).waitFor();
+    },
+  ],
+  ['kitchen', '/kitchen', desktop, busyKitchen, 'whole page'],
+  ['kitchen-phone', '/kitchen', phone, busyKitchen],
+  [
+    'kitchen-sold-out',
+    '/kitchen?tab=Dishes',
+    phone,
+    (page) => page.getByRole('switch', { name: 'Paneer Tikka is available' }).click(),
+  ],
+  [
+    'owner-orders',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Hurry Up/ })),
+  ],
+  [
+    'owner-menu',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Menu', (page) => page.getByRole('button', { name: 'Add a dish' })),
+  ],
+  [
+    'owner-add-dish',
+    '/owner?tab=Menu',
+    phone,
+    (page) => page.getByRole('button', { name: 'Add a dish' }).click(),
+  ],
+  [
+    'owner-tables',
+    '/owner?tab=Tables',
+    phone,
+    (page) => page.getByRole('button', { name: 'Add table' }).waitFor(),
+  ],
+  [
+    'owner-money',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    ownerTab('Money', (page) => page.getByText('Still to collect')),
+  ],
+  [
+    'owner-settings',
+    '/owner?tab=Settings',
+    phone,
+    (page) => page.getByRole('button', { name: 'Save details' }).waitFor(),
+  ],
+  ['tv', '/display', television, busyTv],
+  ['components', '/dev/components', desktop],
+];
 
 const server = await createServer({ root, mode: 'mock', server: { port, strictPort: true } });
 await server.listen();

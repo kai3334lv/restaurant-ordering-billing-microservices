@@ -5,11 +5,13 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { Button, EmptyState, ScreenLayout, Spinner } from '../../design-system';
 import { useTapGuard } from '../../shared/tapGuard';
-import { unlockSound, useChimes, useScreenAwake } from './alerts';
+import { useLiveReload } from '../../shared/useLiveReload';
+import { useScreenAwake } from '../../shared/useScreenAwake';
+import { unlockSound, useChimes } from './alerts';
 import { DishList } from './DishList';
 import styles from './Kitchen.module.css';
 import { OrderBoard } from './OrderBoard';
-import { useKitchenLive, useKitchenOrders } from './useKitchen';
+import { useKitchenOrders } from './useKitchen';
 
 const tabs = ['Orders', 'Dishes'] as const;
 
@@ -18,7 +20,7 @@ export function KitchenScreen() {
   useScreenAwake();
   const [params, setParams] = useSearchParams();
   const tab = tabs.find((name) => name === params.get('tab')) ?? 'Orders';
-  const live = useKitchenLive();
+  const live = useLiveReload('/v1/kitchen/events', 'kitchen');
   const query = useKitchenOrders(live);
   const [sound, setSound] = useState(false);
   useChimes(query.data?.orders, sound);
