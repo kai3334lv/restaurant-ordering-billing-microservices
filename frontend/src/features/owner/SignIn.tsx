@@ -6,6 +6,7 @@ import { Button, TextField } from '../../design-system';
 import { errorCode, userMessage } from '../../lib/api';
 import { signInStaff } from '../../lib/api/staffAuth';
 import { signInHint } from '../../lib/auth/signInHint';
+import { unlockSound } from '../../shared/sound';
 import styles from './Owner.module.css';
 
 const refusals: Record<string, string> = {
@@ -31,7 +32,10 @@ export function SignIn() {
     event.preventDefault();
     const missing = !email.trim() || !password;
     setEmpty(missing);
-    if (!missing) login.mutate();
+    if (missing) return;
+    // Browsers only allow sound after a tap: this one lets the dashboard ring later.
+    unlockSound();
+    login.mutate();
   };
 
   const problem = empty

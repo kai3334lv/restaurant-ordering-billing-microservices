@@ -2,12 +2,14 @@
 // signs in the same way, but has no settings and cannot give refunds.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { ScreenLayout, Spinner, useToast } from '../../design-system';
 import { userMessage } from '../../lib/api';
 import { getOwnerOrders, getSettings } from '../../lib/api/owner';
 import type { StaffSession } from '../../lib/api/schemas';
 import { getStaffSession, signOutStaff } from '../../lib/api/staffAuth';
+import { useWaitingAlert } from './alerts';
 import { Loaded, Quiet, useOwnerData } from './common';
 import { MenuTab } from './MenuTab';
 import { MoneyTab } from './MoneyTab';
@@ -24,8 +26,13 @@ const CURRENCY = 'INR';
 /** How often to check that the sign-in has not ended. */
 const CHECK_MS = 30_000;
 
-/** Who is signed in, and the way out. */
-function SignedInAs({ who }: { who: StaffSession }) {
+interface SignedInProps {
+  who: StaffSession;
+  sound: ReturnType<typeof useWaitingAlert>;
+}
+
+/** Who is signed in, the alert sound and the way out. */
+function SignedInAs({ who, sound }: SignedInProps) {
   const client = useQueryClient();
   const toast = useToast();
   const signOut = useMutation({
@@ -43,7 +50,10 @@ function SignedInAs({ who }: { who: StaffSession }) {
       <p className={styles.muted}>
         {who.role === 'OWNER' ? 'Owner' : 'Manager'} · {who.email}
       </p>
-      <Quiet onClick={() => signOut.mutate()}>Sign out</Quiet>
+      <div className={styles.actions}>
+        <Quiet onClick={sound.toggle}>{sound.on ? '🔔 Sound on' : '🔕 Sound off'}</Quiet>
+        <Quiet onClick={() => signOut.mutate()}>Sign out</Quiet>
+      </div>
     </div>
   );
 }
@@ -56,14 +66,16 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
   const tab = tabs.find((name) => name === params.get('tab')) ?? 'Orders';
   const settings = useOwnerData('settings', getSettings);
   // Counted on every tab, so that a table is not left waiting while another tab is open.
-  const orders = useOwnerData('orders', getOwnerOrders);
-  const waiting = orders.data?.orders.filter(isWaiting).length ?? 0;
+  const orders = useOwnerData('orders', getOwnerOrders, true);
+  const waitingOrders = useMemo(() => orders.data?.orders.filter(isWaiting), [orders.data]);
+  const waiting = waitingOrders?.length ?? 0;
+  const sound = useWaitingAlert(waitingOrders);
 
   return (
     <Loaded query={settings}>
       {(restaurant) => (
         <>
-          {who && <SignedInAs who={who} />}
+          {who && <SignedInAs who={who} sound={sound} />}
           <nav className={styles.tabs} aria-label="Dashboard">
             {tabs.map((name) => (
               <button

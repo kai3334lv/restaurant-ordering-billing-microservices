@@ -9,6 +9,9 @@ export function unlockSound(): void {
   void audio.resume();
 }
 
+/** Whether a tap has let this page make sound yet. A reload forgets it. */
+export const soundUnlocked = () => audio !== undefined;
+
 export interface Note {
   frequency: number;
   /** Seconds from now. */

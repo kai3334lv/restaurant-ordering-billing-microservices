@@ -111,6 +111,44 @@ test('the sales report shows each day on a small phone', async ({ page }) => {
   await check(page);
 });
 
+test('the dashboard rings twice for an order to confirm', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  // The Windows build of Safari's engine has no sound at all. Try this one on a real iPhone.
+  test.skip(browserName === 'webkit', 'No Web Audio in this test browser');
+  // Counts the notes this browser is asked to play; a test cannot listen to them.
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      document.documentElement.dataset.notes = String(
+        Number(document.documentElement.dataset.notes ?? 0) + 1,
+      );
+      start.call(this, when);
+    };
+  });
+
+  // Signed in by tapping, as a person would: that tap is what lets the page make sound.
+  await page.goto('/owner');
+  await page.getByLabel('Email').fill('owner@example.com');
+  await page.getByLabel('Password').fill('sample-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('button', { name: /Sound on/ })).toBeVisible();
+  await expect(page.getByText('No open orders')).toBeVisible();
+
+  const table = await context.newPage();
+  await table.goto('/t/demo/dish/dal-makhani');
+  await table.getByRole('button', { name: 'Add to cart' }).click();
+  await table.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await table.getByRole('link', { name: 'Go to checkout' }).click();
+  await table.getByRole('button', { name: 'Place order' }).click();
+  await expect(table.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+
+  // Two chimes of six notes, within the time the dashboard takes to load the orders again.
+  await expect(page.locator('html')).toHaveAttribute('data-notes', '12', { timeout: 20_000 });
+});
+
 test('every part of the dashboard fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signInStaff(page);

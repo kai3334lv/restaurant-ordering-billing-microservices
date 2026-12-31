@@ -9,11 +9,17 @@ import styles from './Owner.module.css';
 const REFRESH_MS = 10_000;
 
 /** A list from the backend, loaded again every few seconds so that new orders show up. */
-export function useOwnerData<T>(name: string, load: (signal: AbortSignal) => Promise<T>) {
+export function useOwnerData<T>(
+  name: string,
+  load: (signal: AbortSignal) => Promise<T>,
+  /** Keep loading while another tab or app is in front, for lists that ring. */
+  inBackground = false,
+) {
   return useQuery({
     queryKey: ['owner', name],
     queryFn: ({ signal }) => load(signal),
     refetchInterval: REFRESH_MS,
+    refetchIntervalInBackground: inBackground,
   });
 }
 

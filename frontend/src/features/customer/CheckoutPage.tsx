@@ -8,10 +8,11 @@ import { errorCode, userMessage } from '../../lib/api';
 import { placeOrder } from '../../lib/api/customer';
 import type { NewOrder } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { playOrderChime } from '../../shared/orderChime';
 import { unlockSound } from '../../shared/sound';
 import { toCartItems } from './cart';
 import { useCustomer } from './context';
-import { playOrderChime } from './orderChime';
+
 import { newQuote, orderMessage } from './orderErrors';
 import { forgetAttempt, orderAttempt, wasRefused, type Attempt } from './pendingOrder';
 import { menuKey, orderKey, quoteKey, useQuote } from './queries';
