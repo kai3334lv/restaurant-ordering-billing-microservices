@@ -52,6 +52,8 @@ What has been decided for the frontend.
 
 - Every screen says when there is no connection, so that nobody trusts an old list.
 - A tap made without one fails at once and says so. It is never held back and sent later.
+- A kitchen or TV screen that fails to load tries again every 30 seconds, once the website answers,
+  so nobody has to walk over and press a button.
 
 ## Welcome
 

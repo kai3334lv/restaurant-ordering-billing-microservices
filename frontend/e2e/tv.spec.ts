@@ -11,6 +11,28 @@ test('the TV screen is dark, uses large type and fits 1080p', async ({ page }) =
   await expectAccessible(page);
 });
 
+test('a TV that failed to load tries again by itself, once the website answers', async ({
+  page,
+}) => {
+  await page.clock.install();
+  // As after a new release, or a bad moment on the network: part of the screen does not arrive.
+  await page.route('**/assets/TvScreen-*.js', (route) => route.abort());
+  await page.goto('/display');
+  const failed = page.getByRole('alert');
+  await expect(failed).toContainText('It will try again by itself.');
+
+  // While the website cannot be reached, it stays put rather than reload into nothing.
+  await page.route('**/display', (route) => route.abort());
+  const asked = page.waitForEvent('requestfailed', (request) => request.method() === 'HEAD');
+  await page.clock.fastForward(30_000);
+  await asked;
+  await expect(failed).toBeVisible();
+
+  await page.unrouteAll();
+  await page.clock.fastForward(30_000);
+  await expect(page.locator('[data-theme="tv"]')).toBeVisible();
+});
+
 /** How far the page can be scrolled down. A TV has nobody to scroll it. */
 const hiddenBelow = (page: Page) =>
   page.evaluate(
