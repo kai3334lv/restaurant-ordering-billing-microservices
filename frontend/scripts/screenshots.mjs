@@ -219,6 +219,17 @@ const shots = [
     },
   ],
   ['customer-bill', '/t/demo/dish/chicken-biryani', phone, openBill],
+  [
+    'customer-upi-qr',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await openBill(page);
+      await page.getByRole('button', { name: /^Pay / }).click();
+      await page.getByRole('img', { name: /^UPI QR code/ }).waitFor();
+    },
+    'whole page',
+  ],
   ['customer-receipt', '/t/demo/dish/chicken-biryani', phone, payInCash],
   [
     'customer-sms-code',

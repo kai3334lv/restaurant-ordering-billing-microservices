@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { scanQr } from '../src/test/scanQr';
 import { expectAccessible, expectNoSidewaysScroll, readTheScreen } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
@@ -59,6 +60,11 @@ test('a failed UPI payment can be tried again, or stopped', async ({ page }) => 
   await orderAndOpenBill(page);
   await page.getByRole('button', { name: 'Pay ₹220.50' }).click();
   await expect(page.getByRole('link', { name: 'Open your UPI app' })).toBeVisible();
+  // Read the QR code as a camera would.
+  const code = page.getByRole('img', { name: 'UPI QR code to pay ₹220.50' });
+  const path = await code.locator('path').getAttribute('d');
+  expect(scanQr((await code.getAttribute('viewBox'))!, path!)).toBe('upi://sample-not-a-payment');
+  await check(page);
   await readTheScreen(page);
 
   await control(page, 'Payment: make it fail');

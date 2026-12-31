@@ -70,6 +70,8 @@ Send a heartbeat every 20 seconds. If the stream is down the phone checks every 
 
 - One open bill per session, and new orders join it. Starting a payment freezes it.
 - Only one payment can be waiting. A failed, expired or stopped one can be tried again.
+- For UPI, `nextStep.uri` is the payment company's `upi://pay` link, with the exact amount and a
+  reference. The page shows it as a button and a QR code; it never writes or changes the link.
 - A payment succeeds only when the payment company confirms it, or staff record cash or card.
   Coming back from a UPI app proves nothing.
 - Money that arrives for a stopped payment is flagged for refund.

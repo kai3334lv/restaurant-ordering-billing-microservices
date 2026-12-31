@@ -7,7 +7,7 @@ import { addTable, deleteTable, getTables } from '../../lib/api/owner';
 import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
 import styles from './Owner.module.css';
 import { PrintSheet } from './PrintSheet';
-import { QrCode } from './QrCode';
+import { QrCode } from '../../shared/QrCode';
 import { onThisComputerOnly, tableAddress } from './tableAddress';
 
 export function TablesTab({ restaurant }: { restaurant: string }) {

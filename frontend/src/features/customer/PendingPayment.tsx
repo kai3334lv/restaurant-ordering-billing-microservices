@@ -7,19 +7,35 @@ import { userMessage } from '../../lib/api';
 import { cancelPayment } from '../../lib/api/customer';
 import type { Payment } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
+import { QrCode } from '../../shared/QrCode';
 import { useCustomer } from './context';
 import { billKey, billsKey } from './queries';
 import { clockTime } from './time';
 import styles from './Order.module.css';
 
+/**
+ * A phone cannot scan its own screen, so there is a button for this phone and a QR code for paying
+ * with another one. Both use the backend's link as it is: the page never writes a UPI link itself.
+ */
+function UpiPayment({ uri, amount }: { uri: string; amount: string }) {
+  return (
+    <>
+      <p>
+        Pay <strong>{amount}</strong> by UPI.
+      </p>
+      <a className={styles.payLink} href={uri}>
+        Open your UPI app
+      </a>
+      <p>Or scan this code with a UPI app on another phone.</p>
+      <QrCode text={uri} label={`UPI QR code to pay ${amount}`} className={styles.upiCode} />
+    </>
+  );
+}
+
 function NextStep({ payment, currency }: { payment: Payment; currency: string }) {
   const step = payment.nextStep;
   if (step?.type === 'OPEN_UPI_APP') {
-    return (
-      <a className={styles.payLink} href={step.uri}>
-        Open your UPI app
-      </a>
-    );
+    return <UpiPayment uri={step.uri} amount={formatMoney(payment.amount, currency)} />;
   }
   if (step?.type === 'REDIRECT') {
     return (

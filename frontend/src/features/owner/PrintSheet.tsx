@@ -4,7 +4,7 @@ import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Table } from '../../lib/api/schemas';
 import styles from './PrintSheet.module.css';
-import { QrCode } from './QrCode';
+import { QrCode } from '../../shared/QrCode';
 import { tableAddress } from './tableAddress';
 
 export function PrintSheet({ restaurant, tables }: { restaurant: string; tables: Table[] }) {

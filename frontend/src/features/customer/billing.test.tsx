@@ -14,6 +14,7 @@ import { listBills } from '../../mocks/mockBills';
 import { testControls } from '../../mocks/mockControls';
 import { openMockEvents } from '../../mocks/mockEvents';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
+import { scanQr } from '../../test/scanQr';
 
 const BILL = '/t/demo/bills/bill-session-demo-1';
 
@@ -110,6 +111,16 @@ describe('bill and payment', () => {
     const link = await screen.findByRole('link', { name: 'Open your UPI app' });
     expect(link).toHaveAttribute('href', 'upi://sample-not-a-payment');
     expect(bills()[0]!.status).toBe('PENDING');
+
+    // The QR code says the same as the button, for paying with another phone.
+    const code = screen.getByRole('img', { name: 'UPI QR code to pay ₹115.50' });
+    const path = code.querySelector('path')!.getAttribute('d')!;
+    expect(scanQr(code.getAttribute('viewBox')!, path)).toBe('upi://sample-not-a-payment');
+
+    // Once the payment ends, the code goes, so that nobody pays it twice.
+    provider(testControls.confirmPayment);
+    await screen.findByRole('region', { name: 'Receipt' });
+    expect(screen.queryByRole('img', { name: /UPI QR code/ })).not.toBeInTheDocument();
   });
 
   it('lets a failed payment be tried again', async () => {

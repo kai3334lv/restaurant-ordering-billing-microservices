@@ -193,6 +193,15 @@
   text-decoration: none;
 }
 
+.upiCode {
+  align-self: center;
+  width: 14rem;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--color-border);
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
