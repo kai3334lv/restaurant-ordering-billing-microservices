@@ -26,7 +26,7 @@ describe('customer menu', () => {
   it('shows the restaurant, the table and the menu from the backend', async () => {
     open('demo');
 
-    expect(await heading('Sample Kitchen')).toBeInTheDocument();
+    expect(await heading('Welcome to Sample Kitchen')).toBeInTheDocument();
     expect(screen.getByText('Table T04')).toBeInTheDocument();
     const starters = await screen.findByRole('region', { name: 'Starters' });
     expect(within(starters).getByRole('heading', { name: 'Paneer Tikka' })).toBeInTheDocument();

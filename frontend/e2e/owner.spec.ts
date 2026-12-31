@@ -145,6 +145,43 @@ test('the dashboard rings twice for an order to accept', async ({ page, context,
   await expect(page.locator('html')).toHaveAttribute('data-notes', '12', { timeout: 20_000 });
 });
 
+test('the owner adds a logo, which welcomes a customer', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signInStaff(page);
+  await page.goto('/owner?tab=Settings');
+  await expect(page.getByRole('button', { name: 'Change logo' })).toBeVisible();
+
+  // A wide picture, drawn here: it has to come out smaller and the same shape.
+  const picture = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 400;
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#d07e42';
+    context.fillRect(0, 0, 800, 400);
+    return canvas.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.getByLabel('Logo picture').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(picture, 'base64'),
+  });
+  const logo = page.getByRole('img', { name: 'Your logo' });
+  const size = () =>
+    logo.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]);
+  await expect.poll(size).toEqual([256, 128]);
+  await check(page);
+
+  await page.goto('/t/demo');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome to Sample Kitchen' }),
+  ).toBeVisible();
+  // The picture itself: its words are in the title, so it has none of its own.
+  const welcome = page.locator('main img[src^="data:image/png"]');
+  await expect(welcome).toBeVisible();
+  await check(page);
+});
+
 test('every part of the dashboard fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signInStaff(page);

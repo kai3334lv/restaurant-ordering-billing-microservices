@@ -2,7 +2,7 @@
 
 import { ButtonLink, Card, StatusBadge } from '../../design-system';
 import { useCustomer } from './context';
-import { statusOf } from './orderStatus';
+import { statuses } from './orderStatus';
 import { useOrders } from './queries';
 import styles from './Order.module.css';
 
@@ -22,7 +22,7 @@ export function CurrentOrders() {
           <p>
             <strong>Order {order.orderNumber}</strong>
           </p>
-          <StatusBadge {...statusOf(order)} />
+          <StatusBadge {...statuses[order.status]} />
           <ButtonLink
             to={`${base}/orders/${encodeURIComponent(order.id)}`}
             variant="secondary"

@@ -12,12 +12,12 @@ export const UNDO_MS = 2 * 60_000;
 const MAX_MINUTES = 180;
 
 const next: Record<OrderStatus, OrderStatus[]> = {
-  PLACED: ['ACCEPTED', 'REJECTED'],
+  // The owner or manager accepts on the dashboard: the kitchen has no say before that.
+  PLACED: [],
   ACCEPTED: ['PREPARING', 'CANCELLED'],
   PREPARING: ['READY', 'CANCELLED'],
   READY: ['SERVED'],
   SERVED: [],
-  REJECTED: [],
   CANCELLED: [],
 };
 
@@ -32,9 +32,10 @@ function undoTarget(state: MockState, order: StoredOrder): OrderStatus | null {
 function orders(): { orders: KitchenOrder[] } {
   const state = readState();
   return {
-    // The kitchen hears nothing of an order until the dashboard has accepted it.
+    // The kitchen hears nothing of an order until the dashboard has accepted it, which is when it
+    // gets a ready time.
     orders: state.orders.flatMap((order) => {
-      if (order.needsConfirmation) return [];
+      if (order.estimatedReadyAt === null) return [];
       const hurried = state.hurried[order.id];
       return {
         id: order.id,
@@ -60,7 +61,7 @@ function orders(): { orders: KitchenOrder[] } {
 
 function storedOrder(orderId: string): StoredOrder {
   const order = readState().orders.find((candidate) => candidate.id === orderId);
-  if (!order || order.needsConfirmation) throw new Refusal(404, 'NOT_FOUND');
+  if (!order || order.estimatedReadyAt === null) throw new Refusal(404, 'NOT_FOUND');
   return order;
 }
 
@@ -93,16 +94,14 @@ function changeStatus(orderId: string, body: Body): void {
   const to = body.to as OrderStatus;
 
   if (to === undoTarget(readState(), order)) {
-    const estimatedReadyAt = to === 'PLACED' ? null : order.estimatedReadyAt;
-    save({ ...order, status: to, estimatedReadyAt }, (state) => delete state.lastStep[order.id]);
+    save({ ...order, status: to }, (state) => delete state.lastStep[order.id]);
     return;
   }
   if (!next[order.status].includes(to)) throw new Refusal(409, 'INVALID_TRANSITION');
 
   const changed: StoredOrder = { ...order, status: to };
-  const refused = to === 'REJECTED' || to === 'CANCELLED';
-  if (to === 'ACCEPTED') changed.estimatedReadyAt = readyAt(body.minutes);
-  if (refused) {
+  const cancelled = to === 'CANCELLED';
+  if (cancelled) {
     const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
     if (!reason || reason.length > 200) throw new Refusal(400, 'VALIDATION_FAILED');
     if (findBill(order.sessionId, order.billId).status === 'PENDING') {
@@ -113,11 +112,11 @@ function changeStatus(orderId: string, body: Body): void {
 
   save(changed, (state) => {
     if (to === 'READY') state.readyAt[order.id] = Date.now();
-    // Refusing cannot be undone: the customer has been told, and money may be going back.
-    if (refused) delete state.lastStep[order.id];
+    // Cancelling cannot be undone: the customer has been told, and money may be going back.
+    if (cancelled) delete state.lastStep[order.id];
     else state.lastStep[order.id] = { from: order.status, to, at: Date.now() };
   });
-  if (refused) {
+  if (cancelled) {
     flagRefund(order.sessionId, order.billId, order.id, order.total);
     changeBill(order.sessionId, order.billId, () => {});
   }

@@ -13,7 +13,9 @@ test('a customer scans, browses and searches the menu', async ({ page }) => {
 
   await page.goto('/t/demo');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Sample Kitchen' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome to Sample Kitchen' }),
+  ).toBeVisible();
   await expect(page.getByText('Table T04')).toBeVisible();
   await expect(page.getByText(/Sample data/)).toBeVisible();
   await expect(page.getByRole('region', { name: 'Starters' })).toBeVisible();

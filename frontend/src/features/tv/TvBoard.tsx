@@ -7,7 +7,6 @@ import styles from './Tv.module.css';
 import { useSlides } from './useSlides';
 
 const statuses: Record<TvOrder['status'], { label: string; tone: StatusTone }> = {
-  PLACED: { label: 'Received', tone: 'neutral' },
   ACCEPTED: { label: 'Accepted', tone: 'active' },
   PREPARING: { label: 'Preparing', tone: 'active' },
   READY: { label: 'Ready', tone: 'done' },

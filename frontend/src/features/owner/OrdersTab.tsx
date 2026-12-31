@@ -1,5 +1,5 @@
-// Live orders. Every order arrives here first: the owner or manager accepts it for the kitchen, and
-// can hurry or cancel it. Only the kitchen moves it along from there.
+// Live orders. Every order arrives here first. Accepting it sends it to the kitchen with the usual
+// cooking time; after that the kitchen moves it along, and the owner or manager can hurry it.
 
 import { useState } from 'react';
 import { Button, EmptyState, StatusBadge, type StatusTone } from '../../design-system';
@@ -15,12 +15,11 @@ import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } f
 import styles from './Owner.module.css';
 
 const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
-  PLACED: { label: 'In the kitchen', tone: 'neutral' },
+  PLACED: { label: 'New', tone: 'neutral' },
   ACCEPTED: { label: 'Accepted', tone: 'active' },
   PREPARING: { label: 'Preparing', tone: 'active' },
   READY: { label: 'Ready', tone: 'done' },
   SERVED: { label: 'Served', tone: 'done' },
-  REJECTED: { label: 'Rejected', tone: 'danger' },
   CANCELLED: { label: 'Cancelled', tone: 'danger' },
 };
 
@@ -30,8 +29,7 @@ const clock = (time: string) =>
   new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 /** Not accepted yet, so the kitchen does not have it. */
-export const isWaiting = (order: OwnerOrder) =>
-  order.status === 'PLACED' && order.needsConfirmation;
+export const isWaiting = (order: OwnerOrder) => order.status === 'PLACED';
 
 export function OrdersTab({ currency }: { currency: string }) {
   const query = useOwnerData('orders', getOwnerOrders);
@@ -62,11 +60,7 @@ export function OrdersTab({ currency }: { currency: string }) {
         </p>
       </div>
       <div className={styles.actions}>
-        <StatusBadge
-          {...(isWaiting(order)
-            ? { label: 'New', tone: 'neutral' as const }
-            : statuses[order.status])}
-        />
+        <StatusBadge {...statuses[order.status]} />
         {isWaiting(order) && (
           <Button
             aria-label={`Accept order ${order.orderNumber}`}
@@ -76,7 +70,7 @@ export function OrdersTab({ currency }: { currency: string }) {
             Accept
           </Button>
         )}
-        {!isWaiting(order) && open.includes(order.status) && order.status !== 'READY' && (
+        {(order.status === 'ACCEPTED' || order.status === 'PREPARING') && (
           <Quiet
             label={`Hurry Up order ${order.orderNumber}`}
             onClick={() => action.mutate(() => hurryOrder(order.id))}
@@ -84,7 +78,7 @@ export function OrdersTab({ currency }: { currency: string }) {
             Hurry Up
           </Quiet>
         )}
-        {order.status === 'PLACED' && (
+        {(isWaiting(order) || order.status === 'ACCEPTED') && (
           <Quiet
             danger
             label={`Cancel order ${order.orderNumber}`}

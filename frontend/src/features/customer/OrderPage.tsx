@@ -8,7 +8,7 @@ import { formatMoney } from '../../shared/money';
 import { CancelOrder } from './CancelOrder';
 import { useCustomer } from './context';
 import { OrderProgress } from './OrderProgress';
-import { isFinished, isWaitingForStaff, statusOf } from './orderStatus';
+import { isFinished, statuses } from './orderStatus';
 import { Problem } from './Problem';
 import { useOrder } from './queries';
 import { clockTime } from './time';
@@ -16,7 +16,6 @@ import { Totals } from './Totals';
 import styles from './Order.module.css';
 
 const opening: Partial<Record<Order['status'], string>> = {
-  REJECTED: 'was not accepted.',
   CANCELLED: 'was cancelled.',
 };
 
@@ -46,9 +45,9 @@ export function OrderPage() {
           </p>
           {/* Read out by screen readers when it changes. */}
           <div role="status">
-            <StatusBadge {...statusOf(order)} />
+            <StatusBadge {...statuses[order.status]} />
           </div>
-          {isWaitingForStaff(order) && (
+          {order.status === 'PLACED' && (
             <p>It goes to the kitchen as soon as the restaurant accepts it.</p>
           )}
           {order.statusReason && <p>{order.statusReason}</p>}
@@ -78,7 +77,7 @@ export function OrderPage() {
           </ul>
           {order.specialInstructions && <p>Instructions: {order.specialInstructions}</p>}
           <Totals totals={order} currency={currency} />
-          {order.status !== 'CANCELLED' && order.status !== 'REJECTED' && (
+          {order.status !== 'CANCELLED' && (
             <ButtonLink to={`${base}/bills/${encodeURIComponent(order.billId)}`}>
               View bill and pay
             </ButtonLink>

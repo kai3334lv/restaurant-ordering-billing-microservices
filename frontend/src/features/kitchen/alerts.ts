@@ -20,7 +20,7 @@ export function useChimes(orders: KitchenOrder[] | undefined, on: boolean): void
     if (!orders) return;
     const now = new Set<string>();
     for (const order of orders) {
-      if (order.status === 'PLACED') now.add(`order ${order.id}`);
+      if (order.status === 'ACCEPTED') now.add(`order ${order.id}`);
       if (order.hurriedAt) now.add(`hurry ${order.id} ${order.hurriedAt}`);
     }
     const fresh = seen.current ? [...now].filter((key) => !seen.current!.has(key)) : [];

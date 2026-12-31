@@ -155,7 +155,7 @@ export function logout(): Me {
 }
 
 /**
- * Discounts left for an account. An order holds one until it is cancelled, rejected or its bill is
+ * Discounts left for an account. An order holds one until it is cancelled or its bill is
  * refunded in full, so three unpaid orders cannot turn into more than three discounts.
  */
 export function remaining(email: string): number {
@@ -163,7 +163,6 @@ export function remaining(email: string): number {
     (order) =>
       order.rewardTo === email &&
       order.status !== 'CANCELLED' &&
-      order.status !== 'REJECTED' &&
       findBill(order.sessionId, order.billId).status !== 'REFUNDED',
   ).length;
   return Math.max(0, REWARD.uses - used);

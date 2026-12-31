@@ -8,7 +8,6 @@ import { readState } from './mockStore';
 export const TV_READY_MS = 15 * 60_000;
 
 const shown: Partial<Record<OrderStatus, TvOrder['status']>> = {
-  PLACED: 'PLACED',
   ACCEPTED: 'ACCEPTED',
   PREPARING: 'PREPARING',
   READY: 'READY',
@@ -21,7 +20,6 @@ function board(): { orders: TvOrder[] } {
     orders: orders.flatMap((order) => {
       const status = shown[order.status];
       const readySince = readyAt[order.id] ?? Date.parse(order.createdAt);
-      if (order.needsConfirmation) return [];
       if (!status || (status === 'READY' && Date.now() - readySince >= TV_READY_MS)) return [];
       return {
         id: order.id,

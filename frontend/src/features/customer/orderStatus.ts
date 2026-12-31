@@ -1,26 +1,16 @@
-// The words for each stage of an order. Only the kitchen moves an order from one to the next.
+// The words for each stage of an order. The restaurant accepts it; only the kitchen moves it on.
 
 import type { StatusTone } from '../../design-system';
-import type { Order, OrderStatus } from '../../lib/api/schemas';
+import type { OrderStatus } from '../../lib/api/schemas';
 
 export const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
-  PLACED: { label: 'Sent to the kitchen', tone: 'neutral' },
-  ACCEPTED: { label: 'Accepted by the kitchen', tone: 'active' },
+  PLACED: { label: 'Waiting for the restaurant to accept', tone: 'neutral' },
+  ACCEPTED: { label: 'Accepted', tone: 'active' },
   PREPARING: { label: 'Being prepared', tone: 'active' },
   READY: { label: 'Ready', tone: 'done' },
   SERVED: { label: 'Served', tone: 'done' },
-  REJECTED: { label: 'Not accepted by the kitchen', tone: 'danger' },
   CANCELLED: { label: 'Cancelled', tone: 'danger' },
 };
-
-/** An order waits for the restaurant to accept it before the kitchen gets it. */
-export const isWaitingForStaff = (order: Order) =>
-  order.status === 'PLACED' && order.needsConfirmation;
-
-export const statusOf = (order: Order): { label: string; tone: StatusTone } =>
-  isWaitingForStaff(order)
-    ? { label: 'Waiting for the restaurant to accept', tone: 'neutral' }
-    : statuses[order.status];
 
 /** The normal journey of an order, for the progress list. */
 export const steps: [OrderStatus, string][] = [
@@ -32,5 +22,4 @@ export const steps: [OrderStatus, string][] = [
 ];
 
 /** Nothing more will happen to the order. */
-export const isFinished = (status: OrderStatus) =>
-  status === 'SERVED' || status === 'REJECTED' || status === 'CANCELLED';
+export const isFinished = (status: OrderStatus) => status === 'SERVED' || status === 'CANCELLED';

@@ -150,7 +150,6 @@ export const orderStatusSchema = z.enum([
   'PREPARING',
   'READY',
   'SERVED',
-  'REJECTED',
   'CANCELLED',
 ]);
 
@@ -160,8 +159,6 @@ export const orderSchema = z.object({
   orderNumber: z.int(),
   tableLabel: z.string(),
   status: orderStatusSchema,
-  /** The kitchen gets an order only after the owner or manager accepts it. */
-  needsConfirmation: z.boolean(),
   statusReason: z.string().nullable(),
   estimatedReadyAt: z.string().nullable(),
   specialInstructions: z.string(),
@@ -248,8 +245,12 @@ export const tableSchema = z.object({
 
 export const settingsSchema = z.object({
   name: z.string().trim().min(1).max(60),
+  /** Shown to customers when they scan a table's code. A new one is sent as a `data:` picture. */
+  logoUrl: imageUrl.nullable(),
   address: z.string().max(200).nullable(),
   openingHours: z.string().max(100).nullable(),
+  /** How long an accepted order is expected to take. */
+  cookingMinutes: z.int().min(1).max(180),
   acceptingOrders: z.boolean(),
   instagramUrl: webUrl.nullable(),
   googleReviewUrl: webUrl.nullable(),
@@ -350,7 +351,7 @@ export const tvOrderSchema = z.object({
   id: z.string().min(1),
   orderNumber: z.int(),
   tableLabel: z.string(),
-  status: z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'READY']),
+  status: z.enum(['ACCEPTED', 'PREPARING', 'READY']),
   estimatedReadyAt: z.string().nullable(),
   lines: z.array(z.object({ name: z.string(), quantity: z.int().positive() })),
 });
@@ -360,9 +361,7 @@ export interface StatusChange {
   to: OrderStatus;
   /** The version the kitchen was looking at. */
   expectedVersion: number;
-  /** When accepting: how long the food should take. */
-  minutes?: number;
-  /** When rejecting or cancelling: what the customer is told. */
+  /** When cancelling: what the customer is told. */
   reason?: string;
 }
 

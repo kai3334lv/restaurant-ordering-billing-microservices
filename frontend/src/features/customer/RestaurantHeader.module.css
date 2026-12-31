@@ -11,18 +11,18 @@
   object-fit: cover;
 }
 
-.identity {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+/* The restaurant's own logo, in the middle: the first thing seen after scanning. */
+.logo {
+  align-self: center;
+  width: 7rem;
+  height: 7rem;
+  border-radius: var(--radius-md);
+  object-fit: contain;
 }
 
-.logo {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: var(--radius-md);
+.table {
+  display: flex;
+  justify-content: center;
 }
 
 .details {

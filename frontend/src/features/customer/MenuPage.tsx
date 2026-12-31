@@ -15,7 +15,7 @@ export function MenuPage() {
   const menu = useMenu();
 
   return (
-    <ScreenLayout title={session.restaurant.name} width="narrow">
+    <ScreenLayout title={`Welcome to ${session.restaurant.name}`} width="narrow">
       <RestaurantHeader session={session} />
       <RewardNote />
       <CurrentOrders />

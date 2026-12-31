@@ -24,7 +24,7 @@ function customerOrders() {
   const visit = { sessionId: 'session-demo', tableLabel: 'T04', acceptingOrders: true };
   const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
   const order = createOrder(visit, `key-${readState().orders.length}`, JSON.stringify(body))!;
-  // The owner has accepted it, so that the kitchen has it.
+  // The owner accepts it, which is what brings it to the kitchen.
   acceptOrder(order.id);
   return order;
 }
@@ -56,14 +56,14 @@ describe('the kitchen screen', () => {
     const user = userEvent.setup();
     open();
 
-    const accept = await button('Accept order 101');
+    const start = await button('Start cooking, order 101');
     expect(within(column('New')).getByText('Note: Warm, please')).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('₹');
+    // Already accepted on the dashboard, with the usual cooking time.
+    expect(within(column('New')).getByText('Ready in 15 min')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /accept|reject/i })).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Ready in' }), '20');
-    await user.click(accept);
-    await user.click(await button('Start cooking, order 101'));
-    expect(within(column('Cooking')).getByText('Ready in 20 min')).toBeInTheDocument();
+    await user.click(start);
     await user.click(await button('Ready, order 101'));
     await user.click(await button('Served, order 101'));
 
@@ -75,20 +75,20 @@ describe('the kitchen screen', () => {
     customerOrders();
     const user = userEvent.setup();
     open();
-    await user.click(await button('Accept order 101'));
+    await user.click(await button('Start cooking, order 101'));
     await user.click(await button('Undo, order 101'));
-    expect(await button('Accept order 101')).toBeInTheDocument();
-    expect(stored()).toMatchObject({ status: 'PLACED', estimatedReadyAt: null });
+    expect(await button('Start cooking, order 101')).toBeInTheDocument();
+    expect(stored().status).toBe('ACCEPTED');
   });
 
-  it('rejects with a reason that the customer is told', async () => {
+  it('cancels with a reason that the customer is told', async () => {
     customerOrders();
     const user = userEvent.setup();
     open();
-    await user.click(await button('Reject order 101'));
+    await user.click(await button('Cancel order 101'));
     await user.click(screen.getByRole('radio', { name: 'The kitchen is too busy right now.' }));
-    await user.click(screen.getByRole('button', { name: 'Reject it' }));
-    await waitFor(() => expect(stored().status).toBe('REJECTED'));
+    await user.click(screen.getByRole('button', { name: 'Cancel it' }));
+    await waitFor(() => expect(stored().status).toBe('CANCELLED'));
     expect(stored().statusReason).toBe('The kitchen is too busy right now.');
   });
 
@@ -100,7 +100,7 @@ describe('the kitchen screen', () => {
     await user.click(await button('Got it, order 101'));
     await waitFor(() => expect(screen.queryByText('⚠ Hurry Up')).not.toBeInTheDocument());
     expect(ownerRequest('GET', 'orders', '{}').data).toMatchObject({
-      orders: [{ hurrySeen: true, status: 'PLACED' }],
+      orders: [{ hurrySeen: true, status: 'ACCEPTED' }],
     });
   });
 
@@ -121,38 +121,36 @@ describe('kitchen rules in the mock backend', () => {
   it('allows only the next step', () => {
     customerOrders();
     expect(() => move('READY')).toThrow(refusal('INVALID_TRANSITION'));
-    expect(() => move('ACCEPTED')).toThrow(refusal('VALIDATION_FAILED'));
-    expect(() => move('REJECTED')).toThrow(refusal('VALIDATION_FAILED'));
-    move('ACCEPTED', { minutes: 15 });
+    expect(() => move('CANCELLED')).toThrow(refusal('VALIDATION_FAILED'));
+    move('PREPARING');
     expect(() => move('SERVED')).toThrow(refusal('INVALID_TRANSITION'));
   });
 
   it('refuses a change to an order that has moved on', () => {
     customerOrders();
     const { id, version } = stored();
-    move('ACCEPTED', { minutes: 15 });
-    expect(() => send(`orders/${id}/status`, { to: 'REJECTED', expectedVersion: version })).toThrow(
-      refusal('VERSION_CONFLICT'),
-    );
+    move('PREPARING');
+    expect(() =>
+      send(`orders/${id}/status`, { to: 'CANCELLED', expectedVersion: version }),
+    ).toThrow(refusal('VERSION_CONFLICT'));
   });
 
   it('allows undo only for a short while', () => {
     customerOrders();
-    move('ACCEPTED', { minutes: 15 });
+    move('PREPARING');
     changeState((state) => void (state.lastStep[stored().id]!.at -= UNDO_MS));
-    expect(() => move('PLACED')).toThrow(refusal('INVALID_TRANSITION'));
+    expect(() => move('ACCEPTED')).toThrow(refusal('INVALID_TRANSITION'));
   });
 
   it('gives no undo after a cancellation', () => {
     customerOrders();
-    move('ACCEPTED', { minutes: 15 });
+    move('PREPARING');
     move('CANCELLED', { reason: 'Out of an ingredient.' });
-    expect(() => move('ACCEPTED', { minutes: 15 })).toThrow(refusal('INVALID_TRANSITION'));
+    expect(() => move('PREPARING')).toThrow(refusal('INVALID_TRANSITION'));
   });
 
   it('gives a new ready time', () => {
     customerOrders();
-    move('ACCEPTED', { minutes: 10 });
     send(`orders/${stored().id}/eta`, { minutes: 30, expectedVersion: stored().version }, 'PUT');
     const wait = Date.parse(stored().estimatedReadyAt!) - Date.now();
     expect(Math.round(wait / 60_000)).toBe(30);

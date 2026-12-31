@@ -1,6 +1,6 @@
 // What the owner can ask for. A real backend must require the owner to be signed in, and must
 // only ever show them their own restaurant.
-import type { OwnerBill, OwnerOrder } from '../lib/api/schemas';
+import type { OrderStatus, OwnerBill, OwnerOrder } from '../lib/api/schemas';
 import { collectBill, listBills, refund, startCounterUpi } from './mockBills';
 import { announce } from './mockEvents';
 import {
@@ -85,7 +85,9 @@ const routes: Route[] = [
     (id, body) => {
       const { sessionId } = storedOrder(id);
       const reason = 'Cancelled by the restaurant.';
-      const { version } = cancelOrder(sessionId, id, body.expectedVersion, reason);
+      // Also after accepting, as long as the kitchen has not started on it.
+      const at: OrderStatus[] = ['PLACED', 'ACCEPTED'];
+      const { version } = cancelOrder(sessionId, id, body.expectedVersion, reason, at);
       announce({ type: 'order.updated', orderId: id, version }, sessionId);
     },
   ],

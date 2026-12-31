@@ -87,7 +87,7 @@ describe('ordering', () => {
     expect(screen.getByText('Instructions: Quick')).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Back to the menu' }));
-    await heading('Sample Kitchen');
+    await heading('Welcome to Sample Kitchen');
     expect(screen.queryByRole('link', { name: /View cart/ })).not.toBeInTheDocument();
   });
 

@@ -2,7 +2,7 @@ import { StatusBadge } from '../../design-system';
 import type { TableSession } from '../../lib/api/schemas';
 import styles from './RestaurantHeader.module.css';
 
-/** The restaurant's name is the page title; this shows the rest of its profile and the table. */
+/** The page title welcomes by name; this shows the logo, the table and the rest of the profile. */
 export function RestaurantHeader({ session }: { session: TableSession }) {
   const { restaurant, table } = session;
 
@@ -11,8 +11,9 @@ export function RestaurantHeader({ session }: { session: TableSession }) {
       {restaurant.coverImageUrl && (
         <img className={styles.cover} src={restaurant.coverImageUrl} alt="" />
       )}
-      <div className={styles.identity}>
-        {restaurant.logoUrl && <img className={styles.logo} src={restaurant.logoUrl} alt="" />}
+      {/* The name is in the title above, so the picture needs no words of its own. */}
+      {restaurant.logoUrl && <img className={styles.logo} src={restaurant.logoUrl} alt="" />}
+      <div className={styles.table}>
         <StatusBadge tone="done" label={`Table ${table.label}`} />
       </div>
       {restaurant.description && <p>{restaurant.description}</p>}

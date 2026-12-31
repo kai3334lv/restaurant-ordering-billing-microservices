@@ -1,4 +1,4 @@
-// Cancel an order, only before the kitchen accepts it.
+// Cancel an order, only before the restaurant accepts it.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -13,7 +13,7 @@ import styles from './Order.module.css';
 function failureMessage(error: unknown): string {
   switch (errorCode(error)) {
     case 'ORDER_NOT_CANCELLABLE':
-      return 'The kitchen has already accepted your order, so it cannot be cancelled here.';
+      return 'The restaurant has already accepted your order, so it cannot be cancelled here.';
     case 'VERSION_CONFLICT':
       return 'Your order has just changed. Check it, then try again.';
     case 'PAYMENT_ALREADY_PENDING':
@@ -78,12 +78,12 @@ export function CancelOrder({ order }: { order: Order }) {
       >
         {allowed ? (
           <p>
-            The kitchen has not accepted it yet. Cancelling removes the whole order. If you have
+            The restaurant has not accepted it yet. Cancelling removes the whole order. If you have
             already paid, the restaurant's staff will arrange the refund.
           </p>
         ) : (
           <p role="alert">
-            The kitchen has already dealt with this order, so it cannot be cancelled here. Please
+            The restaurant has already dealt with this order, so it cannot be cancelled here. Please
             ask a member of staff.
           </p>
         )}

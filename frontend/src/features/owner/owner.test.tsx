@@ -127,7 +127,7 @@ describe('owner orders and money', () => {
 
     await user.click(await button('Hurry Up order 101'));
     expect(await screen.findByText(/Hurry Up sent/)).toBeInTheDocument();
-    expect(readState().orders[0]?.status).toBe('PLACED');
+    expect(readState().orders[0]?.status).toBe('ACCEPTED');
     expect(screen.queryByRole('button', { name: /accept|prepar|ready|served/i })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Cancel order 101' }));
@@ -136,13 +136,13 @@ describe('owner orders and money', () => {
     expect(readState().orders[0]?.statusReason).toBe('Cancelled by the restaurant.');
   });
 
-  it('offers no cancel once the kitchen has accepted', async () => {
+  it('offers no cancel once cooking has started', async () => {
     await customerOrders();
     accepted();
     testControls.kitchenMovesOn();
     open('/owner');
 
-    expect(await screen.findByText('Accepted')).toBeInTheDocument();
+    expect(await screen.findByText('Preparing')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel order 101' })).not.toBeInTheDocument();
   });
 

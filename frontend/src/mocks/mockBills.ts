@@ -27,9 +27,8 @@ function buildBill(state: MockState, sessionId: string, billId: string): Bill | 
     (order) =>
       order.sessionId === sessionId &&
       order.billId === billId &&
-      // A paid bill keeps what was paid for; an unpaid one drops cancelled and rejected orders.
-      (record.paidOrderIds?.includes(order.id) ??
-        (order.status !== 'CANCELLED' && order.status !== 'REJECTED')),
+      // A paid bill keeps what was paid for; an unpaid one drops cancelled orders.
+      (record.paidOrderIds?.includes(order.id) ?? order.status !== 'CANCELLED'),
   );
   const first = orders[0];
   if (!first) return undefined;

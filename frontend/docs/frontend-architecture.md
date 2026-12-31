@@ -37,15 +37,21 @@ What has been decided for the frontend.
 ## Accepting orders
 
 - Every order arrives on the owner dashboard first. The kitchen and TV get it once the owner or a
-  manager accepts it.
-- The kitchen then accepts it with a ready time, as before.
+  manager accepts it. That is the only accept.
+- It arrives already accepted, with the restaurant's usual cooking time (15 minutes until the owner
+  changes it). The kitchen can add time.
+
+## Welcome
+
+- Scanning a table's code opens "Welcome to" with the restaurant's name, logo, address and the table.
+- The owner adds the logo and address under Settings. A large picture is shrunk before it is sent.
 
 ## Kitchen screen
 
 - Columns for new, cooking and ready orders, oldest first. No prices.
-- Accept (with a ready time) or reject, then start cooking, ready, served.
-- A rejected or cancelled order needs a reason, which the customer sees.
-- A wrong tap can be undone for two minutes, but not a rejection or cancellation.
+- Start cooking, ready, served.
+- A cancelled order needs a reason, which the customer sees.
+- A wrong tap can be undone for two minutes, but not a cancellation.
 - "Hurry Up" stays on the order until the kitchen presses "Got it".
 - The kitchen can mark a dish sold out. Sound needs one tap to switch on.
 
@@ -90,5 +96,5 @@ word, not just a colour.
 - Who builds the backend, and when?
 - Is there a payment gateway account? Until then staff confirm payments.
 - How long is a customer remembered? Suggested: one year.
-- Can the owner cancel orders? Built as suggested for now: only before the kitchen accepts.
+- Can the owner cancel orders? Built as suggested for now: only before cooking starts.
 - Is 15 minutes right for how long a ready order stays on the TV?

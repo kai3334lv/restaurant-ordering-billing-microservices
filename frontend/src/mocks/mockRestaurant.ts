@@ -24,7 +24,11 @@ const sessionOf = (table: Table) =>
   table.token === 'demo' ? 'session-demo' : `session-${table.id}`;
 
 /** The restaurant as the customer pages see it. */
-export const restaurant = () => ({ ...sampleRestaurant, ...readState().settings });
+export const restaurant = () => ({
+  cookingMinutes: 15,
+  ...sampleRestaurant,
+  ...readState().settings,
+});
 
 /** `demo-closed` is a second code for trying out a restaurant that is not taking orders. */
 export function visitFor(tableToken: string): Visit | undefined {
@@ -68,9 +72,18 @@ export function removeTable(tableId: string): void {
 }
 
 export function settings(): Settings {
-  const { name, address, openingHours, acceptingOrders, instagramUrl, googleReviewUrl } =
-    restaurant();
-  return { name, address, openingHours, acceptingOrders, instagramUrl, googleReviewUrl };
+  // Only what the owner can change.
+  const all = restaurant();
+  return {
+    name: all.name,
+    logoUrl: all.logoUrl,
+    address: all.address,
+    openingHours: all.openingHours,
+    cookingMinutes: all.cookingMinutes,
+    acceptingOrders: all.acceptingOrders,
+    instagramUrl: all.instagramUrl,
+    googleReviewUrl: all.googleReviewUrl,
+  };
 }
 
 export function saveSettings(body: unknown): void {

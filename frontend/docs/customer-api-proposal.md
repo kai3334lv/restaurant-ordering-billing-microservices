@@ -56,12 +56,13 @@ Error codes: `VALIDATION_FAILED`, `SESSION_EXPIRED`, `TABLE_CODE_INVALID`, `NOT_
 
 ## Accepting orders
 
-Every order arrives on the owner dashboard first, and has `needsConfirmation` until the owner or a
-manager accepts it.
+Every order arrives on the owner dashboard first, as `PLACED`. The owner or a manager accepts it,
+and that is the only accept there is.
 
-- While it is true, the kitchen and TV calls leave the order out and refuse changes to it.
-- Accepting does not change `status`. The kitchen still accepts it with a ready time.
-- Turning it down is the usual cancel.
+- Accepting makes it `ACCEPTED` and sets `estimatedReadyAt` to now plus the restaurant's
+  `cookingMinutes`. The kitchen can change that time.
+- Until then the kitchen and TV calls leave the order out and refuse changes to it.
+- Turning it down is the usual cancel, so there is no "rejected" status.
 
 ## Live updates
 
@@ -141,7 +142,7 @@ restaurant.
 | ---------------------------------- | -------------------------------------- |
 | `GET /owner/orders`                | All orders, newest first               |
 | `POST /owner/orders/{id}/hurry`    | Tell the kitchen the table is waiting  |
-| `POST /owner/orders/{id}/cancel`   | Cancel before the kitchen accepts      |
+| `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts           |
 | `GET /owner/bills`                 | All bills, with the table              |
 | `POST /owner/bills/{id}/collect`   | Staff received the money               |
 | `POST /owner/bills/{id}/refund`    | Refund what was asked for, or the bill |
@@ -156,7 +157,12 @@ restaurant.
 | `GET`, `POST /owner/staff`         | List or add staff                      |
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
-- No owner call changes an order's preparation status.
+- Accepting is the only owner call that moves an order on. Only the kitchen says how far it has got.
+- Settings also hold `logoUrl` (or null) and `cookingMinutes` (1 to 180). The table session sends
+  `logoUrl` to customers, who see it in the welcome.
+- A newly chosen logo is sent as a `data:image/png` address, at most 256 pixels a side. The backend
+  must not trust that: check that it really is a PNG, limit its size, draw it again, store it and
+  answer with an `https` address.
 - `POST /owner/orders/{id}/accept` is sent `expectedVersion`. An owner or manager may call it. See
   "Accepting orders".
 - `GET /owner/reports/sales` covers the last seven days, newest first, including empty ones: for
@@ -190,17 +196,16 @@ not enough. No reply has a price.
 | Call                                 | What it does                          |
 | ------------------------------------ | ------------------------------------- |
 | `GET /kitchen/orders`                | Orders, oldest first                  |
-| `POST /kitchen/orders/{id}/status`   | Move an order on, or turn it down     |
+| `POST /kitchen/orders/{id}/status`   | Move an order on, or cancel it        |
 | `PUT /kitchen/orders/{id}/eta`       | A new ready time, in minutes from now |
 | `POST /kitchen/orders/{id}/seen`     | "Hurry Up" has been seen              |
 | `GET /kitchen/dishes`                | Today's dishes                        |
 | `PUT /kitchen/dishes/{id}/available` | Sold out, or back in stock            |
 | `GET /kitchen/events`                | Live messages, as for customers       |
 
-- `status` is sent `to` and `expectedVersion`, with `minutes` when accepting and `reason` when
-  rejecting or cancelling.
-- Allowed: placed to accepted or rejected, accepted to preparing, preparing to ready, ready to
-  served, and accepted or preparing to cancelled.
+- `status` is sent `to` and `expectedVersion`, with `reason` when cancelling.
+- Allowed: accepted to preparing, preparing to ready, ready to served, and accepted or preparing
+  to cancelled. The kitchen is never sent an order that was not accepted.
 - `undoTo` on an order says where a wrong tap can go back to. The backend decides for how long.
 - `GET /owner/orders` also says `hurrySeen`.
 - Extra error code: `INVALID_TRANSITION`.
@@ -216,7 +221,7 @@ Proposed too. Every call needs a paired TV, which can only read, for one restaur
 
 - Each order has `id`, `orderNumber`, `tableLabel`, `status`, `estimatedReadyAt` and `lines` with
   only `name` and `quantity`. No prices, notes or anything about the customer.
-- Only placed, accepted, preparing and ready orders. The backend leaves out an order that has been
+- Only accepted, preparing and ready orders. The backend leaves out an order that has been
   ready for more than 15 minutes.
 
 ## SMS codes

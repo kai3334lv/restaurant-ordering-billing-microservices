@@ -6,7 +6,7 @@ import styles from './Order.module.css';
 
 export function OrderProgress({ status }: { status: OrderStatus }) {
   const current = steps.findIndex(([step]) => step === status);
-  // A rejected or cancelled order is not on this journey.
+  // A cancelled order is not on this journey.
   if (current < 0) return null;
 
   return (

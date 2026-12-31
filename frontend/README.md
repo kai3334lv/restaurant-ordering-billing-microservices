@@ -28,7 +28,8 @@ in for the payment company and the staff. The pretend SMS code is shown up there
 The owner dashboard asks for a sign-in: `owner@example.com` or `manager@example.com`, password
 `sample-password` (made up, and only in the sample data). Where the owner is signed in, the kitchen
 screen and TV open by themselves; another device asks once for a pairing code from the owner's
-Settings. An order reaches the kitchen after it is accepted on the dashboard.
+Settings. An order reaches the kitchen once it is accepted on the dashboard, with the usual cooking
+time set there.
 
 To open it on your phone, run `npm run dev:mock -- --host` and use the "Network" address while on
 the same Wi-Fi.

@@ -1,5 +1,5 @@
-// Every order is accepted on the dashboard first: until then the kitchen and the TV hear nothing
-// of it.
+// Every order is accepted on the dashboard, and only there: until then the kitchen and the TV hear
+// nothing of it. Then it arrives already accepted, with the usual cooking time.
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -36,13 +36,13 @@ const refusal = (code: string) => expect.objectContaining({ code });
 describe('accepting an order', () => {
   it('keeps every order from the kitchen and the TV until it is accepted', () => {
     const first = order();
-    expect(first.needsConfirmation).toBe(true);
+    expect(first).toMatchObject({ status: 'PLACED', estimatedReadyAt: null });
     expect(inKitchen()).toEqual([]);
     expect(onTv()).toEqual([]);
     // Not even a kitchen screen that guesses the order's number can take it.
-    const accept = { to: 'ACCEPTED', expectedVersion: 1, minutes: 15 };
+    const start = { to: 'PREPARING', expectedVersion: 1 };
     expect(() =>
-      kitchenRequest('POST', `orders/${first.id}/status`, JSON.stringify(accept)),
+      kitchenRequest('POST', `orders/${first.id}/status`, JSON.stringify(start)),
     ).toThrow(refusal('NOT_FOUND'));
 
     acceptOrder(first.id);
@@ -73,14 +73,26 @@ describe('accepting an order', () => {
     expect(inKitchen()).toEqual([]);
   });
 
-  it('reads an order saved before accepting existed as one already accepted', () => {
+  it('gives an accepted order the usual cooking time that the owner set', () => {
+    const waitInMinutes = () =>
+      Math.round((Date.parse(readState().orders.at(-1)!.estimatedReadyAt!) - Date.now()) / 60_000);
+    acceptOrder(order().id);
+    expect(readState().orders[0]?.status).toBe('ACCEPTED');
+    expect(waitInMinutes()).toBe(15);
+
+    const settings = ownerRequest('GET', 'settings', '{}').data as object;
+    ownerRequest('PUT', 'settings', JSON.stringify({ ...settings, cookingMinutes: 25 }));
+    acceptOrder(order().id);
+    expect(waitInMinutes()).toBe(25);
+  });
+
+  it('keeps an order turned down before "rejected" was dropped as a cancelled one', () => {
     order();
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { orders: object[] };
-    saved.orders = saved.orders.map((entry) => ({ ...entry, needsConfirmation: undefined }));
+    saved.orders = saved.orders.map((entry) => ({ ...entry, status: 'REJECTED' }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
 
-    expect(readState().orders[0]?.needsConfirmation).toBe(false);
-    expect(inKitchen()).toHaveLength(1);
+    expect(readState().orders[0]?.status).toBe('CANCELLED');
   });
 
   it('shows the owner the new order, and sends it on with one tap', async () => {

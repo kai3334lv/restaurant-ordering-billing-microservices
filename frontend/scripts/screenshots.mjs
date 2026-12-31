@@ -103,10 +103,8 @@ async function busyKitchen(page) {
   await page.getByText(/Hurry Up sent/).waitFor();
   await page.goto(`http://localhost:${port}/kitchen`);
   for (const button of [
-    'Accept order 101',
     'Start cooking, order 101',
     'Ready, order 101',
-    'Accept order 102',
     'Start cooking, order 102',
   ]) {
     await page.getByRole('button', { name: button }).click();
@@ -130,13 +128,14 @@ async function busyTv(page) {
       [3, 'READY'],
       [2, 'PREPARING'],
       [1, 'ACCEPTED'],
-      [2, 'PLACED'],
-      [1, 'PLACED'],
-      [2, 'PLACED'],
+      [2, 'ACCEPTED'],
+      [1, 'ACCEPTED'],
+      [2, 'ACCEPTED'],
       [1, 'PLACED'],
       [1, 'PLACED'],
     ];
-    const steps = ['ACCEPTED', 'PREPARING', 'READY'];
+    // The owner accepts an order; the kitchen takes it from there.
+    const steps = ['PREPARING', 'READY'];
     tables.forEach(([count, status], table) => {
       const items = dishes
         .slice(0, count)
@@ -145,9 +144,11 @@ async function busyTv(page) {
       const visit = { sessionId: 'session-demo', tableLabel, acceptingOrders: true };
       const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
       const order = createOrder(visit, `tv-${table}`, JSON.stringify(body));
+      // Left waiting for the owner, so not on the TV.
+      if (status === 'PLACED') return;
       acceptOrder(order.id);
       steps.slice(0, steps.indexOf(status) + 1).forEach((to, step) => {
-        const change = { to, expectedVersion: order.version + 1 + step, minutes: 15 };
+        const change = { to, expectedVersion: order.version + 1 + step };
         kitchenRequest('POST', `orders/${order.id}/status`, JSON.stringify(change));
       });
     });
@@ -213,7 +214,6 @@ const shots = [
     async (page) => {
       await placeOrder(page);
       await ownerAccepts(page);
-      await kitchenMovesOn(page);
       await kitchenMovesOn(page);
       await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
     },

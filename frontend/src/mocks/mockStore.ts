@@ -119,11 +119,10 @@ export function readState(): MockState {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return empty();
     const state = { ...empty(), ...(JSON.parse(saved) as Partial<MockState>) };
-    // Orders saved before accepting existed were already with the kitchen.
-    state.orders = state.orders.map((order) => ({
-      ...order,
-      needsConfirmation: order.needsConfirmation ?? false,
-    }));
+    // Orders turned down before "rejected" was dropped are kept as cancelled ones.
+    state.orders = state.orders.map((order) =>
+      (order.status as string) === 'REJECTED' ? { ...order, status: 'CANCELLED' } : order,
+    );
     return state;
   } catch {
     return empty();

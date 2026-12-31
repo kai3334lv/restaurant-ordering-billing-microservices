@@ -1,10 +1,17 @@
 // Pretend prices and orders.
-import { cartItemSchema, type CartItem, type Menu, type NewOrder } from '../lib/api/schemas';
+import {
+  cartItemSchema,
+  type CartItem,
+  type Menu,
+  type NewOrder,
+  type OrderStatus,
+} from '../lib/api/schemas';
 import { remaining, REWARD, signedInEmail } from './mockAuth';
 import { changeBill, findBill, flagRefund, openBillId } from './mockBills';
 import { announce } from './mockEvents';
 import { currentMenu } from './mockMenu';
 import { Refusal } from './mockRefusal';
+import { restaurant } from './mockRestaurant';
 import { changeState, readState } from './mockStore';
 
 export const limits = { maxQuantity: 20, maxNoteLength: 200, maxInstructionsLength: 500 };
@@ -106,8 +113,6 @@ export function createOrder(
     orderNumber: number,
     tableLabel,
     status: 'PLACED' as const,
-    // The owner or manager accepts it before the kitchen hears of it.
-    needsConfirmation: true,
     statusReason: null,
     estimatedReadyAt: null,
     specialInstructions: instructions,
@@ -124,19 +129,23 @@ export function createOrder(
   return order;
 }
 
-type StoredOrder = ReturnType<typeof readState>['orders'][number];
-
-export const isWaitingForStaff = (order: StoredOrder) =>
-  order.status === 'PLACED' && order.needsConfirmation;
-
-/** The restaurant takes the order on: now the kitchen and the TV get it. */
+/**
+ * The restaurant takes the order on: the kitchen and the TV get it, already accepted, with the usual
+ * cooking time. The kitchen can still add time.
+ */
 export function acceptOrder(orderId: string, expectedVersion?: unknown) {
   const order = readState().orders.find((candidate) => candidate.id === orderId);
   if (!order) throw new Refusal(404, 'NOT_FOUND');
   const stale = expectedVersion !== undefined && order.version !== expectedVersion;
-  if (stale || !isWaitingForStaff(order)) throw new Refusal(409, 'VERSION_CONFLICT');
+  if (stale || order.status !== 'PLACED') throw new Refusal(409, 'VERSION_CONFLICT');
 
-  const accepted = { ...order, needsConfirmation: false, version: order.version + 1 };
+  const ready = Date.now() + restaurant().cookingMinutes * 60_000;
+  const accepted = {
+    ...order,
+    status: 'ACCEPTED' as const,
+    estimatedReadyAt: new Date(ready).toISOString(),
+    version: order.version + 1,
+  };
   changeState((state) => {
     state.orders = state.orders.map((other) => (other.id === orderId ? accepted : other));
   });
@@ -154,15 +163,17 @@ export const listOrders = (sessionId: string) => ({
   orders: readState().orders.filter((order) => order.sessionId === sessionId),
 });
 
-/** Allowed only before the kitchen accepts, and only if the screen's copy is up to date. */
+/** Allowed only at the stages in `at`, and only if the screen's copy is up to date. */
 export function cancelOrder(
   sessionId: string,
   orderId: string,
   expectedVersion: unknown,
   reason = 'Cancelled by you.',
+  // A customer may cancel until the restaurant accepts the order.
+  at: OrderStatus[] = ['PLACED'],
 ) {
   const order = findOrder(sessionId, orderId);
-  if (order.status !== 'PLACED') throw new Refusal(409, 'ORDER_NOT_CANCELLABLE');
+  if (!at.includes(order.status)) throw new Refusal(409, 'ORDER_NOT_CANCELLABLE');
   if (order.version !== expectedVersion) throw new Refusal(409, 'VERSION_CONFLICT');
   // An order cannot be taken off a bill while that bill is being paid.
   if (findBill(sessionId, order.billId).status === 'PENDING') {

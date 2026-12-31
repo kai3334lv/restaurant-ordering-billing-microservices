@@ -36,7 +36,7 @@ function order(table: string, count = 1) {
   const visit = { sessionId: 'session-demo', tableLabel: table, acceptingOrders: true };
   const body = { items, specialInstructions: 'Window seat', expectedTotal: quote(items).total };
   const order = createOrder(visit, `key-${readState().orders.length}`, JSON.stringify(body))!;
-  // The owner has accepted it, so that the kitchen has it.
+  // The owner accepts it, which is what brings it to the TV.
   acceptOrder(order.id);
   return order;
 }
@@ -44,7 +44,7 @@ function order(table: string, count = 1) {
 /** The kitchen moves an order to `to`, and the screens are told. */
 function move(orderId: string, to: string) {
   const { version } = readState().orders.find((candidate) => candidate.id === orderId)!;
-  const change = { to, expectedVersion: version, minutes: 15 };
+  const change = { to, expectedVersion: version };
   kitchenRequest('POST', `orders/${orderId}/status`, JSON.stringify(change));
 }
 
@@ -69,7 +69,7 @@ describe('the TV screen', () => {
   it('shows table, status and dishes, but no price or note', async () => {
     order('T04', 5);
     open();
-    expect(await screen.findByText('Received')).toBeInTheDocument();
+    expect(await screen.findByText('Accepted')).toBeInTheDocument();
     expect(within(card('T04')).getByText('2 × Gulab Jamun')).toBeInTheDocument();
     expect(within(card('T04')).getByText('+2 more')).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('₹');
@@ -117,12 +117,11 @@ describe('the TV screen', () => {
     open();
     await screen.findByRole('heading', { name: 'Table T01' });
 
-    act(() => move(first.id, 'ACCEPTED'));
-    expect(await within(card('T01')).findByText('Accepted')).toBeInTheDocument();
     expect(within(card('T01')).getByText('About 15 min')).toBeInTheDocument();
+    act(() => move(first.id, 'PREPARING'));
+    expect(await within(card('T01')).findByText('Preparing')).toBeInTheDocument();
 
     act(() => {
-      move(first.id, 'PREPARING');
       move(first.id, 'READY');
       move(first.id, 'SERVED');
       announce({ type: 'menu.updated' });
@@ -137,7 +136,6 @@ describe('the TV screen', () => {
 
   it('does not keep a ready order for ever', () => {
     const { id } = order('T01');
-    move(id, 'ACCEPTED');
     move(id, 'PREPARING');
     move(id, 'READY');
     expect(board()).toMatchObject({ orders: [{ status: 'READY' }] });

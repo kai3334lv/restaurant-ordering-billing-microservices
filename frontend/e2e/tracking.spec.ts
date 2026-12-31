@@ -41,7 +41,6 @@ test('a customer watches an order move along and finds it again from the menu', 
   await check(page);
   await kitchen(page, /accept the waiting order/);
   await expect(page.getByText(/as soon as the restaurant accepts it/)).toHaveCount(0);
-  await kitchen(page, /move latest order/);
   await expect(progress.locator('[aria-current="step"]')).toContainText('Accepted');
   await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
   await kitchen(page, /move latest order/);
@@ -56,7 +55,7 @@ test('a customer watches an order move along and finds it again from the menu', 
   expect(errors).toEqual([]);
 });
 
-test('a customer cancels before the kitchen accepts', async ({ page }) => {
+test('a customer cancels before the restaurant accepts', async ({ page }) => {
   await placeOrder(page);
 
   await page.getByRole('button', { name: 'Cancel order' }).click();

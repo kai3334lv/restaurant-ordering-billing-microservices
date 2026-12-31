@@ -12,7 +12,6 @@ import { placeOrder } from '../../lib/api/customer';
 import { testControls } from '../../mocks/mockControls';
 import { openMockEvents } from '../../mocks/mockEvents';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
-import { acceptOrder } from '../../mocks/mockOrders';
 import { readState } from '../../mocks/mockStore';
 
 interface Options {
@@ -33,7 +32,6 @@ async function openWithOrder(path: string, options: Options = {}) {
     },
     'test-key',
   );
-  acceptOrder('order-101');
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <Providers>
@@ -55,13 +53,13 @@ const currentStep = () =>
   });
 
 describe('order tracking', () => {
-  it('follows the kitchen without reloading the page', async () => {
+  it('follows the restaurant and the kitchen without reloading the page', async () => {
     await openWithOrder(ORDER);
     await screen.findByRole('button', { name: 'Cancel order' });
     expect(currentStep()).toHaveTextContent('Order placed');
 
-    kitchen(testControls.kitchenMovesOn);
-    await status('Accepted by the kitchen');
+    kitchen(testControls.ownerAccepts);
+    await status('Accepted');
     expect(screen.getByText(/Expected to be ready around/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel order' })).not.toBeInTheDocument();
 
@@ -70,13 +68,14 @@ describe('order tracking', () => {
     expect(currentStep()).toHaveTextContent('Preparing');
   });
 
-  it('explains a rejected order', async () => {
+  it('explains an order the kitchen cannot make', async () => {
     await openWithOrder(ORDER);
     await screen.findByRole('button', { name: 'Cancel order' });
 
-    kitchen(testControls.kitchenRejects);
+    kitchen(testControls.ownerAccepts);
+    kitchen(testControls.kitchenCancels);
 
-    await status('Not accepted by the kitchen');
+    await status('Cancelled');
     expect(screen.getByText('The kitchen is out of an ingredient.')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Order progress' })).not.toBeInTheDocument();
   });
@@ -113,7 +112,7 @@ describe('cancelling', () => {
     return screen.getByRole('dialog');
   };
 
-  it('cancels an order the kitchen has not accepted', async () => {
+  it('cancels an order the restaurant has not accepted', async () => {
     await openWithOrder(ORDER);
     const dialog = await openDialog();
 
@@ -125,11 +124,11 @@ describe('cancelling', () => {
     expect(screen.queryByRole('button', { name: 'Cancel order' })).not.toBeInTheDocument();
   });
 
-  it('cannot cancel once the kitchen accepts while the pop-up is open', async () => {
+  it('cannot cancel once the restaurant accepts while the pop-up is open', async () => {
     await openWithOrder(ORDER);
     const dialog = await openDialog();
 
-    kitchen(testControls.kitchenMovesOn);
+    kitchen(testControls.ownerAccepts);
 
     await waitFor(() => expect(dialog).toHaveTextContent('cannot be cancelled here'));
     expect(within(dialog).queryByRole('button', { name: 'Yes, cancel it' })).toBeNull();

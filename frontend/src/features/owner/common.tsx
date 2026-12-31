@@ -24,7 +24,7 @@ export function useOwnerData<T>(
 }
 
 const refusals: Record<string, string> = {
-  ORDER_NOT_CANCELLABLE: 'The kitchen has already accepted this order.',
+  ORDER_NOT_CANCELLABLE: 'The kitchen has started cooking this order.',
   VERSION_CONFLICT: 'This order has just changed. Check it and try again.',
   PAYMENT_ALREADY_PENDING: 'A payment is being made for this order. Finish it under Money first.',
   BILL_ALREADY_PAID: 'This bill is already paid.',

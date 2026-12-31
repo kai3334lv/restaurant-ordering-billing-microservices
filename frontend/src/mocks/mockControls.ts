@@ -2,15 +2,12 @@
 import type { Bill, OrderStatus } from '../lib/api/schemas';
 import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
-import { acceptOrder, isWaitingForStaff } from './mockOrders';
+import { acceptOrder } from './mockOrders';
 import { addPastSales } from './mockSales';
 import { signInEverywhere } from './mockStaff';
 import { changeState, readState, resetState, type MockState } from './mockStore';
 
-const PREPARATION_MINUTES = 15;
-
 const nextStage: Partial<Record<OrderStatus, OrderStatus>> = {
-  PLACED: 'ACCEPTED',
   ACCEPTED: 'PREPARING',
   PREPARING: 'READY',
   READY: 'SERVED',
@@ -22,7 +19,7 @@ function changeNewestOrder(
   change: (order: MockState['orders'][number]) => void,
 ) {
   const id = readState()
-    .orders.filter((order) => !order.needsConfirmation && qualifies(order.status))
+    .orders.filter((order) => qualifies(order.status))
     .at(-1)?.id;
   if (!id) return undefined;
 
@@ -68,7 +65,9 @@ export const testControls = {
     return 'Paneer Tikka is sold out.';
   },
   ownerAccepts() {
-    const order = readState().orders.filter(isWaitingForStaff).at(-1);
+    const order = readState()
+      .orders.filter((candidate) => candidate.status === 'PLACED')
+      .at(-1);
     if (!order) return 'No order is waiting to be accepted.';
     acceptOrder(order.id);
     return `Order ${order.orderNumber} accepted.`;
@@ -76,30 +75,24 @@ export const testControls = {
   kitchenMovesOn() {
     const order = changeNewestOrder(
       (status) => nextStage[status] !== undefined,
-      (target) => {
-        target.status = nextStage[target.status] ?? target.status;
-        if (target.status === 'ACCEPTED') {
-          const ready = Date.now() + PREPARATION_MINUTES * 60_000;
-          target.estimatedReadyAt = new Date(ready).toISOString();
-        }
-      },
+      (target) => void (target.status = nextStage[target.status] ?? target.status),
     );
     return order
       ? `Order ${order.orderNumber} is now ${order.status.toLowerCase()}.`
       : 'No order to move on.';
   },
-  kitchenRejects() {
+  kitchenCancels() {
     const order = changeNewestOrder(
-      (status) => status === 'PLACED',
+      (status) => status === 'ACCEPTED' || status === 'PREPARING',
       (target) => {
-        target.status = 'REJECTED';
+        target.status = 'CANCELLED';
         target.statusReason = 'The kitchen is out of an ingredient.';
       },
     );
-    if (!order) return 'No order waiting to be accepted.';
+    if (!order) return 'No order in the kitchen to cancel.';
     flagRefund(order.sessionId, order.billId, order.id, order.total);
     changeBill(order.sessionId, order.billId, () => {});
-    return `Order ${order.orderNumber} rejected.`;
+    return `Order ${order.orderNumber} cancelled.`;
   },
   // The payment provider (UPI, card) or a member of staff (cash) answers.
   confirmPayment: () => finishWaitingPayment('SUCCEEDED'),

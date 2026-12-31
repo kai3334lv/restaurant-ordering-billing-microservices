@@ -5,24 +5,24 @@ import type { KitchenOrder, OrderStatus } from '../../lib/api/schemas';
 import { useNow } from '../../shared/useNow';
 import styles from './Kitchen.module.css';
 import { OrderCard } from './OrderCard';
-import { RefuseDialog } from './RefuseDialog';
+import { CancelDialog } from './CancelDialog';
 
 const columns: { title: string; holds: OrderStatus[] }[] = [
-  { title: 'New', holds: ['PLACED'] },
-  { title: 'Cooking', holds: ['ACCEPTED', 'PREPARING'] },
+  { title: 'New', holds: ['ACCEPTED'] },
+  { title: 'Cooking', holds: ['PREPARING'] },
   { title: 'Ready', holds: ['READY'] },
 ];
-const over: OrderStatus[] = ['SERVED', 'REJECTED', 'CANCELLED'];
+const over: OrderStatus[] = ['SERVED', 'CANCELLED'];
 /** How many finished orders are kept on screen. */
 const DONE_SHOWN = 20;
 
 export function OrderBoard({ orders }: { orders: KitchenOrder[] }) {
   const now = useNow();
-  const [refusing, setRefusing] = useState<KitchenOrder | null>(null);
+  const [cancelling, setCancelling] = useState<KitchenOrder | null>(null);
   const done = orders.filter((order) => over.includes(order.status));
 
   const card = (order: KitchenOrder) => (
-    <OrderCard key={order.id} order={order} now={now} onRefuse={setRefusing} />
+    <OrderCard key={order.id} order={order} now={now} onCancel={setCancelling} />
   );
 
   return (
@@ -52,7 +52,7 @@ export function OrderBoard({ orders }: { orders: KitchenOrder[] }) {
           </ul>
         </details>
       )}
-      <RefuseDialog order={refusing} onClose={() => setRefusing(null)} />
+      <CancelDialog order={cancelling} onClose={() => setCancelling(null)} />
     </>
   );
 }
