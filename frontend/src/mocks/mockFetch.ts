@@ -137,7 +137,8 @@ export const mockFetch: typeof fetch = async (input, init) => {
       requireStaff(staff[1]!, method, staff[2]!);
       const handlers = { owner: ownerRequest, kitchen: kitchenRequest, display: displayRequest };
       const handle = handlers[staff[1] as keyof typeof handlers];
-      return reply(handle(method, staff[2]!, String(init?.body ?? '{}')));
+      const key = new Headers(init?.headers).get('Idempotency-Key');
+      return reply(handle(method, staff[2]!, String(init?.body ?? '{}'), key));
     }
     return failure(404, 'NOT_FOUND');
   } catch (error) {

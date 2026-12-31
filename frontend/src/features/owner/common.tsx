@@ -38,15 +38,20 @@ const refusals: Record<string, string> = {
   VALIDATION_FAILED: 'Check what you typed and try again.',
 };
 
-const problem = (error: unknown) => refusals[errorCode(error) ?? ''] ?? userMessage(error);
+export const problem = (error: unknown) => refusals[errorCode(error) ?? ''] ?? userMessage(error);
 
-/** Runs one change, says why if it is refused, then loads every list again. */
-export function useOwnerAction() {
+/**
+ * Runs one change, says why if it is refused, then loads every list again. `quiet` is for a pop-up
+ * that says why itself.
+ */
+export function useOwnerAction({ quiet = false } = {}) {
   const client = useQueryClient();
   const toast = useToast();
   return useMutation({
     mutationFn: (change: () => Promise<unknown>) => change(),
-    onError: (error) => toast({ message: problem(error), tone: 'danger' }),
+    onError: (error) => {
+      if (!quiet) toast({ message: problem(error), tone: 'danger' });
+    },
     onSettled: () => client.invalidateQueries({ queryKey: ['owner'] }),
   });
 }

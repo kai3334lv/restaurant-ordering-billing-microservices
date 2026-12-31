@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Button, TextField } from '../../design-system';
 import { addCategory, addDish, changeDish } from '../../lib/api/owner';
 import type { OwnerDish, OwnerMenu } from '../../lib/api/schemas';
+import { toPaise } from '../../shared/money';
 import { useOwnerAction } from './common';
 import styles from './Owner.module.css';
 
@@ -26,7 +27,7 @@ export function DishForm({ dish, categories, onDone }: DishFormProps) {
   const [description, setDescription] = useState(dish?.description ?? '');
   const [tried, setTried] = useState(false);
 
-  const paise = /^\d{1,6}(\.\d{1,2})?$/.test(price.trim()) ? Math.round(Number(price) * 100) : 0;
+  const paise = toPaise(price);
   const errors = {
     name: name.trim() ? undefined : 'Type the name of the dish.',
     price: paise > 0 ? undefined : 'Type a price in rupees, such as 220.',

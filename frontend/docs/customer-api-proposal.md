@@ -145,7 +145,7 @@ restaurant.
 | `POST /owner/orders/{id}/cancel`   | Cancel before cooking starts            |
 | `GET /owner/bills`                 | All bills, newest first, with the table |
 | `POST /owner/bills/{id}/collect`   | Staff received the money                |
-| `POST /owner/bills/{id}/refund`    | Refund what was asked for, or the bill  |
+| `POST /owner/bills/{id}/refund`    | Refund all or part of a paid bill       |
 | `GET /owner/menu`                  | All dishes, with `onToday`              |
 | `POST /owner/categories`           | Add a category                          |
 | `POST /owner/dishes`               | Add a dish                              |
@@ -185,6 +185,11 @@ restaurant.
   removed table's token must never be used again.
 - "Today" ends at midnight in the restaurant's time zone.
 - A dish removed from the menu stays on old orders and bills.
+- `POST /owner/bills/{id}/refund` is sent `amount` (paise), `reason` (up to 100 characters) and the
+  bill's `expectedVersion`, with an `Idempotency-Key`, so money is never returned twice. The amount
+  cannot be more than what is left. While a refund is asked for, it must be exactly that amount
+  (otherwise `AMOUNT_CHANGED`). The backend records who gave it.
+- The `reason` of each refund goes to the owner and manager, never to the customer.
 - Extra error codes: `NOTHING_TO_REFUND`, `TABLE_EXISTS`, `TABLE_IN_USE`, `STORAGE_FULL`.
 - Dishes have no photos.
 - The owner calls give no currency yet, so the dashboard assumes rupees.

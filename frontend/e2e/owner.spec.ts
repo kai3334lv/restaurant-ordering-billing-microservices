@@ -98,6 +98,30 @@ test('the owner holds up a UPI QR code and sees when the bill is paid', async ({
   await expect(code).toHaveCount(0);
 });
 
+test('the owner gives back part of a bill on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signInStaff(page);
+  await page.goto('/t/demo/dish/dal-makhani');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+
+  await page.goto('/owner?tab=Money');
+  await page.getByRole('button', { name: 'Mark as paid: table T04, ₹220.50' }).click();
+  await page.getByRole('button', { name: 'Mark as paid', exact: true }).click();
+  await page.getByRole('button', { name: 'Refund table T04, ₹220.50' }).click();
+  await check(page);
+
+  await page.getByRole('textbox', { name: 'Amount in rupees' }).fill('20.50');
+  await page.getByRole('textbox', { name: 'Reason' }).fill('Cold food');
+  await page.getByRole('button', { name: 'Refund ₹20.50' }).click();
+  await expect(page.getByText('Refunded ₹20.50: Cold food')).toBeVisible();
+  await expect(page.getByText('Partly refunded')).toBeVisible();
+  await check(page);
+});
+
 test('the sales report shows each day on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signInStaff(page);

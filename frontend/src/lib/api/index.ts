@@ -1,7 +1,7 @@
 import { readConfig } from '../../config/env';
 import { createHttpClient, type RequestOptions } from './httpClient';
 
-export { ApiError, errorCode, userMessage, type ApiErrorKind } from './errors';
+export { ApiError, errorCode, userMessage, wasRefused, type ApiErrorKind } from './errors';
 export { createHttpClient, type RequestOptions } from './httpClient';
 
 /** The parts of the browser's `EventSource` that the app uses. */

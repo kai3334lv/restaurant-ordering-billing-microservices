@@ -56,3 +56,15 @@ export function userMessage(error: unknown): string {
       return 'Something went wrong. Please try again.';
   }
 }
+
+/** True when the backend clearly refused, so nothing was made and the key can be thrown away. */
+export function wasRefused(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    error.kind === 'http' &&
+    (error.status ?? 500) >= 400 &&
+    (error.status ?? 500) < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}

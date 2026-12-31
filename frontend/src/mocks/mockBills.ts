@@ -1,5 +1,6 @@
 // Pretend bills and payments. A test button confirms them.
 import { paymentMethodSchema, type Bill, type Payment } from '../lib/api/schemas';
+import { randomId } from '../shared/randomId';
 import { announce } from './mockEvents';
 import { Refusal } from './mockRefusal';
 import { changeState, readState, type BillRecord, type MockState } from './mockStore';
@@ -67,7 +68,13 @@ function buildBill(state: MockState, sessionId: string, billId: string): Bill | 
     ],
     total,
     payments,
-    refunds: record.refunds,
+    // Without the reason, which is the restaurant's own note.
+    refunds: record.refunds.map(({ amount, status, reference, createdAt }) => ({
+      amount,
+      status,
+      reference,
+      createdAt,
+    })),
     version: record.version,
     createdAt: first.createdAt,
   };
@@ -234,32 +241,66 @@ export function collectBill(sessionId: string, billId: string): void {
   finishPayment(sessionId, billId, 'SUCCEEDED');
 }
 
-/** Returns what is owed back: the refunds already asked for, otherwise the whole bill. */
-export function refund(sessionId: string, billId: string): void {
+/** What has been asked back and not yet paid, and how much of a bill could still be given back. */
+function refundable(bill: Bill) {
+  const sum = (entries: Bill['refunds']) => entries.reduce((all, one) => all + one.amount, 0);
+  return {
+    asked: sum(bill.refunds.filter((one) => one.status === 'REQUESTED')),
+    left: bill.total - sum(bill.refunds.filter((one) => one.status !== 'FAILED')),
+  };
+}
+
+/**
+ * Gives money back: what was asked for after a cancellation, exactly, or otherwise any part of what
+ * is left of the bill.
+ */
+export function refund(
+  sessionId: string,
+  billId: string,
+  body: Record<string, unknown>,
+  key: string | null,
+): void {
+  if (!key) throw new Refusal(400, 'VALIDATION_FAILED');
+  const raw = JSON.stringify(body);
+  const stored = `refund:${billId}:${key}`;
+  const used = readState().keys[stored];
+  if (used) {
+    if (used.body !== raw) throw new Refusal(422, 'IDEMPOTENCY_KEY_REUSED');
+    return;
+  }
+
   const bill = findBill(sessionId, billId);
-  const asked = bill.refunds.some((entry) => entry.status === 'REQUESTED');
-  const left = bill.total - bill.refunds.reduce((sum, entry) => sum + entry.amount, 0);
+  const { asked, left } = refundable(bill);
   const paid = readState().bills[billId]?.paidOrderIds;
   if (!paid || (!asked && left <= 0)) throw new Refusal(409, 'NOTHING_TO_REFUND');
+  if (body.expectedVersion !== bill.version) throw new Refusal(409, 'VERSION_CONFLICT');
+  const amount = Number(body.amount);
+  const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+  if (!Number.isInteger(amount) || amount <= 0 || !reason || reason.length > 100) {
+    throw new Refusal(400, 'VALIDATION_FAILED');
+  }
+  if (asked ? amount !== asked : amount > left) throw new Refusal(409, 'AMOUNT_CHANGED');
 
+  changeState((state) => void (state.keys[stored] = { body: raw, resultId: billId }));
   changeBill(sessionId, billId, (record) => {
+    const done = { status: 'SUCCEEDED' as const, reference: 'SAMPLE-REFUND', reason };
     if (asked) {
       record.refunds = record.refunds.map((entry) =>
-        entry.status === 'REQUESTED'
-          ? { ...entry, status: 'SUCCEEDED', reference: 'SAMPLE-REFUND' }
-          : entry,
+        entry.status === 'REQUESTED' ? { ...entry, ...done } : entry,
       );
       return;
     }
-    record.refunds.push({
-      amount: left,
-      status: 'SUCCEEDED',
-      reference: 'SAMPLE-REFUND',
-      createdAt: new Date().toISOString(),
-    });
+    record.refunds.push({ amount, ...done, createdAt: new Date().toISOString() });
   });
 }
 
+/** Everything that can still be given back, in one go. For test controls and tests. */
+export function refundAll(sessionId: string, billId: string): void {
+  const bill = findBill(sessionId, billId);
+  const { asked, left } = refundable(bill);
+  const body = { amount: asked || left, reason: 'Test refund.', expectedVersion: bill.version };
+  refund(sessionId, billId, body, randomId());
+}
 export function cancelPayment(sessionId: string, paymentId: string): Payment {
   const bill = listBills(sessionId).bills.find((candidate) =>
     candidate.payments.some((payment) => payment.id === paymentId),

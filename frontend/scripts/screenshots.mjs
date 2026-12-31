@@ -308,6 +308,19 @@ const shots = [
     ownerTab('Money', (page) => page.getByText('Still to collect')),
   ],
   [
+    'owner-refund',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      await ownerTab('Money', (screen) => screen.getByText('Still to collect'))(page);
+      await page.getByRole('button', { name: /^Mark as paid/ }).click();
+      await page.getByRole('button', { name: 'Mark as paid', exact: true }).click();
+      await page.getByRole('button', { name: /^Refund table/ }).click();
+      await page.getByRole('textbox', { name: 'Amount in rupees' }).fill('50');
+      await page.getByRole('textbox', { name: 'Reason' }).fill('Cold food');
+    },
+  ],
+  [
     'owner-upi-qr',
     '/t/demo/dish/chicken-biryani',
     phone,

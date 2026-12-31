@@ -1,6 +1,6 @@
 // Saves an order or payment with a key before sending, so a retry can't make a second one.
 import { z } from '../../lib/zod';
-import { ApiError } from '../../lib/api';
+import { wasRefused } from '../../lib/api';
 import {
   cartItemSchema,
   paymentMethodSchema,
@@ -83,14 +83,4 @@ export const forgetAttempt = (sessionId: string) => forget(orderName(sessionId))
 export const forgetPaymentAttempt = (sessionId: string, billId: string) =>
   forget(paymentName(sessionId, billId));
 
-/** True when the backend clearly refused, so nothing was made and the key can be thrown away. */
-export function wasRefused(error: unknown): boolean {
-  return (
-    error instanceof ApiError &&
-    error.kind === 'http' &&
-    (error.status ?? 500) >= 400 &&
-    (error.status ?? 500) < 500 &&
-    error.status !== 408 &&
-    error.status !== 429
-  );
-}
+export { wasRefused };

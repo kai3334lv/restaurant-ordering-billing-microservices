@@ -15,6 +15,7 @@ import {
   tableSchema,
   type DeviceKind,
   type DishInput,
+  type RefundRequest,
   type Settings,
   type StaffRole,
 } from './schemas';
@@ -26,8 +27,13 @@ async function read<T>(schema: z.ZodType<T>, path: string, signal?: AbortSignal)
 }
 
 /** A change. The screen loads the list again afterwards, so the reply is not needed. */
-async function send(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) {
-  await apiRequest(`/v1/owner/${path}`, { method, body });
+async function send(
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+  headers?: Record<string, string>,
+) {
+  await apiRequest(`/v1/owner/${path}`, { method, body, ...(headers && { headers }) });
 }
 
 const id = encodeURIComponent;
@@ -46,7 +52,9 @@ export const getOwnerBills = (signal?: AbortSignal) =>
   read(z.object({ bills: z.array(ownerBillSchema) }), 'bills', signal);
 /** Staff received the money: cash, or a UPI or card payment they checked themselves. */
 export const markBillPaid = (billId: string) => send('POST', `bills/${id(billId)}/collect`);
-export const refundBill = (billId: string) => send('POST', `bills/${id(billId)}/refund`);
+/** Gives back all or part of a paid bill. The same key never pays twice. */
+export const refundBill = (billId: string, refund: RefundRequest, idempotencyKey: string) =>
+  send('POST', `bills/${id(billId)}/refund`, refund, { 'Idempotency-Key': idempotencyKey });
 /** Starts a UPI payment at the counter. Its link then arrives with the bill, to draw as a QR. */
 export const startCounterUpi = (billId: string) => send('POST', `bills/${id(billId)}/upi`);
 

@@ -158,8 +158,9 @@ describe('owner orders and money', () => {
     expect(await screen.findByText('Paid')).toBeInTheDocument();
     expect(within(toCollect()).getByText('₹0.00')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^Refund/ }));
-    await user.click(screen.getByRole('button', { name: 'Refund' }));
+    await user.click(screen.getByRole('button', { name: /^Refund table T04/ }));
+    await user.type(screen.getByRole('textbox', { name: 'Reason' }), 'Wrong dish');
+    await user.click(screen.getByRole('button', { name: 'Refund ₹115.50' }));
     expect(await screen.findByText('Refunded')).toBeInTheDocument();
   });
 

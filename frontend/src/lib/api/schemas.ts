@@ -234,7 +234,17 @@ export const ownerOrderSchema = orderSchema.extend({
   /** The kitchen has pressed "Got it". */
   hurrySeen: z.boolean(),
 });
-export const ownerBillSchema = billSchema.extend({ tableLabel: z.string() });
+/** The owner also sees why money was given back. Customers are not sent that. */
+export const ownerBillSchema = billSchema.extend({
+  tableLabel: z.string(),
+  refunds: z.array(billSchema.shape.refunds.element.extend({ reason: z.string().nullable() })),
+});
+/** `amount` in paise. `expectedVersion` is the bill's, as the screen showed it. */
+export interface RefundRequest {
+  amount: number;
+  reason: string;
+  expectedVersion: number;
+}
 
 export const tableSchema = z.object({
   id: z.string().min(1),

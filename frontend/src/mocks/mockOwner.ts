@@ -56,6 +56,11 @@ function allBills(): (OwnerBill & { sessionId: string })[] {
     .flatMap((sessionId) =>
       listBills(sessionId).bills.map((bill) => ({
         ...bill,
+        // The owner also gets the reason for each refund.
+        refunds: (readState().bills[bill.id]?.refunds ?? []).map((one) => ({
+          ...one,
+          reason: one.reason ?? null,
+        })),
         sessionId,
         tableLabel: orders.find((order) => order.id === bill.orderIds[0])?.tableLabel ?? '',
       })),
@@ -96,7 +101,11 @@ const routes: Route[] = [
   ['GET', 'bills', () => ({ bills: allBills() })],
   ['GET', 'reports/sales', () => salesReport()],
   ['POST', 'bills/:id/collect', (id) => onBill(id, collectBill)],
-  ['POST', 'bills/:id/refund', (id) => onBill(id, refund)],
+  [
+    'POST',
+    'bills/:id/refund',
+    (id, body, key) => onBill(id, (sessionId, billId) => refund(sessionId, billId, body, key)),
+  ],
   ['POST', 'bills/:id/upi', (id) => onBill(id, startCounterUpi)],
   ['GET', 'menu', () => ownerMenu()],
   ['POST', 'categories', (_, body) => createCategory(body.name)],
@@ -120,5 +129,9 @@ const routes: Route[] = [
   ['DELETE', 'devices/:id', (id) => removeDevice(id)],
 ];
 
-export const ownerRequest = (method: string, path: string, rawBody: string) =>
-  runRoutes(routes, method, path, rawBody);
+export const ownerRequest = (
+  method: string,
+  path: string,
+  rawBody: string,
+  key: string | null = null,
+) => runRoutes(routes, method, path, rawBody, key);

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { EmptyState, StatusBadge, type StatusTone } from '../../design-system';
-import { getOwnerBills, markBillPaid, refundBill, startCounterUpi } from '../../lib/api/owner';
+import { getOwnerBills, markBillPaid, startCounterUpi } from '../../lib/api/owner';
 import type { Bill, OwnerBill } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
 import {
@@ -16,6 +16,8 @@ import {
 } from './common';
 import { CounterQr } from './CounterQr';
 import styles from './Owner.module.css';
+import { RefundDialog } from './RefundDialog';
+import { askedBack, leftToRefund } from './refunds';
 
 const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
   UNPAID: { label: 'Not paid', tone: 'neutral' },
@@ -26,8 +28,7 @@ const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
 };
 
 const owing = (bill: OwnerBill) => bill.status === 'UNPAID' || bill.status === 'PENDING';
-const needsStaff = (bill: OwnerBill) =>
-  owing(bill) || bill.refunds.some((one) => one.status === 'REQUESTED');
+const needsStaff = (bill: OwnerBill) => owing(bill) || askedBack(bill) > 0;
 const payingByCard = (bill: OwnerBill) =>
   bill.payments.some((one) => one.status === 'PENDING' && one.method === 'CARD');
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
@@ -46,16 +47,16 @@ const paidToday = (bill: OwnerBill) => {
 export function MoneyTab({ currency, canRefund }: { currency: string; canRefund: boolean }) {
   const query = useOwnerData('bills', getOwnerBills);
   const [question, setQuestion] = useState<Question | null>(null);
+  /** The bill money is being given back on. */
+  const [refunding, setRefunding] = useState<string | null>(null);
   /** The bill whose QR code is on show. */
   const [showing, setShowing] = useState<string | null>(null);
   const action = useOwnerAction();
   const money = (amount: number) => formatMoney(amount, currency);
 
   const row = (bill: OwnerBill) => {
-    const asked = sum(
-      bill.refunds.filter((one) => one.status === 'REQUESTED').map((one) => one.amount),
-    );
-    const refundable = asked || (bill.status === 'PAID' ? bill.total : 0);
+    const asked = askedBack(bill);
+    const refundable = asked || leftToRefund(bill);
     return (
       <li key={bill.id} className={styles.item}>
         <div className={styles.main}>
@@ -66,6 +67,14 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
             {bill.lines.map((line) => `${line.quantity} × ${line.name}`).join(', ')}
           </p>
           {asked > 0 && <p className={styles.error}>Refund asked for: {money(asked)}</p>}
+          {bill.refunds
+            .filter((one) => one.status === 'SUCCEEDED')
+            .map((one, index) => (
+              <p key={index} className={styles.muted}>
+                Refunded {money(one.amount)}
+                {one.reason && `: ${one.reason}`}
+              </p>
+            ))}
         </div>
         <div className={styles.actions}>
           <StatusBadge {...statuses[bill.status]} />
@@ -102,15 +111,8 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
           {canRefund && refundable > 0 && (
             <Quiet
               danger
-              label={`Refund ${money(refundable)} to table ${bill.tableLabel}`}
-              onClick={() =>
-                setQuestion({
-                  title: `Refund ${money(refundable)}?`,
-                  message: `Table ${bill.tableLabel}. This cannot be undone.`,
-                  answer: 'Refund',
-                  run: () => refundBill(bill.id),
-                })
-              }
+              label={`Refund table ${bill.tableLabel}, ${money(bill.total)}`}
+              onClick={() => setRefunding(bill.id)}
             >
               Refund
             </Quiet>
@@ -143,6 +145,16 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
             <LongList items={bills} row={row} always={needsStaff} />
           )}
           <Confirm question={question} onClose={() => setQuestion(null)} />
+          {bills
+            .filter((bill) => bill.id === refunding)
+            .map((bill) => (
+              <RefundDialog
+                key={bill.id}
+                bill={bill}
+                currency={currency}
+                onClose={() => setRefunding(null)}
+              />
+            ))}
           <CounterQr
             bill={bills.find((bill) => bill.id === showing)}
             currency={currency}

@@ -1,6 +1,6 @@
 // The test buttons: they act as the kitchen and the staff.
 import type { Bill, OrderStatus } from '../lib/api/schemas';
-import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
+import { changeBill, finishPayment, flagRefund, listBills, refundAll } from './mockBills';
 import { announce } from './mockEvents';
 import { currentMenu } from './mockMenu';
 import { acceptOrder, createOrder, quote } from './mockOrders';
@@ -120,16 +120,7 @@ export const testControls = {
   refundLastPaidBill() {
     const found = newestBill((bill) => bill.status === 'PAID');
     if (!found) return 'No paid bill to refund.';
-    changeBill(found.sessionId, found.bill.id, (record) => {
-      record.refunds = [
-        {
-          amount: found.bill.total,
-          status: 'SUCCEEDED',
-          reference: 'SAMPLE-REFUND',
-          createdAt: new Date().toISOString(),
-        },
-      ];
-    });
+    refundAll(found.sessionId, found.bill.id);
     return 'Bill refunded.';
   },
   /** Ages every linked phone number, to try the one-year rule. */

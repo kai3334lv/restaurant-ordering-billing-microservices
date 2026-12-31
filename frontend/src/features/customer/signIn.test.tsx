@@ -10,7 +10,7 @@ import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
 import { setGoogleButton } from '../../lib/auth/google';
 import * as auth from '../../mocks/mockAuth';
-import { collectBill, refund } from '../../mocks/mockBills';
+import { collectBill, refundAll } from '../../mocks/mockBills';
 import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { cancelOrder, createOrder, quote } from '../../mocks/mockOrders';
@@ -105,7 +105,7 @@ describe('the rules', () => {
     expect(auth.remaining(ASHA)).toBe(1);
 
     collectBill('session-demo', first.billId);
-    refund('session-demo', first.billId);
+    refundAll('session-demo', first.billId);
     expect(auth.remaining(ASHA)).toBe(3);
   });
 

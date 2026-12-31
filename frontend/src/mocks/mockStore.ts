@@ -16,7 +16,7 @@ import type {
 
 export interface BillRecord {
   payments: Payment[];
-  refunds: Bill['refunds'];
+  refunds: (Bill['refunds'][number] & { reason?: string | null })[];
   /** The orders that were paid for, once a payment has succeeded. */
   paidOrderIds: string[] | null;
   version: number;

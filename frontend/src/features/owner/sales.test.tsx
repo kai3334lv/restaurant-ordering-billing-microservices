@@ -9,7 +9,7 @@ import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
 import { salesReportSchema } from '../../lib/api/schemas';
-import { collectBill, refund } from '../../mocks/mockBills';
+import { collectBill, refundAll } from '../../mocks/mockBills';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { createOrder } from '../../mocks/mockOrders';
 import { addPastSales, salesReport } from '../../mocks/mockSales';
@@ -55,7 +55,7 @@ describe('sales report', () => {
       dishes: [{ name: 'Gulab Jamun', quantity: 2 }],
     });
 
-    refund('session-demo', BILL);
+    refundAll('session-demo', BILL);
     expect(salesReport()).toMatchObject({ received: 0, bills: 0, dishes: [] });
   });
 
