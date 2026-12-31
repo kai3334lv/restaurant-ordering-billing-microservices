@@ -67,3 +67,23 @@ flowchart TD
 
 
 1. Detection (Monitoring & Alerting)Amazon CloudWatch: Metrics, logs, alarms (CPU, memory, 5xx errors, disk)AWS X-Ray: Distributed tracing for microservicesCloudWatch Logs Insights / OpenSearch: Log anomaly detectionGuardDuty + Health Dashboard: For security / AWS service issues2. Diagnose (Event Routing & Intelligence)Amazon EventBridge: The central nervous system — routes CloudWatch Alarms to actionsAWS Lambda: Runs your diagnosis logic (check logs, decide root cause)AWS Systems Manager OpsCenter / Incident Manager: Correlate and track incidents3. Remediate (Automated Actions)AWS Systems Manager Automation: Pre-built runbooks (restart EC2, run commands)Lambda + Boto3: Custom fix logic (e.g., restart ECS task, trigger redeploy)Auto Scaling Groups / ECS Service Auto Scaling: Self-heal by replacing unhealthy instancesELB Health Checks: Auto-drain bad targetsAWS Step Functions: For multi-step remediation workflows with approval gates4. Learn, Audit & EscalateSNS / PagerDuty / Slack: Notify humans only when auto-fix failsCloudTrail: Audit every automated actionDynamoDB: Store incident history to learn patternsTypical 
+
+
+
+
+# Restaurant ordering app
+
+FastAPI serves the API and a plain HTML, CSS, and JavaScript website. No React or frontend build
+step is needed.
+
+## Run the website and API
+
+From the project root, start the single FastAPI server:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --app-dir backend
+```
+
+Open `http://localhost:8000/t/demo`. The API docs are at `http://localhost:8000/docs`. The starter
+currently serves health, a demo table session, and the sample menu; ordering, billing, staff access,
+and persistent storage are not implemented yet.
