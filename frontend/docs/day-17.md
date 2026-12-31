@@ -14,7 +14,7 @@ The dashboard makes no sound for a waiting order, so someone has to keep an eye 
 To try it on one screen, place an order and press "Staff: confirm the waiting order" under Test
 controls.
 
-183 unit tests and 70 browser tests pass, with one skipped, and the sample journey also passed in
+184 unit tests and 70 browser tests pass, with one skipped, and the sample journey also passed in
 Chrome, Edge, Brave and Firefox.
 
 <img src="screenshots/day-17/owner-orders.png" width="220" alt="An order waiting to be confirmed" />

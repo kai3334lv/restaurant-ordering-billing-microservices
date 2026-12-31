@@ -15,7 +15,7 @@ import { kitchenRequest } from '../../mocks/mockKitchen';
 import { cancelOrder, confirmVisit, createOrder, quote } from '../../mocks/mockOrders';
 import { ownerRequest } from '../../mocks/mockOwner';
 import { signInEverywhere } from '../../mocks/mockStaff';
-import { readState } from '../../mocks/mockStore';
+import { readState, STORAGE_KEY } from '../../mocks/mockStore';
 
 afterEach(() => overrideTransport(null));
 
@@ -85,6 +85,16 @@ describe('confirming a visit', () => {
       refusal('VERSION_CONFLICT'),
     );
     expect(inKitchen()).toEqual([]);
+  });
+
+  it('reads an order saved before confirmation existed as one already confirmed', () => {
+    order();
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!) as { orders: object[] };
+    saved.orders = saved.orders.map((entry) => ({ ...entry, needsConfirmation: undefined }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+
+    expect(readState().orders[0]?.needsConfirmation).toBe(false);
+    expect(inKitchen()).toHaveLength(1);
   });
 
   it('shows the owner the waiting order, and sends it on with one tap', async () => {

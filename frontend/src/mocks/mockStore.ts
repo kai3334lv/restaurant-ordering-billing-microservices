@@ -120,7 +120,14 @@ const empty = (): MockState => ({
 export function readState(): MockState {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? { ...empty(), ...(JSON.parse(saved) as Partial<MockState>) } : empty();
+    if (!saved) return empty();
+    const state = { ...empty(), ...(JSON.parse(saved) as Partial<MockState>) };
+    // Orders saved before staff confirmation existed were already with the kitchen.
+    state.orders = state.orders.map((order) => ({
+      ...order,
+      needsConfirmation: order.needsConfirmation ?? false,
+    }));
+    return state;
   } catch {
     return empty();
   }
