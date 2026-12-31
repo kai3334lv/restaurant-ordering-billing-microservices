@@ -48,6 +48,11 @@ What has been decided for the frontend.
 - It is read only: live orders and alerts. Orders are accepted on the dashboard.
 - Alerts work while the app is open. Alerts while it is closed need the backend to send them.
 
+## Losing the internet
+
+- Every screen says when there is no connection, so that nobody trusts an old list.
+- A tap made without one fails at once and says so. It is never held back and sent later.
+
 ## Welcome
 
 - Scanning a table's code opens "Welcome to" with the restaurant's name, logo, address and the table.

@@ -34,6 +34,8 @@ time set there.
 The owner's phone app is at `/phone`: live orders to look at, with alerts. Open it on the phone and
 press "Install app" (on an iPhone: Share, then "Add to Home Screen"). Installing and alerts need an
 `https` address, or `localhost`.
+On an iPhone the app on the home screen keeps its own sample data, so place an order there with
+"Customer: order a dish" under Test controls.
 
 To open it on your phone, run `npm run dev:mock -- --host` and use the "Network" address while on
 the same Wi-Fi.

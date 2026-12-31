@@ -55,7 +55,15 @@ test.describe('with sample orders', () => {
     await expectNoSidewaysScroll(page);
     expect(await hiddenBelow(page)).toBe(0);
 
-    await expect(page.getByText('Page 2 of 2')).toBeVisible({ timeout: 15_000 });
+    // The warning about a lost connection must not push orders off a screen nobody can scroll.
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await context.setOffline(true);
+    await expect(page.getByRole('alert')).toContainText('No internet connection');
+    await expectAccessible(page);
+    expect(await hiddenBelow(page)).toBe(0);
+    await context.setOffline(false);
+
+    await expect(page.getByText('Page 2 of 2')).toBeVisible({ timeout: 25_000 });
     await expect(page.getByRole('heading', { level: 2, name: 'Table T10' })).toBeVisible();
     expect(errors).toEqual([]);
   });

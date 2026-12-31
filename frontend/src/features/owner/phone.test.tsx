@@ -10,6 +10,7 @@ import worker from '../../../public/phone-sw.js?raw';
 import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
+import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { acceptOrder, createOrder, quote } from '../../mocks/mockOrders';
 import { signInEverywhere } from '../../mocks/mockStaff';
@@ -134,6 +135,28 @@ describe('the owner’s phone app', () => {
     await person().click(await button('Install app'));
     expect(prompt).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Install app' })).not.toBeInTheDocument();
+  });
+
+  it('tells an iPhone how to put it on the home screen', async () => {
+    const agent = vi.spyOn(navigator, 'userAgent', 'get');
+    agent.mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1');
+    const app = open();
+    expect(await screen.findByText(/tap Share, then “Add to Home Screen”/)).toBeInTheDocument();
+    app.unmount();
+
+    // Not once it is there.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    open();
+    await button(/Sound/);
+    expect(screen.queryByText(/Add to Home Screen/)).not.toBeInTheDocument();
+  });
+
+  it('shows an order placed with the test button, as on a phone that has only the app', async () => {
+    open();
+    await screen.findByText('No open orders');
+    expect(testControls.tableOrders()).toBe('Order 101 placed at table T04.');
+    await nextLoad();
+    expect(screen.getByRole('heading', { name: 'Waiting to be accepted (1)' })).toBeInTheDocument();
   });
 
   it('is the only page that can be installed, and the dashboard sends no notifications', async () => {

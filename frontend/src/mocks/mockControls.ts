@@ -2,7 +2,9 @@
 import type { Bill, OrderStatus } from '../lib/api/schemas';
 import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
-import { acceptOrder } from './mockOrders';
+import { currentMenu } from './mockMenu';
+import { acceptOrder, createOrder, quote } from './mockOrders';
+import { restaurant } from './mockRestaurant';
 import { addPastSales } from './mockSales';
 import { signInEverywhere } from './mockStaff';
 import { changeState, readState, resetState, type MockState } from './mockStore';
@@ -63,6 +65,20 @@ export const testControls = {
   sellOutPaneerTikka() {
     changeState((state) => void (state.stock['paneer-tikka'] = false));
     return 'Paneer Tikka is sold out.';
+  },
+  /** For trying a screen on one device, such as the app on an iPhone's home screen. */
+  tableOrders() {
+    if (!restaurant().acceptingOrders) return 'The restaurant is not taking orders.';
+    const dish = currentMenu().items.find(
+      (item) => item.available && item.optionGroups.every((group) => group.minSelect === 0),
+    );
+    if (!dish) return 'Nothing on the menu can be ordered.';
+    const items = [{ menuItemId: dish.id, quantity: 1, optionIds: [], note: '' }];
+    const visit = { sessionId: 'session-demo', tableLabel: 'T04', acceptingOrders: true };
+    const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
+    const key = `test-${Date.now()}-${readState().orders.length}`;
+    const order = createOrder(visit, key, JSON.stringify(body))!;
+    return `Order ${order.orderNumber} placed at table T04.`;
   },
   ownerAccepts() {
     const order = readState()

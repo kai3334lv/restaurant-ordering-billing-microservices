@@ -24,8 +24,9 @@ export function createQueryClient() {
     }),
     defaultOptions: {
       queries: { retry: shouldRetry },
-      // Never repeat an action automatically: it could create a second order or payment.
-      mutations: { retry: false },
+      // Never repeat an action automatically: it could create a second order or payment. Without a
+      // connection it fails at once and says so, rather than waiting and being sent later.
+      mutations: { retry: false, networkMode: 'always' },
     },
   });
   return client;

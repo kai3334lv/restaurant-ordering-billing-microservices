@@ -81,6 +81,25 @@ test.describe('with sample orders', () => {
   });
 });
 
+test.describe('losing the internet', () => {
+  test.use({ baseURL: 'http://localhost:5175' });
+
+  test('the phone app says so, and stops saying so', async ({ page, context }) => {
+    await signInStaff(page);
+    await page.goto('/phone');
+    await expect(page.getByText('No open orders')).toBeVisible();
+    const warning = page.getByRole('alert').filter({ hasText: 'No internet connection' });
+
+    await context.setOffline(true);
+    await expect(warning).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await expectAccessible(page);
+
+    await context.setOffline(false);
+    await expect(warning).toHaveCount(0);
+  });
+});
+
 // The built website, with its security policy and no sample data.
 test('the phone app can be installed, and only the phone app', async ({ page, browserName }) => {
   const blocked: string[] = [];

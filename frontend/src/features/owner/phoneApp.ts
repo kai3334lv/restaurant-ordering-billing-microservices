@@ -40,6 +40,18 @@ export function useInstall() {
   };
 }
 
+/**
+ * True on an iPhone or iPad that is showing the app in the browser. Those never offer to install,
+ * so the screen has to say how.
+ */
+export function needsIphoneSteps() {
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const onHomeScreen =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (navigator as { standalone?: boolean }).standalone === true;
+  return apple && !onHomeScreen;
+}
+
 export function useServiceWorker() {
   useEffect(() => {
     // Not there over plain http. Without it there are no alerts; the list and Accept still work.

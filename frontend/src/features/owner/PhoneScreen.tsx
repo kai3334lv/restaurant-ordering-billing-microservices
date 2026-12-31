@@ -12,7 +12,7 @@ import { CURRENCY, Loaded, Quiet, useOwnerData } from './common';
 import { useOrderAlerts } from './notifications';
 import { clock, isWaiting, open, statuses } from './OrdersTab';
 import styles from './Owner.module.css';
-import { useInstall, useServiceWorker } from './phoneApp';
+import { needsIphoneSteps, useInstall, useServiceWorker } from './phoneApp';
 import { SignIn } from './SignIn';
 import { useSignOut, useStaffSession } from './staffSession';
 
@@ -110,6 +110,13 @@ export function PhoneScreen() {
       {/* React puts these in the page's head, and takes them out on leaving this screen. */}
       <link rel="manifest" href="/phone.webmanifest" />
       <link rel="apple-touch-icon" href="/icons/phone-apple-180.png" />
+      {/* The name under the icon on an iPhone. */}
+      <meta name="apple-mobile-web-app-title" content="Orders" />
+      {needsIphoneSteps() && (
+        <p className={styles.muted}>
+          To put this app on your iPhone, tap Share, then “Add to Home Screen”.
+        </p>
+      )}
       {!me.isFetched ? <Spinner /> : me.data === null ? <SignIn /> : <LiveOrders who={me.data} />}
     </ScreenLayout>
   );
