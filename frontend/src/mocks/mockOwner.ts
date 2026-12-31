@@ -1,7 +1,7 @@
 // What the owner can ask for. A real backend must require the owner to be signed in, and must
 // only ever show them their own restaurant.
 import type { OwnerBill, OwnerOrder } from '../lib/api/schemas';
-import { collectBill, listBills, refund } from './mockBills';
+import { collectBill, listBills, refund, startCounterUpi } from './mockBills';
 import { announce } from './mockEvents';
 import {
   createCategory,
@@ -90,6 +90,7 @@ const routes: Route[] = [
   ['GET', 'bills', () => ({ bills: allBills() })],
   ['POST', 'bills/:id/collect', (id) => onBill(id, collectBill)],
   ['POST', 'bills/:id/refund', (id) => onBill(id, refund)],
+  ['POST', 'bills/:id/upi', (id) => onBill(id, startCounterUpi)],
   ['GET', 'menu', () => ownerMenu()],
   ['POST', 'categories', (_, body) => createCategory(body.name)],
   ['POST', 'dishes', (_, body) => createDish(body)],

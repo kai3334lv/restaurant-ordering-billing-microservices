@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
+import { listBills } from '../../mocks/mockBills';
 import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { signInEverywhere } from '../../mocks/mockStaff';
@@ -153,6 +154,64 @@ describe('owner orders and money', () => {
     await user.click(screen.getByRole('button', { name: /^Refund/ }));
     await user.click(screen.getByRole('button', { name: 'Refund' }));
     expect(await screen.findByText('Refunded')).toBeInTheDocument();
+  });
+
+  const theBill = () => listBills('session-demo').bills[0]!;
+  const payments = () => theBill().payments.map(({ method, status }) => `${method} ${status}`);
+  const showQr = () => button(/^Show UPI QR for table T04/);
+
+  /** The customer starts a payment from their phone. */
+  const customerPays = (method: 'CASH' | 'CARD') =>
+    send(`bills/${theBill().id}/payments`, { method, expectedAmount: 11550 }, `pay-${method}`);
+
+  it('shows a UPI QR code at the counter, which is not yet a payment received', async () => {
+    const user = userEvent.setup();
+    await customerOrders();
+    open('/owner?tab=Money');
+
+    await user.click(await showQr());
+    const code = await screen.findByRole('img', { name: 'UPI QR code to pay ₹115.50' });
+    const path = code.querySelector('path')!.getAttribute('d')!;
+    expect(scanQr(code.getAttribute('viewBox')!, path)).toBe('upi://sample-not-a-payment');
+    expect(theBill().status).toBe('PENDING');
+
+    // Showing it again is the same payment, not a second one.
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(await showQr());
+    await screen.findByRole('img', { name: /UPI QR code/ });
+    expect(payments()).toEqual(['UPI PENDING']);
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await user.click(await button(/^Mark as paid: table T04/));
+    await user.click(screen.getByRole('button', { name: 'Mark as paid' }));
+    expect(await screen.findByText('Paid')).toBeInTheDocument();
+    expect(payments()).toEqual(['UPI SUCCEEDED']);
+    expect(screen.queryByRole('button', { name: /^Show UPI QR/ })).not.toBeInTheDocument();
+  });
+
+  it('swaps a waiting cash payment for the QR code', async () => {
+    const user = userEvent.setup();
+    await customerOrders();
+    await customerPays('CASH');
+    open('/owner?tab=Money');
+
+    await user.click(await showQr());
+    await screen.findByRole('img', { name: /UPI QR code/ });
+    expect(payments()).toEqual(['CASH CANCELLED', 'UPI PENDING']);
+  });
+
+  it('shows no QR code while a card payment may be going through', async () => {
+    await customerOrders();
+    await customerPays('CARD');
+    open('/owner?tab=Money');
+
+    await button(/^Mark as paid: table T04/);
+    expect(screen.queryByRole('button', { name: /^Show UPI QR/ })).not.toBeInTheDocument();
+    const refused = await mockFetch(`${MOCK_BASE_URL}/v1/owner/bills/${theBill().id}/upi`, {
+      method: 'POST',
+    });
+    expect(refused.status).toBe(409);
+    expect(payments()).toEqual(['CARD PENDING']);
   });
 });
 

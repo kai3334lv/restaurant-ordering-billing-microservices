@@ -145,6 +145,9 @@ restaurant.
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
 - No owner call changes an order's preparation status.
+- `POST /owner/bills/{id}/upi` starts a UPI payment at the counter; its link arrives with the bill
+  and is drawn as a QR code. A UPI payment already waiting is kept, a waiting cash one is
+  cancelled, and a waiting card one refuses it (`CARD_PAYMENT_PENDING`). A manager may do this.
 - The dashboard draws each QR code from the table's `token`. It must be long and random, and a
   removed table's token must never be used again.
 - "Today" ends at midnight in the restaurant's time zone.
@@ -218,3 +221,4 @@ tries and resends. The sample data uses 20 fixed codes in turn.
 3. How long should a table session last?
 4. Should menus mark "contains egg"?
 5. How does a new manager get a password, and how is a forgotten one reset?
+6. Should "Mark as paid" ask whether it was cash, UPI or card?

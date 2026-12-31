@@ -137,30 +137,52 @@ export function startPayment(
   if (pending) throw new Refusal(409, 'PAYMENT_ALREADY_PENDING', { payment: pending });
   if (body.expectedAmount !== bill.total) throw new Refusal(409, 'AMOUNT_CHANGED', { bill });
 
-  const id = `pay-${billId}-${bill.payments.length + 1}`;
+  const payment = newPayment(bill, method.data);
+  changeState(
+    (state) => void (state.keys[`${sessionId}:${key}`] = { body: rawBody, resultId: payment.id }),
+  );
+  changeBill(sessionId, billId, (record) => void record.payments.push(payment));
+  return payment;
+}
+
+/** A payment that is now waiting to be confirmed. */
+function newPayment(bill: Bill, method: Payment['method']): Payment {
   const nextStep: Payment['nextStep'] =
-    method.data === 'UPI'
+    method === 'UPI'
       ? // Deliberately names nobody to pay, so no real money can be sent from a test.
         { type: 'OPEN_UPI_APP', uri: 'upi://sample-not-a-payment' }
-      : method.data === 'CARD'
+      : method === 'CARD'
         ? { type: 'REDIRECT', url: 'https://example.com/sample-card-page' }
         : { type: 'PAY_AT_COUNTER' };
-  const payment: Payment = {
-    id,
-    method: method.data,
+  return {
+    id: `pay-${bill.id}-${bill.payments.length + 1}`,
+    method,
     amount: bill.total,
     status: 'PENDING',
     nextStep,
     transactionReference: null,
-    expiresAt:
-      method.data === 'CASH' ? null : new Date(Date.now() + UPI_MINUTES * 60_000).toISOString(),
+    expiresAt: method === 'CASH' ? null : new Date(Date.now() + UPI_MINUTES * 60_000).toISOString(),
     paidAt: null,
   };
-  changeState(
-    (state) => void (state.keys[`${sessionId}:${key}`] = { body: rawBody, resultId: id }),
-  );
+}
+
+/**
+ * The counter shows a UPI QR code. There is only ever one payment waiting on a bill: a UPI one
+ * that is already there is shown again, and a cash one that has not happened makes way.
+ */
+export function startCounterUpi(sessionId: string, billId: string): void {
+  const bill = findBill(sessionId, billId);
+  if (bill.status !== 'UNPAID' && bill.status !== 'PENDING') {
+    throw new Refusal(409, 'BILL_ALREADY_PAID');
+  }
+  const pending = bill.payments.find((payment) => payment.status === 'PENDING');
+  if (pending?.method === 'UPI') return;
+  // Money may already be moving on a card, so that one has to finish first.
+  if (pending?.method === 'CARD') throw new Refusal(409, 'CARD_PAYMENT_PENDING');
+  if (pending) finishPayment(sessionId, billId, 'CANCELLED');
+
+  const payment = newPayment(findBill(sessionId, billId), 'UPI');
   changeBill(sessionId, billId, (record) => void record.payments.push(payment));
-  return payment;
 }
 
 /** Ends the waiting payment on a bill, one way or another. */

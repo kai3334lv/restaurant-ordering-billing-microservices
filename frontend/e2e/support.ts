@@ -48,6 +48,9 @@ export async function seedOrders(page: Page, tables: number) {
  */
 export async function signInStaff(page: Page) {
   await page.goto('/');
+  // The banner arrives with the sample backend. Leaving before then cancels its download, which
+  // Safari's engine reports as an error.
+  await expect(page.getByRole('complementary', { name: 'Development notice' })).toBeVisible();
   await page.evaluate(async () => {
     const file = '/src/mocks/mockStaff.ts';
     const { signInEverywhere } = await import(/* @vite-ignore */ file);

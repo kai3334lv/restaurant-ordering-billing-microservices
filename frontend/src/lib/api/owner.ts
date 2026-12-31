@@ -43,6 +43,8 @@ export const getOwnerBills = (signal?: AbortSignal) =>
 /** Staff received the money: cash, or a UPI or card payment they checked themselves. */
 export const markBillPaid = (billId: string) => send('POST', `bills/${id(billId)}/collect`);
 export const refundBill = (billId: string) => send('POST', `bills/${id(billId)}/refund`);
+/** Starts a UPI payment at the counter. Its link then arrives with the bill, to draw as a QR. */
+export const startCounterUpi = (billId: string) => send('POST', `bills/${id(billId)}/upi`);
 
 export const getOwnerMenu = (signal?: AbortSignal) => read(ownerMenuSchema, 'menu', signal);
 export async function addCategory(name: string) {

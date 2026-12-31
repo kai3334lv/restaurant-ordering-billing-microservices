@@ -297,6 +297,17 @@ const shots = [
     phone,
     ownerTab('Money', (page) => page.getByText('Still to collect')),
   ],
+  [
+    'owner-upi-qr',
+    '/t/demo/dish/chicken-biryani',
+    phone,
+    async (page) => {
+      const show = (screen) => screen.getByRole('button', { name: /^Show UPI QR/ });
+      await ownerTab('Money', show)(page);
+      await show(page).click();
+      await page.getByRole('img', { name: /^UPI QR code/ }).waitFor();
+    },
+  ],
   ['owner-sign-in', '/owner', phone],
   [
     'owner-settings',

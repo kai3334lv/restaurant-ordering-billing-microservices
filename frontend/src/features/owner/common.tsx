@@ -23,6 +23,7 @@ const refusals: Record<string, string> = {
   PAYMENT_ALREADY_PENDING: 'A payment is being made for this order. Finish it under Money first.',
   BILL_ALREADY_PAID: 'This bill is already paid.',
   NOTHING_TO_REFUND: 'There is nothing left to refund on this bill.',
+  CARD_PAYMENT_PENDING: 'This table is paying by card. Wait for that to finish or fail.',
   TABLE_EXISTS: 'There is already a table with that name.',
   TABLE_IN_USE: 'This table has a bill that is not paid yet.',
   STORAGE_FULL: 'There is no room left to save this.',

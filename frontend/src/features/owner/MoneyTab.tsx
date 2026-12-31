@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { EmptyState, StatusBadge, type StatusTone } from '../../design-system';
-import { getOwnerBills, markBillPaid, refundBill } from '../../lib/api/owner';
+import { getOwnerBills, markBillPaid, refundBill, startCounterUpi } from '../../lib/api/owner';
 import type { Bill, OwnerBill } from '../../lib/api/schemas';
 import { formatMoney } from '../../shared/money';
-import { Confirm, Loaded, Quiet, useOwnerData, type Question } from './common';
+import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
+import { CounterQr } from './CounterQr';
 import styles from './Owner.module.css';
 
 const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
@@ -17,6 +18,8 @@ const statuses: Record<Bill['status'], { label: string; tone: StatusTone }> = {
 };
 
 const owing = (bill: OwnerBill) => bill.status === 'UNPAID' || bill.status === 'PENDING';
+const payingByCard = (bill: OwnerBill) =>
+  bill.payments.some((one) => one.status === 'PENDING' && one.method === 'CARD');
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
 
 /** Money kept from a paid bill: its total less what has gone back. */
@@ -29,6 +32,9 @@ const isToday = (time: string) => new Date(time).toDateString() === new Date().t
 export function MoneyTab({ currency, canRefund }: { currency: string; canRefund: boolean }) {
   const query = useOwnerData('bills', getOwnerBills);
   const [question, setQuestion] = useState<Question | null>(null);
+  /** The bill whose QR code is on show. */
+  const [showing, setShowing] = useState<string | null>(null);
+  const action = useOwnerAction();
   const money = (amount: number) => formatMoney(amount, currency);
 
   const row = (bill: OwnerBill) => {
@@ -49,6 +55,20 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
         </div>
         <div className={styles.actions}>
           <StatusBadge {...statuses[bill.status]} />
+          {owing(bill) && !payingByCard(bill) && (
+            <Quiet
+              label={`Show UPI QR for table ${bill.tableLabel}, ${money(bill.total)}`}
+              onClick={() => {
+                setShowing(bill.id);
+                action.mutate(() => startCounterUpi(bill.id), {
+                  // Refused: the pop-up would have nothing to show.
+                  onError: () => setShowing(null),
+                });
+              }}
+            >
+              Show UPI QR
+            </Quiet>
+          )}
           {owing(bill) && (
             <Quiet
               // Starts with the visible words, so that voice control finds the button by them.
@@ -110,6 +130,12 @@ export function MoneyTab({ currency, canRefund }: { currency: string; canRefund:
             <ul className={styles.list}>{bills.map(row)}</ul>
           )}
           <Confirm question={question} onClose={() => setQuestion(null)} />
+          <CounterQr
+            bill={bills.find((bill) => bill.id === showing)}
+            currency={currency}
+            starting={action.isPending}
+            onClose={() => setShowing(null)}
+          />
         </>
       )}
     </Loaded>

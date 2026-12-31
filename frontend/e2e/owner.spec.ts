@@ -70,6 +70,34 @@ test('each table has a QR code to print, until the table is removed', async ({ p
   await expect(page.getByRole('heading', { name: 'This QR code does not work' })).toBeVisible();
 });
 
+test('the owner holds up a UPI QR code and sees when the bill is paid', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await signInStaff(page);
+  await page.goto('/t/demo/dish/dal-makhani');
+  await page.getByRole('button', { name: 'Add to cart' }).click();
+  await page.getByRole('link', { name: 'View cart · 1 item' }).click();
+  await page.getByRole('link', { name: 'Go to checkout' }).click();
+  await page.getByRole('button', { name: 'Place order' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
+
+  await page.goto('/owner?tab=Money');
+  await page.getByRole('button', { name: 'Show UPI QR for table T04, ₹220.50' }).click();
+  const code = page.getByRole('img', { name: 'UPI QR code to pay ₹220.50' });
+  expect(await scan(code)).toBe('upi://sample-not-a-payment');
+  await check(page);
+
+  // The payment is confirmed elsewhere: the code gives way to "paid" without a tap.
+  const other = await context.newPage();
+  await other.goto('/t/demo');
+  await other.getByText('Test controls').click();
+  await other.getByRole('button', { name: 'Payment: confirm it' }).click();
+  await expect(page.getByText('This bill is paid.')).toBeVisible({ timeout: 15_000 });
+  await expect(code).toHaveCount(0);
+});
+
 test('every part of the dashboard fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await signInStaff(page);
