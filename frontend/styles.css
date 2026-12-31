@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #28251f;
+  background: #f6f4ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #28251f;
+  --muted: #77736b;
+  --line: #e7e2d9;
+  --accent: #b45031;
+  --accent-dark: #8f3922;
+  --paper: #fffefa;
+  --green: #476d4b;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  height: 72px;
+  padding: 0 max(24px, calc((100vw - 1180px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); font-weight: 760; text-decoration: none; letter-spacing: -.02em; }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; color: white; background: var(--accent); font-family: Georgia, serif; font-size: 22px; }
+.table-chip { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; color: #555148; background: #fbfaf7; font-size: 13px; font-weight: 650; }
+.page-shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.welcome { padding: 53px 0 48px; }
+.eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 11px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(36px, 6vw, 58px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+.welcome-copy { margin: 0; color: var(--muted); font-size: 16px; }
+.menu-area { padding: 31px 0 0; border-top: 1px solid var(--line); }
+.section-heading, .cart-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+h2 { margin-bottom: 0; font-family: Georgia, "Times New Roman", serif; font-size: 29px; font-weight: 500; letter-spacing: -.025em; }
+.search-box { width: min(270px, 45vw); height: 43px; display: flex; align-items: center; gap: 9px; padding: 0 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--muted); }
+.search-box > span { font-size: 23px; line-height: 1; }
+.search-box input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+.categories { display: flex; gap: 9px; overflow-x: auto; padding: 24px 0 18px; scrollbar-width: thin; }
+.category-button { flex: 0 0 auto; padding: 9px 15px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: #565148; font-size: 13px; }
+.category-button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: white; }
+.menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dish-card { min-height: 173px; display: flex; flex-direction: column; padding: 19px 20px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+.dish-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dish-name { margin: 0 0 7px; font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
+.diet-tag { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-size: 10px; font-weight: 700; }
+.diet-dot { width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 2px; }
+.diet-tag.non-veg { color: #a34935; }
+.dish-description { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.dish-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 19px; }
+.price { color: var(--ink); font-size: 15px; font-weight: 750; }
+.add-button { padding: 8px 13px; border: 1px solid #dfb6a7; border-radius: 8px; color: var(--accent-dark); background: #fff9f5; font-size: 12px; font-weight: 700; }
+.add-button:hover { background: #f9e9e1; }
+.notice { min-height: 20px; margin: 2px 0 8px; color: var(--muted); font-size: 13px; }
+.notice.error { color: #a3332c; }
+.empty-menu { grid-column: 1 / -1; padding: 25px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; }
+.cart-card { margin: 34px 0 0; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.cart-heading { align-items: center; }
+.cart-heading h2 { font-size: 23px; }
+.cart-count { min-width: 30px; height: 30px; display: grid; place-items: center; padding: 0 8px; border-radius: 50%; background: #f4e9df; color: var(--accent-dark); font-size: 12px; font-weight: 800; }
+.cart-lines { padding: 15px 0 4px; }
+.cart-empty { margin: 0; color: var(--muted); font-size: 13px; }
+.cart-line { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; color: #514d45; font-size: 13px; }
+.cart-line strong { color: var(--ink); }
+.cart-total { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.order-button { width: 100%; height: 45px; border: 0; border-radius: 9px; color: white; background: var(--accent); font-weight: 750; }
+.order-button:disabled { cursor: not-allowed; background: #c7bdb4; }
+.cart-note { margin: 10px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+.footer { padding: 38px 0 25px; color: #8b867d; font-family: Georgia, serif; font-size: 13px; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+@media (min-width: 850px) {
+  .page-shell { display: grid; grid-template-columns: minmax(0, 1fr) 310px; column-gap: 42px; }
+  .welcome, .menu-area, .footer { grid-column: 1; }
+  .cart-card { grid-column: 2; grid-row: 2; align-self: start; margin-top: 31px; position: sticky; top: 20px; }
+  .menu-grid { grid-template-columns: 1fr; }
+  .footer { text-align: left; }
+}
+@media (max-width: 560px) {
+  .topbar { height: 62px; padding: 0 18px; }
+  .page-shell { padding: 0 18px; }
+  .welcome { padding: 40px 0 35px; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .search-box { width: 100%; }
+  .menu-grid { grid-template-columns: 1fr; }
+  .dish-card { min-height: 158px; }
+}

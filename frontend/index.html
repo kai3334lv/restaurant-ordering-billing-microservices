@@ -2,13 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F9F6F1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Restaurant ordering</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4ef" />
+    <title>Restaurant menu</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header class="topbar">
+      <a class="brand" href="/t/demo" aria-label="Restaurant menu home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>Restaurant</span>
+      </a>
+      <span class="table-chip" id="tableLabel">Checking table…</span>
+    </header>
+
+    <main class="page-shell">
+      <section class="welcome">
+        <p class="eyebrow">MADE FRESH, JUST FOR YOU</p>
+        <h1 id="restaurantName">Welcome</h1>
+        <p class="welcome-copy" id="restaurantDescription">Take a look at today’s menu.</p>
+      </section>
+
+      <section class="menu-area" aria-labelledby="menuTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">GOOD FOOD STARTS HERE</p>
+            <h2 id="menuTitle">Today’s menu</h2>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search the menu</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Find a dish" autocomplete="off" />
+          </label>
+        </div>
+
+        <nav class="categories" id="categories" aria-label="Menu categories"></nav>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+      </section>
+
+      <aside class="cart-card" aria-labelledby="cartTitle">
+        <div class="cart-heading">
+          <div>
+            <p class="eyebrow">YOUR PICKS</p>
+            <h2 id="cartTitle">Your order</h2>
+          </div>
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <div class="cart-lines" id="cartLines">
+          <p class="cart-empty">Your order is empty. Add something you like.</p>
+        </div>
+        <div class="cart-total"><span>Subtotal</span><strong id="cartTotal">₹0</strong></div>
+        <button class="order-button" id="orderButton" type="button" disabled>Place order</button>
+        <p class="cart-note">Ordering will be available when the order API is added.</p>
+      </aside>
+
+      <footer class="footer">Fresh food, good company.</footer>
+    </main>
   </body>
 </html>
