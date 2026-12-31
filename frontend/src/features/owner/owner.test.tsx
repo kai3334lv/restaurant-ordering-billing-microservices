@@ -11,6 +11,7 @@ import { overrideTransport } from '../../lib/api';
 import { listBills } from '../../mocks/mockBills';
 import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
+import { ownerRequest } from '../../mocks/mockOwner';
 import { signInEverywhere } from '../../mocks/mockStaff';
 import { currentMenu } from '../../mocks/mockMenu';
 import { acceptOrder } from '../../mocks/mockOrders';
@@ -296,6 +297,69 @@ describe('owner tables and settings', () => {
     await user.click(screen.getByRole('button', { name: 'Print QR code for table T09' }));
     expect(printed()).toEqual(['Printed QR code for table T09']);
     print.mockRestore();
+  });
+
+  it('renames a table without changing its code, and old orders keep the old name', async () => {
+    const user = userEvent.setup();
+    await customerOrders();
+    open('/owner?tab=Tables');
+
+    await user.click(await button('Rename table T04'));
+    const name = screen.getByRole('textbox', { name: 'Table name' });
+    await user.clear(name);
+    await user.type(name, 'Window');
+    await user.click(screen.getByRole('button', { name: 'Save name' }));
+
+    expect(await screen.findByText('Table Window')).toBeInTheDocument();
+    expect(scan('QR code for table Window')).toBe(`${window.location.origin}/t/demo`);
+    expect(readState().orders[0]?.tableLabel).toBe('T04');
+
+    // Two tables cannot share a name.
+    await user.click(screen.getByRole('button', { name: 'Rename table Window' }));
+    const again = screen.getByRole('textbox', { name: 'Table name' });
+    await user.clear(again);
+    await user.type(again, 't01');
+    await user.click(screen.getByRole('button', { name: 'Save name' }));
+    expect(await screen.findByText('There is already a table with that name.')).toBeVisible();
+    expect(screen.getByText('Table Window')).toBeInTheDocument();
+  });
+
+  it('gives a table a new code, and the old one stops working', async () => {
+    const user = userEvent.setup();
+    open('/owner?tab=Tables');
+    await screen.findByRole('img', { name: 'QR code for table T04' });
+    const old = scan('QR code for table T04')!;
+
+    await user.click(screen.getByRole('button', { name: 'New code for table T04' }));
+    await user.click(screen.getByRole('button', { name: 'Make new code' }));
+
+    await waitFor(() => expect(scan('QR code for table T04')).not.toBe(old));
+    expect(await scanned(old)).toBe(404);
+    expect(await scanned(scan('QR code for table T04')!)).toBe(200);
+  });
+
+  it('shows whether a table is free, in use or needs attention', async () => {
+    const status = async () => {
+      const view = open('/owner?tab=Tables');
+      const row = (await screen.findByText('Table T04')).parentElement!;
+      const text = within(row).getByText(/^(Free|In use|Needs attention)$/).textContent;
+      view.unmount();
+      return text;
+    };
+    expect(await status()).toBe('Free');
+
+    await customerOrders();
+    expect(await status()).toBe('In use');
+
+    // Served, and not paid for.
+    accepted();
+    testControls.kitchenMovesOn();
+    testControls.kitchenMovesOn();
+    testControls.kitchenMovesOn();
+    expect(await status()).toBe('Needs attention');
+
+    ownerRequest('POST', `bills/${listBills('session-demo').bills[0]!.id}/collect`, '{}');
+    expect(await status()).toBe('Free');
   });
 
   it('keeps a table that still has money to collect', async () => {

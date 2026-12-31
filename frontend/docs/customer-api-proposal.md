@@ -152,6 +152,8 @@ restaurant.
 | `PUT`, `DELETE /owner/dishes/{id}` | Change or remove a dish                 |
 | `PUT /owner/dishes/{id}/today`     | Put on or take off today's menu         |
 | `GET`, `POST /owner/tables`        | List or add tables                      |
+| `PATCH /owner/tables/{id}`         | Rename a table; its QR code stays       |
+| `POST /owner/tables/{id}/qr`       | New QR code; the old one stops working  |
 | `DELETE /owner/tables/{id}`        | Remove a table with nothing owing       |
 | `GET`, `PUT /owner/settings`       | Restaurant details, taking orders       |
 | `GET`, `POST /owner/staff`         | List or add staff                       |
@@ -174,6 +176,11 @@ restaurant.
 - `POST /owner/bills/{id}/upi` starts a UPI payment at the counter; its link arrives with the bill
   and is drawn as a QR code. A UPI payment already waiting is kept, a waiting cash one is
   cancelled, and a waiting card one refuses it (`CARD_PAYMENT_PENDING`). A manager may do this.
+- Each table in the list has a `status`: `FREE`, `IN_USE` (an order in progress or a bill not paid)
+  or `NEEDS_ATTENTION` (food served and not paid for, or a Hurry Up the kitchen has not seen).
+- Renaming a table leaves the name on its past orders and bills.
+- To agree with the backend: after a new QR code, what happens to people already ordering at the
+  table? The sample lets them carry on.
 - The dashboard draws each QR code from the table's `token`. It must be long and random, and a
   removed table's token must never be used again.
 - "Today" ends at midnight in the restaurant's time zone.

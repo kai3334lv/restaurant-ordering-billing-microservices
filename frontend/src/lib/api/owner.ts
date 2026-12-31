@@ -26,7 +26,7 @@ async function read<T>(schema: z.ZodType<T>, path: string, signal?: AbortSignal)
 }
 
 /** A change. The screen loads the list again afterwards, so the reply is not needed. */
-async function send(method: 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown) {
+async function send(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) {
   await apiRequest(`/v1/owner/${path}`, { method, body });
 }
 
@@ -69,6 +69,11 @@ export const deleteDish = (dishId: string) => send('DELETE', `dishes/${id(dishId
 export const getTables = (signal?: AbortSignal) =>
   read(z.object({ tables: z.array(tableSchema) }), 'tables', signal);
 export const addTable = (label: string) => send('POST', 'tables', { label });
+/** The table's QR code stays the same. */
+export const renameTable = (tableId: string, label: string) =>
+  send('PATCH', `tables/${id(tableId)}`, { label });
+/** A new QR code for the table. The old one stops working. */
+export const newTableCode = (tableId: string) => send('POST', `tables/${id(tableId)}/qr`);
 export const deleteTable = (tableId: string) => send('DELETE', `tables/${id(tableId)}`);
 
 export const getSettings = (signal?: AbortSignal) => read(settingsSchema, 'settings', signal);

@@ -13,23 +13,52 @@ import { Refusal } from './mockRefusal';
 import { changeState, readState } from './mockStore';
 import { sampleRestaurant } from './sampleData';
 
+/** A table as it is stored. How busy it is gets worked out when the list is asked for. */
+type StoredTable = Omit<Table, 'status'>;
+
 /** T01 to T08. T04 keeps the short address `/t/demo`, which is the one to type by hand. */
-const sampleTables: Table[] = Array.from({ length: 8 }, (_, index) => {
+const sampleTables: StoredTable[] = Array.from({ length: 8 }, (_, index) => {
   const id = `t0${index + 1}`;
   return { id, label: id.toUpperCase(), token: id === 't04' ? 'demo' : `demo-${id}` };
 });
 
-export function tables(): Table[] {
-  const { addedTables, removedTables } = readState();
-  const there = (table: Table) => !removedTables.includes(table.id);
-  const sample = sampleTables.filter(there);
+export function tables(): StoredTable[] {
+  const { addedTables, removedTables, tableChanges } = readState();
+  const asNow = (list: StoredTable[]) =>
+    list
+      .filter((table) => !removedTables.includes(table.id))
+      .map((table) => ({ ...table, ...tableChanges[table.id] }));
+  const sample = asNow(sampleTables);
   // A table added by hand before the sample had this many would otherwise show twice.
   const names = new Set(sample.map((table) => table.label));
-  return [...sample, ...addedTables.filter((table) => there(table) && !names.has(table.label))];
+  return [...sample, ...asNow(addedTables).filter((table) => !names.has(table.label))];
 }
 
-const sessionOf = (table: Table) =>
-  table.token === 'demo' ? 'session-demo' : `session-${table.id}`;
+// By ID, so that a table keeps its orders when it gets a new name or code.
+const sessionOf = (table: StoredTable) =>
+  table.id === 't04' ? 'session-demo' : `session-${table.id}`;
+
+function tableStatus(table: StoredTable): Table['status'] {
+  const sessionId = sessionOf(table);
+  const { orders, hurried, hurrySeen } = readState();
+  const theirs = orders.filter((order) => order.sessionId === sessionId);
+  const open = theirs.filter((order) => !['SERVED', 'CANCELLED'].includes(order.status));
+  const owing = listBills(sessionId).bills.filter(
+    (bill) => bill.status === 'UNPAID' || bill.status === 'PENDING',
+  );
+  const servedUnpaid = theirs.some(
+    (order) => order.status === 'SERVED' && owing.some((bill) => bill.orderIds.includes(order.id)),
+  );
+  const stillWaiting = open.some(
+    (order) => order.id in hurried && hurrySeen[order.id] !== hurried[order.id],
+  );
+  if (servedUnpaid || stillWaiting) return 'NEEDS_ATTENTION';
+  return open.length > 0 || owing.length > 0 ? 'IN_USE' : 'FREE';
+}
+
+/** The tables as the dashboard sees them. */
+export const ownerTables = (): Table[] =>
+  tables().map((table) => ({ ...table, status: tableStatus(table) }));
 
 /** The restaurant as the customer pages see it. */
 export const restaurant = () => ({
@@ -59,19 +88,47 @@ export function visitById(sessionId: string): Visit | undefined {
     .find((visit) => visit?.sessionId === sessionId);
 }
 
-export function createTable(value: unknown): void {
+/** A name that can be used: not empty, not long, and not another table's. */
+function freeLabel(value: unknown, tableId?: string) {
   const label = typeof value === 'string' ? value.trim() : '';
-  const taken = tables().some((table) => table.label.toLowerCase() === label.toLowerCase());
   if (!label || label.length > 10) throw new Refusal(400, 'VALIDATION_FAILED');
+  const taken = tables().some(
+    (table) => table.id !== tableId && table.label.toLowerCase() === label.toLowerCase(),
+  );
   if (taken) throw new Refusal(409, 'TABLE_EXISTS');
+  return label;
+}
+
+function theTable(tableId: string) {
+  const table = tables().find((candidate) => candidate.id === tableId);
+  if (!table) throw new Refusal(404, 'NOT_FOUND');
+  return table;
+}
+
+const changeTable = (tableId: string, change: { label?: string; token?: string }) =>
+  changeState((state) => {
+    state.tableChanges[tableId] = { ...state.tableChanges[tableId], ...change };
+  });
+
+export function createTable(value: unknown): void {
+  const label = freeLabel(value);
   // Long and random, so that one table's address cannot be guessed from another's.
   const table = { id: `table-${randomId()}`, label, token: randomId() };
   changeState((state) => void state.addedTables.push(table));
 }
 
+export function renameTable(tableId: string, value: unknown): void {
+  theTable(tableId);
+  changeTable(tableId, { label: freeLabel(value, tableId) });
+}
+
+export function newTableCode(tableId: string): void {
+  theTable(tableId);
+  changeTable(tableId, { token: randomId() });
+}
+
 export function removeTable(tableId: string): void {
-  const table = tables().find((candidate) => candidate.id === tableId);
-  if (!table) throw new Refusal(404, 'NOT_FOUND');
+  const table = theTable(tableId);
   const owing = listBills(sessionOf(table)).bills.some(
     (bill) => bill.status === 'UNPAID' || bill.status === 'PENDING',
   );

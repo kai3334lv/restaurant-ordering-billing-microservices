@@ -66,8 +66,10 @@ export interface MockState {
   addedCategories: Menu['categories'];
   /** Order ID to the time the owner last pressed "Hurry Up". */
   hurried: Record<string, string>;
-  addedTables: Table[];
+  addedTables: Omit<Table, 'status'>[];
   removedTables: string[];
+  /** Table ID to its new name or new QR code. */
+  tableChanges: Record<string, { label?: string; token?: string }>;
   settings: Partial<Settings>;
   staff: Staff[];
   /** The owner or manager signed in on this browser. */
@@ -97,6 +99,7 @@ const empty = (): MockState => ({
   hurried: {},
   addedTables: [],
   removedTables: [],
+  tableChanges: {},
   settings: {},
   staff: [],
   pastSales: [],

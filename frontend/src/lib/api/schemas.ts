@@ -241,6 +241,8 @@ export const tableSchema = z.object({
   label: z.string(),
   /** The secret part of the address in the table's QR code. */
   token: z.string().min(1),
+  /** Needs attention: food was served and is not paid for, or a Hurry Up has not been seen. */
+  status: z.enum(['FREE', 'IN_USE', 'NEEDS_ATTENTION']),
 });
 
 export const settingsSchema = z.object({

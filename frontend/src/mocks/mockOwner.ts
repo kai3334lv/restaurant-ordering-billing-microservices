@@ -19,12 +19,14 @@ import { createPairingCode, listDevices, removeDevice, setUpDevice } from './moc
 import {
   createStaff,
   createTable,
+  newTableCode,
+  ownerTables,
   removeStaff,
   removeTable,
+  renameTable,
   saveSettings,
   settings,
   staff,
-  tables,
 } from './mockRestaurant';
 import { changeState, readState } from './mockStore';
 
@@ -102,8 +104,10 @@ const routes: Route[] = [
   ['PUT', 'dishes/:id', (id, body) => updateDish(id, body)],
   ['PUT', 'dishes/:id/today', (id, body) => setDishOnToday(id, body.onToday)],
   ['DELETE', 'dishes/:id', (id) => removeDish(id)],
-  ['GET', 'tables', () => ({ tables: tables() })],
+  ['GET', 'tables', () => ({ tables: ownerTables() })],
   ['POST', 'tables', (_, body) => createTable(body.label)],
+  ['PATCH', 'tables/:id', (id, body) => renameTable(id, body.label)],
+  ['POST', 'tables/:id/qr', (id) => newTableCode(id)],
   ['DELETE', 'tables/:id', (id) => removeTable(id)],
   ['GET', 'settings', () => settings()],
   ['PUT', 'settings', (_, body) => saveSettings(body)],
