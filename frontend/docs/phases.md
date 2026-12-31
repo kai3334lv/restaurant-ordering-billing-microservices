@@ -6,7 +6,7 @@ end until there is a backend.
 
 | Phase                | Frontend so far                                        | Still missing                                         |
 | -------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| 0. Foundation        | Set up; a fresh copy from GitHub passes its checks     | Checks that run by themselves on GitHub (CI)          |
+| 0. Foundation        | Done, with checks on GitHub after every push           |                                                       |
 | 1. Tenancy, tables   | Tables, QR codes, sign-in, roles, platform admin       | Real accounts and keeping restaurants apart (backend) |
 | 2. Menu              | Done, without photos                                   |                                                       |
 | 3. Ordering, kitchen | Done                                                   | Working across two devices (backend)                  |
@@ -20,5 +20,6 @@ They were not built strictly in order: the owner dashboard came early.
 
 The day notes and some older pages count differently. There, "Phase 2" means the customer website.
 
-**Next, in order:** the rest of Phase 7, release. Most of it needs the backend. Without one, the
-frontend can still be tried on real phones, a tablet and a TV.
+**Now: Phase 7, release.** First, try the frontend on real devices with the
+[device checklist](device-test.md). Deployment on AWS waits for a go-ahead, and a working release
+needs the backend.
