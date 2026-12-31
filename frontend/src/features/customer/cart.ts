@@ -1,7 +1,7 @@
 // The cart, saved on the phone. No prices kept here.
 import { useCallback, useEffect, useState } from 'react';
-import { z } from 'zod';
 import { cartItemSchema, type CartItem } from '../../lib/api/schemas';
+import { z } from '../../lib/zod';
 import { randomId } from '../../shared/randomId';
 
 const cartLineSchema = cartItemSchema.extend({ key: z.string() });

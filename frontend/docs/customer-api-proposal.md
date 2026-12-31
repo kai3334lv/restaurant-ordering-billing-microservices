@@ -215,8 +215,12 @@ tries and resends. The sample data uses 20 fixed codes in turn.
 
 - One restaurant never sees another's data, and one customer never sees another's orders.
 - Table, availability, options, quantities and text length, again, when the order is made.
-- Changes are accepted only as JSON from our own website, with rate limits.
+- Changes are accepted only as JSON from our own website, with rate limits. The app sends every POST
+  as JSON, an empty one as `{}`.
 - Card numbers and payment secrets never touch the frontend.
+
+The API is expected on the same address as the website, under `/api`. More in
+[security-review.md](security-review.md).
 
 ## Questions for the backend
 

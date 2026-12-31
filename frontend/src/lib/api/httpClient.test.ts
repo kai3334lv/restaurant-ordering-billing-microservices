@@ -62,6 +62,20 @@ describe('createHttpClient', () => {
     expect(userMessage(error)).not.toContain('SQL');
   });
 
+  it('marks an empty POST as JSON too, so the backend can refuse everything else', async () => {
+    const fetchFn = respond('');
+    const request = createHttpClient({ baseUrl, fetchFn });
+
+    await request('/thing', { method: 'POST' });
+    expect(fetchFn).toHaveBeenCalledWith(
+      `${baseUrl}/thing`,
+      expect.objectContaining({
+        body: '{}',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      }),
+    );
+  });
+
   it('keeps the status when the error body is not JSON', async () => {
     const request = createHttpClient({ baseUrl, fetchFn: respond('<html>Bad gateway', 502) });
     expect(await failure(request('/thing'))).toMatchObject({ kind: 'http', status: 502 });

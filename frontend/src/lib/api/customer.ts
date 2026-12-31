@@ -1,5 +1,5 @@
 // Customer API calls. Only proposed: see docs/customer-api-proposal.md.
-import { z } from 'zod';
+import { z } from '../zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import {

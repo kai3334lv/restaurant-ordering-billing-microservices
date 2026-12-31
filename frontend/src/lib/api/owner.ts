@@ -1,6 +1,6 @@
 // Owner API calls. Only proposed: see docs/customer-api-proposal.md. The backend must check who is
 // signed in on every one of them; see staffAuth.ts.
-import { z } from 'zod';
+import { z } from '../zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import {

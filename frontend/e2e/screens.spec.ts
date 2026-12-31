@@ -17,6 +17,12 @@ for (const [path, heading] of screens) {
     page.on('console', (message) => {
       if (['error', 'warning'].includes(message.type())) errors.push(message.text());
     });
+    // Nothing the app does may be stopped by its own security policy.
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (event) =>
+        console.error(`blocked by ${event.violatedDirective}: ${event.blockedURI}`),
+      );
+    });
 
     await page.goto(path);
 
@@ -46,6 +52,19 @@ test('the production build contains no mock backend or sample data', async ({ pa
 
   const code = (await Promise.all(scripts)).join('\n');
   expect(code).not.toMatch(/Sample Kitchen|Paneer Tikka|session-demo|Test controls/);
+});
+
+test('a script slipped into the production page does not run', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const ran = await page.evaluate(() => {
+    const script = document.createElement('script');
+    script.textContent = 'document.body.dataset.slippedIn = "yes"';
+    document.body.append(script);
+    return document.body.dataset.slippedIn ?? 'no';
+  });
+  expect(ran).toBe('no');
 });
 
 test('opening the kitchen does not download the other interfaces', async ({ page }) => {

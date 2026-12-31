@@ -1,16 +1,19 @@
 // Staff sign-in and screen pairing against the mock backend: who gets in, and what they may do.
 
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Providers } from '../../app/Providers';
+import { createQueryClient } from '../../app/queryClient';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { SAMPLE_PASSWORD, signInEverywhere } from '../../mocks/mockStaff';
 import { readState } from '../../mocks/mockStore';
+import { SignIn } from './SignIn';
 
 function open(path: string) {
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });
@@ -68,6 +71,20 @@ describe('owner sign-in', () => {
     view.unmount();
     open('/owner');
     expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+  });
+
+  it('forgets the lists left by a sign-in that ran out', async () => {
+    overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });
+    const client = createQueryClient();
+    client.setQueryData(['owner', 'orders'], 'what the last person saw');
+    render(
+      <QueryClientProvider client={client}>
+        <SignIn />
+      </QueryClientProvider>,
+    );
+
+    await fillIn('manager@example.com', SAMPLE_PASSWORD);
+    await waitFor(() => expect(client.getQueryData(['owner', 'orders'])).toBeUndefined());
   });
 
   it('gives a manager no settings', async () => {

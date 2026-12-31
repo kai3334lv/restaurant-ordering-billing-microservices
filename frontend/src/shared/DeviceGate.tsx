@@ -24,7 +24,11 @@ function PairScreen({ kind }: { kind: DeviceKind }) {
   const [code, setCode] = useState('');
   const pair = useMutation({
     mutationFn: () => pairDevice(kind, code),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['staff'] }),
+    onSuccess: () => {
+      // The screen may now belong to another restaurant: forget the orders it showed before.
+      client.removeQueries({ queryKey: [kind === 'KITCHEN' ? 'kitchen' : 'display'] });
+      return client.invalidateQueries({ queryKey: ['staff'] });
+    },
   });
 
   const submit = (event: FormEvent) => {

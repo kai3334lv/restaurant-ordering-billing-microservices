@@ -20,7 +20,11 @@ export function SignIn() {
   const [empty, setEmpty] = useState(false);
   const login = useMutation({
     mutationFn: () => signInStaff(email.trim(), password),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['staff'] }),
+    onSuccess: () => {
+      // A sign-in that ran out leaves lists behind. The next person must not see them.
+      client.removeQueries({ queryKey: ['owner'] });
+      return client.invalidateQueries({ queryKey: ['staff'] });
+    },
   });
 
   const submit = (event: FormEvent) => {

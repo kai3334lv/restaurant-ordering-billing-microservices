@@ -1,6 +1,6 @@
 // TV screen API call. Only proposed: see docs/customer-api-proposal.md. A real screen would need
 // its own read-only sign-in.
-import { z } from 'zod';
+import { z } from '../zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import { tvOrderSchema } from './schemas';

@@ -1,6 +1,6 @@
 // Live updates. Messages only say what changed.
-import { z } from 'zod';
 import { openEventStream, type EventStream } from '../api';
+import { z } from '../zod';
 
 const eventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('order.updated'), orderId: z.string(), version: z.int() }),

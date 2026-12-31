@@ -22,7 +22,10 @@ export function createHttpClient({ baseUrl, fetchFn, timeoutMs = 10_000 }: Clien
   return async function request(path: string, options: RequestOptions = {}): Promise<unknown> {
     if (!baseUrl) throw new ApiError('not-configured');
 
-    const { method = 'GET', body, headers, signal } = options;
+    const { method = 'GET', headers, signal } = options;
+    // Another website can make a browser send us a plain POST, but not one marked as JSON. So
+    // every POST is JSON, even an empty one, and the backend can refuse anything else.
+    const body = options.body ?? (method === 'POST' ? {} : undefined);
     // Give up if the server is too slow, or if the screen that asked has been closed.
     const controller = new AbortController();
     let timedOut = false;

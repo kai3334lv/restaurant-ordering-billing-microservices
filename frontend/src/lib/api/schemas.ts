@@ -1,5 +1,5 @@
 // Shapes of the backend replies, checked when they arrive.
-import { z } from 'zod';
+import { z } from '../zod';
 
 const money = z.int().nonnegative();
 

@@ -14,7 +14,24 @@ describe('readConfig', () => {
     expect(readConfig({ VITE_API_BASE_URL: input }).apiBaseUrl).toBe(expected);
   });
 
-  it.each(['api.example.com', '//evil.example.com', 'ftp://example.com'])('rejects %s', (input) => {
-    expect(() => readConfig({ VITE_API_BASE_URL: input })).toThrow(/VITE_API_BASE_URL/);
-  });
+  it.each(['api.example.com', '//evil.example.com', '/\\evil.example.com', 'ftp://example.com'])(
+    'rejects %s',
+    (input) => {
+      expect(() => readConfig({ VITE_API_BASE_URL: input })).toThrow(/VITE_API_BASE_URL/);
+    },
+  );
+
+  it.each(['http://api.example.com', 'http://localhost.example.com'])(
+    'refuses %s on the live site',
+    (input) => {
+      expect(() => readConfig({ VITE_API_BASE_URL: input, PROD: true })).toThrow(/https/);
+    },
+  );
+
+  it.each(['https://api.example.com', 'http://localhost:8080', '/api'])(
+    'allows %s on the live site',
+    (input) => {
+      expect(readConfig({ VITE_API_BASE_URL: input, PROD: true }).apiBaseUrl).toBe(input);
+    },
+  );
 });

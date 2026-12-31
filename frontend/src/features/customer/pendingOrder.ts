@@ -1,5 +1,5 @@
 // Saves an order or payment with a key before sending, so a retry can't make a second one.
-import { z } from 'zod';
+import { z } from '../../lib/zod';
 import { ApiError } from '../../lib/api';
 import {
   cartItemSchema,

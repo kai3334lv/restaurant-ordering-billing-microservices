@@ -46,4 +46,6 @@ the same Wi-Fi.
 - `src/mocks` the made-up backend
 - `docs` plan, decisions and daily notes
 
-The backend address goes in `VITE_API_BASE_URL` (see `.env.example`).
+The backend address goes in `VITE_API_BASE_URL` (see `.env.example`). On the live site it must be a
+path such as `/api` or an `https://` address. See the [security review](docs/security-review.md)
+before putting it online.
