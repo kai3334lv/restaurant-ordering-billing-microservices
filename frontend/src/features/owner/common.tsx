@@ -7,6 +7,8 @@ import { errorCode, userMessage } from '../../lib/api';
 import styles from './Owner.module.css';
 
 const REFRESH_MS = 10_000;
+/** The API gives no currency to the owner yet; the restaurants so far work in rupees. */
+export const CURRENCY = 'INR';
 
 /** A list from the backend, loaded again every few seconds so that new orders show up. */
 export function useOwnerData<T>(

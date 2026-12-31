@@ -1,16 +1,13 @@
 // Owner dashboard. The owner gets every admin right except changing preparation status. A manager
 // signs in the same way, but has no settings and cannot give refunds.
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router';
-import { ScreenLayout, Spinner, useToast } from '../../design-system';
-import { userMessage } from '../../lib/api';
+import { ScreenLayout, Spinner } from '../../design-system';
 import { getOwnerOrders, getSettings } from '../../lib/api/owner';
 import type { StaffSession } from '../../lib/api/schemas';
-import { getStaffSession, signOutStaff } from '../../lib/api/staffAuth';
 import { useWaitingAlert } from './alerts';
-import { Loaded, Quiet, useOwnerData } from './common';
+import { CURRENCY, Loaded, Quiet, useOwnerData } from './common';
 import { MenuTab } from './MenuTab';
 import { MoneyTab } from './MoneyTab';
 import { isWaiting, OrdersTab } from './OrdersTab';
@@ -18,13 +15,10 @@ import styles from './Owner.module.css';
 import { SalesTab } from './SalesTab';
 import { SettingsTab } from './SettingsTab';
 import { SignIn } from './SignIn';
+import { useSignOut, useStaffSession } from './staffSession';
 import { TablesTab } from './TablesTab';
 
 const allTabs = ['Orders', 'Menu', 'Tables', 'Money', 'Sales', 'Settings'] as const;
-/** The API gives no currency to the owner yet; the restaurants so far work in rupees. */
-const CURRENCY = 'INR';
-/** How often to check that the sign-in has not ended. */
-const CHECK_MS = 30_000;
 
 interface SignedInProps {
   who: StaffSession;
@@ -33,17 +27,7 @@ interface SignedInProps {
 
 /** Who is signed in, the alert sound and the way out. */
 function SignedInAs({ who, sound }: SignedInProps) {
-  const client = useQueryClient();
-  const toast = useToast();
-  const signOut = useMutation({
-    mutationFn: signOutStaff,
-    onSuccess: () => {
-      // Forget the lists, so that the next person to sign in starts afresh.
-      client.setQueryData(['staff', 'me'], null);
-      client.removeQueries({ queryKey: ['owner'] });
-    },
-    onError: (error) => toast({ message: userMessage(error), tone: 'danger' }),
-  });
+  const signOut = useSignOut();
 
   return (
     <div className={styles.who}>
@@ -102,11 +86,7 @@ function Dashboard({ who }: { who: StaffSession | undefined }) {
 }
 
 export function OwnerScreen() {
-  const me = useQuery({
-    queryKey: ['staff', 'me'],
-    queryFn: ({ signal }) => getStaffSession(signal),
-    refetchInterval: CHECK_MS,
-  });
+  const me = useStaffSession();
 
   return (
     <ScreenLayout title="Owner dashboard" width="narrow">

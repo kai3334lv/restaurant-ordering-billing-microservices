@@ -6,6 +6,7 @@ const screens = [
   ['/t/example', 'Menu'],
   ['/kitchen', 'Kitchen'],
   ['/owner', 'Owner dashboard'],
+  ['/phone', 'Live orders'],
   ['/display', 'Order status'],
   ['/nothing-here', 'Page not found'],
 ] as const;

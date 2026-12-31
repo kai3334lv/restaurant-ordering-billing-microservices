@@ -14,7 +14,7 @@ import { formatMoney } from '../../shared/money';
 import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
 import styles from './Owner.module.css';
 
-const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
+export const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
   PLACED: { label: 'New', tone: 'neutral' },
   ACCEPTED: { label: 'Accepted', tone: 'active' },
   PREPARING: { label: 'Preparing', tone: 'active' },
@@ -23,9 +23,9 @@ const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
   CANCELLED: { label: 'Cancelled', tone: 'danger' },
 };
 
-const open: OrderStatus[] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY'];
+export const open: OrderStatus[] = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY'];
 
-const clock = (time: string) =>
+export const clock = (time: string) =>
   new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 /** Not accepted yet, so the kitchen does not have it. */

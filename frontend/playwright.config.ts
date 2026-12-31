@@ -14,6 +14,7 @@ const phoneTests = [
   'ordering.spec.ts',
   'tracking.spec.ts',
   'bill.spec.ts',
+  'phone.spec.ts',
   'small-phones.spec.ts',
 ];
 

@@ -331,6 +331,21 @@ const shots = [
     },
     'whole page',
   ],
+  [
+    'phone-app',
+    '/t/demo/dish/chicken-biryani',
+    // Allowed to notify, as the owner's phone would be.
+    { ...phone, permissions: ['notifications'] },
+    async (page) => {
+      await placeOrder(page);
+      await ownerAccepts(page);
+      await page.goto(`http://localhost:${port}/t/demo/dish/chicken-biryani`);
+      await placeOrder(page);
+      await page.goto(`http://localhost:${port}/phone`);
+      await page.getByRole('heading', { name: 'Waiting to be accepted (1)' }).waitFor();
+    },
+    'whole page',
+  ],
   ['owner-sign-in', '/owner', phone],
   [
     'owner-settings',
@@ -368,7 +383,8 @@ async function signInStaff(page) {
 
 const server = await createServer({ root, mode: 'mock', server: { port, strictPort: true } });
 await server.listen();
-const browser = await chromium.launch();
+// The full browser rather than the headless shell, which always refuses notifications.
+const browser = await chromium.launch({ channel: 'chromium' });
 
 try {
   for (const [name, path, options, prepare, whole] of shots) {

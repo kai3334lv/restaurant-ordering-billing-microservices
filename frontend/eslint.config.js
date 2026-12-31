@@ -39,5 +39,6 @@ export default defineConfig([
     files: ['*.{js,ts}', 'e2e/**/*.ts', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
+  { files: ['public/**/*.js'], languageOptions: { globals: globals.serviceworker } },
   ...featureBoundaries,
 ]);

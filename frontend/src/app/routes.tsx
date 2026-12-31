@@ -39,6 +39,13 @@ const screens: RouteObject[] = [
     }),
   },
   {
+    // The owner's own phone: live orders and Accept. It installs as an app.
+    path: 'phone',
+    lazy: async () => ({
+      Component: (await import('../features/owner/PhoneScreen')).PhoneScreen,
+    }),
+  },
+  {
     path: 'display',
     lazy: async () => ({
       Component: (await import('../features/tv/TvScreen')).TvScreen,

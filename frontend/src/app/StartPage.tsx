@@ -7,6 +7,7 @@ const developerLinks = [
   ['/t/example', 'Customer'],
   ['/kitchen', 'Kitchen'],
   ['/owner', 'Owner'],
+  ['/phone', 'Owner phone app'],
   ['/display', 'TV display'],
   ['/dev/components', 'Component preview'],
 ] as const;

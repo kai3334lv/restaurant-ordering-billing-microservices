@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner` and `/display` (TV).
+The screens are at `/t/:tableToken` (customer), `/kitchen`, `/owner`, `/phone` and `/display` (TV).
 
 There is no backend yet. To try it with made-up data, run `npm run dev:mock` and open `/t/demo`
 (customer), `/kitchen`, `/owner` and `/display` in tabs of the same browser. The made-up data is kept in the
@@ -30,6 +30,10 @@ The owner dashboard asks for a sign-in: `owner@example.com` or `manager@example.
 screen and TV open by themselves; another device asks once for a pairing code from the owner's
 Settings. An order reaches the kitchen once it is accepted on the dashboard, with the usual cooking
 time set there.
+
+The owner's phone app is at `/phone`: live orders to look at, with alerts. Open it on the phone and
+press "Install app" (on an iPhone: Share, then "Add to Home Screen"). Installing and alerts need an
+`https` address, or `localhost`.
 
 To open it on your phone, run `npm run dev:mock -- --host` and use the "Network" address while on
 the same Wi-Fi.

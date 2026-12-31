@@ -41,6 +41,13 @@ What has been decided for the frontend.
 - It arrives already accepted, with the restaurant's usual cooking time (15 minutes until the owner
   changes it). The kitchen can add time.
 
+## The owner's phone app
+
+- A separate small app at `/phone`, installed on the owner's own phone. The dashboard stays on the
+  restaurant's computer or tablet.
+- It is read only: live orders and alerts. Orders are accepted on the dashboard.
+- Alerts work while the app is open. Alerts while it is closed need the backend to send them.
+
 ## Welcome
 
 - Scanning a table's code opens "Welcome to" with the restaurant's name, logo, address and the table.

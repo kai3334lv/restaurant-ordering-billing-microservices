@@ -188,6 +188,28 @@ What the calls return, as built:
 - `google` is sent the ID token as `credential`. The server must verify it.
 - Error codes here: `OTP_INVALID`, `OTP_EXPIRED`, `IDENTITY_IN_USE`, `SIGN_IN_FAILED`.
 
+## The owner's phone app
+
+`/phone` installs as its own app. It only shows the live orders, using `GET /owner/orders`: it has
+no button that changes anything. That is how the screen is built, not a permission. The same
+sign-in still works on the dashboard, so the backend should be able to give the phone app a sign-in
+that can only read.
+
+The app notifies while it is open. To notify while it is closed, the backend has to send Web Push
+messages. Proposed, and not yet called by the app:
+
+| Call                               | What it does                            |
+| ---------------------------------- | --------------------------------------- |
+| `GET /owner/push/key`              | The public key to sign up with          |
+| `POST /owner/push/subscriptions`   | Keep this phone's `endpoint` and `keys` |
+| `DELETE /owner/push/subscriptions` | Stop sending to this phone              |
+
+- Only a signed-in owner or manager can add a phone, and it only hears of their own restaurant.
+- Send one message when an order is placed: `type` (`order.waiting`), `orderId`, `orderNumber` and
+  `tableLabel`. Nothing else: it can show on a locked screen.
+- Stop sending on sign-out, when the person is removed, and when the push service says the phone is
+  gone. The private key never leaves the server.
+
 ## Kitchen screen
 
 Proposed too. Every call needs a paired kitchen screen of that restaurant; an owner's sign-in is
