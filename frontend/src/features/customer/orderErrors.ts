@@ -27,6 +27,8 @@ export function orderMessage(error: unknown): string {
       return 'Prices have changed. Check the new total, then place your order again.';
     case 'RESTAURANT_CLOSED':
       return 'The restaurant has stopped taking orders. Nothing was ordered.';
+    case 'RESTAURANT_UNAVAILABLE':
+      return 'Ordering is not available here. Nothing was ordered: please ask a member of staff.';
     case 'RATE_LIMITED':
       return 'Too many tries. Wait a moment, then tap Place order again.';
     case 'SESSION_EXPIRED':

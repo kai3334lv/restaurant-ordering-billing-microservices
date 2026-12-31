@@ -115,6 +115,31 @@ describe('partial refunds', () => {
     expect(given()).toEqual([5000]);
   });
 
+  it('remembers an unconfirmed refund even after another one is tried', async () => {
+    const user = userEvent.setup();
+    paidBill();
+    const connection = { dropReply: true };
+    open(connection);
+    await user.click(await button(/^Refund table T04/));
+    await user.type(reason(), 'Cold food');
+
+    const refundOf = async (rupees: string) => {
+      await user.clear(amount());
+      await user.type(amount(), rupees);
+      await user.click(screen.getByRole('button', { name: `Refund ₹${rupees}.00` }));
+    };
+    await refundOf('50');
+    await waitFor(() => expect(screen.getByText('Refunded ₹50.00: Cold food')).toBeInTheDocument());
+    await refundOf('10');
+    await waitFor(() => expect(screen.getByText('Refunded ₹10.00: Cold food')).toBeInTheDocument());
+
+    // Back to the first amount: it has been paid, and must not be paid again.
+    connection.dropReply = false;
+    await refundOf('50');
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Reason' })).toBeNull());
+    expect(given()).toEqual([5000, 1000]);
+  });
+
   it('gives back exactly what a cancelled order is owed', async () => {
     const user = userEvent.setup();
     paidBill();

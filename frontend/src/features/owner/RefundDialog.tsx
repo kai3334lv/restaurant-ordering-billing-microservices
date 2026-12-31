@@ -34,8 +34,11 @@ export function RefundDialog({
   const [typed, setTyped] = useState(() => ((asked || left) / 100).toFixed(2));
   const [reason, setReason] = useState(asked ? 'Order cancelled.' : '');
   const [tried, setTried] = useState(false);
-  /** Kept until the server answers, so that pressing again cannot pay a second time. */
-  const attempt = useRef<{ what: string; key: string; request: RefundRequest }>(null);
+  /**
+   * Each refund that has been sent, by amount and reason, until the server says no to it. Sending
+   * one again repeats it exactly, so it cannot pay a second time, even after trying another.
+   */
+  const attempts = useRef(new Map<string, { key: string; request: RefundRequest }>());
   const action = useOwnerAction({ quiet: true });
 
   const amount = asked || toPaise(typed);
@@ -50,20 +53,19 @@ export function RefundDialog({
     event.preventDefault();
     setTried(true);
     const what = `${amount} ${reason.trim()}`;
+    let attempt = attempts.current.get(what);
     // The same refund again is not checked again: if it did go through, less is left now.
-    if (attempt.current?.what !== what) {
+    if (!attempt) {
       if (errors.amount || errors.reason) return;
-      attempt.current = {
-        what,
-        key: randomId(),
-        request: { amount, reason: reason.trim(), expectedVersion: bill.version },
-      };
+      const request = { amount, reason: reason.trim(), expectedVersion: bill.version };
+      attempt = { key: randomId(), request };
+      attempts.current.set(what, attempt);
     }
-    const { request, key } = attempt.current;
+    const { request, key } = attempt;
     action.mutate(() => refundBill(bill.id, request, key), {
       onSuccess: onClose,
       onError: (error) => {
-        if (wasRefused(error)) attempt.current = null;
+        if (wasRefused(error)) attempts.current.delete(what);
       },
     });
   };

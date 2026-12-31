@@ -7,7 +7,7 @@ import { RouterProvider } from 'react-router/dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
-import { overrideTransport } from '../../lib/api';
+import { ApiError, overrideTransport, userMessage } from '../../lib/api';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { SAMPLE_PASSWORD, signInEverywhere } from '../../mocks/mockStaff';
 import { changeState, readState } from '../../mocks/mockStore';
@@ -119,6 +119,14 @@ describe('a switched-off restaurant', () => {
     switchedOff();
     open(path);
     expect(await screen.findByText('This restaurant is switched off')).toBeInTheDocument();
+  });
+
+  it('tells a customer who was already ordering what to do', () => {
+    const refused = new ApiError('http', {
+      status: 409,
+      body: { error: { code: 'RESTAURANT_UNAVAILABLE' } },
+    });
+    expect(userMessage(refused)).toContain('ask a member of staff');
   });
 
   it('takes no customers', async () => {

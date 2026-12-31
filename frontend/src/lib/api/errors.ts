@@ -47,6 +47,9 @@ export function userMessage(error: unknown): string {
     case 'timeout':
       return 'The server took too long to reply. Please try again.';
     case 'http':
+      if (errorCode(error) === 'RESTAURANT_UNAVAILABLE') {
+        return 'Ordering is not available here. Please ask a member of staff.';
+      }
       // A guest has nothing to sign in to: the table QR code starts a new session.
       if (errorCode(error) === 'SESSION_EXPIRED') return 'Please scan the table QR code again.';
       if (error.status === 401) return 'Your session has ended. Please sign in again.';
