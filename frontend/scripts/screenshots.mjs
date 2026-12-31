@@ -286,15 +286,40 @@ const shots = [
     phone,
     ownerTab('Money', (page) => page.getByText('Still to collect')),
   ],
+  ['owner-sign-in', '/owner', phone],
   [
     'owner-settings',
     '/owner?tab=Settings',
     phone,
     (page) => page.getByRole('button', { name: 'Save details' }).waitFor(),
   ],
+  [
+    'owner-screens',
+    '/owner?tab=Settings',
+    phone,
+    async (page) => {
+      await page.getByRole('button', { name: 'Add a kitchen screen' }).click();
+      await page.getByText(/^\d{6}$/).waitFor();
+    },
+    'whole page',
+  ],
+  ['kitchen-pairing', '/kitchen', desktop],
+  ['tv-pairing', '/display', television],
   ['tv', '/display', television, busyTv],
   ['components', '/dev/components', desktop],
 ];
+
+/** These pictures are of the sign-in and pairing screens themselves. */
+const signedOut = ['owner-sign-in', 'kitchen-pairing', 'tv-pairing'];
+
+/** Every other picture starts as the owner, on a paired kitchen screen and TV. */
+async function signInStaff(page) {
+  await page.evaluate(async () => {
+    const file = '/src/mocks/mockStaff.ts';
+    (await import(/* @vite-ignore */ file)).signInEverywhere();
+  });
+  await page.reload();
+}
 
 const server = await createServer({ root, mode: 'mock', server: { port, strictPort: true } });
 await server.listen();
@@ -305,6 +330,7 @@ try {
     const context = await browser.newContext(options);
     const page = await context.newPage();
     await page.goto(`http://localhost:${port}${path}`);
+    if (!signedOut.includes(name)) await signInStaff(page);
     await page.getByRole('heading', { level: 1 }).waitFor();
     // The menu arrives after the restaurant name.
     if (path === '/t/demo') await page.getByRole('region', { name: 'Menu' }).waitFor();

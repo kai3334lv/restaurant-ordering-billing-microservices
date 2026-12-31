@@ -1,6 +1,8 @@
 // What the pretend backend remembers, kept in browser storage.
 import type {
   Bill,
+  Device,
+  DeviceKind,
   DishInput,
   Menu,
   MenuItem,
@@ -59,6 +61,13 @@ export interface MockState {
   removedTables: string[];
   settings: Partial<Settings>;
   staff: Staff[];
+  /** The owner or manager signed in on this browser. */
+  staffEmail: string | null;
+  /** Paired kitchen screens and TVs, and which of them this browser is. */
+  devices: Device[];
+  thisDevice: Partial<Record<DeviceKind, string>>;
+  pairingCodes: Partial<Record<DeviceKind, { code: string; expiresAt: number }>>;
+  wrongTries: { count: number; lockedUntil: number };
 }
 
 export const STORAGE_KEY = 'mock-backend';
@@ -81,6 +90,11 @@ const empty = (): MockState => ({
   removedTables: [],
   settings: {},
   staff: [],
+  staffEmail: null,
+  devices: [],
+  thisDevice: {},
+  pairingCodes: {},
+  wrongTries: { count: 0, lockedUntil: 0 },
   links: {},
   accounts: {},
   signedIn: null,

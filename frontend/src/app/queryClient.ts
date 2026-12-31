@@ -1,7 +1,8 @@
 // Settings for loading server data, mainly when a failed request is tried again.
 
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError } from '../lib/api';
+import { isSignedOut } from '../lib/api/errors';
 
 const MAX_RETRIES = 2;
 
@@ -13,11 +14,19 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 export function createQueryClient() {
-  return new QueryClient({
+  const client: QueryClient = new QueryClient({
+    // A list that answers "who are you?" means the sign-in has ended or the screen was removed.
+    // Checking again brings up the sign-in screen.
+    queryCache: new QueryCache({
+      onError: (error) => {
+        if (isSignedOut(error)) void client.invalidateQueries({ queryKey: ['staff'] });
+      },
+    }),
     defaultOptions: {
       queries: { retry: shouldRetry },
       // Never repeat an action automatically: it could create a second order or payment.
       mutations: { retry: false },
     },
   });
+  return client;
 }

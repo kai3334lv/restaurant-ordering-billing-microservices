@@ -96,9 +96,32 @@ suggestions that still need a yes:
 - Decide what happens when someone asks for their data to be deleted (get legal advice). The owner
   does not see phone numbers or emails.
 
+## Staff sign-in and screens
+
+Proposed too. People sign in; kitchen screens and TVs are paired. Both are kept in httpOnly,
+secure cookies, never in the page.
+
+| Call                         | What it does                             |
+| ---------------------------- | ---------------------------------------- |
+| `GET /staff/me`              | `role` (`OWNER`, `MANAGER`) and `email`  |
+| `POST /staff/login`          | `email` and `password`                   |
+| `POST /staff/logout`         | Sign out                                 |
+| `GET /devices/me?kind=`      | This screen: `id`, `kind`, `name`        |
+| `POST /devices/pair`         | `kind` (`KITCHEN`, `DISPLAY`) and `code` |
+| `POST /owner/pairing-codes`  | `kind`; answers with `code`, `expiresAt` |
+| `GET /owner/devices`         | Paired screens, with `pairedAt`          |
+| `DELETE /owner/devices/{id}` | Remove a screen                          |
+
+- Not signed in or not paired is `401`. Allowed to sign in but not to do this is `403`.
+- Error codes: `INVALID_LOGIN`, `PAIRING_CODE_INVALID`, `TOO_MANY_ATTEMPTS` (status 429).
+- A pairing code is six random digits, works once, for one kind of screen, for ten minutes.
+- Store passwords hashed (Argon2id) and limit tries on both passwords and codes.
+- A manager is refused refunds, staff, settings changes and screens.
+
 ## Owner dashboard
 
-Proposed too. Every call needs a signed-in owner and answers only for their own restaurant.
+Proposed too. Every call needs a signed-in owner or manager and answers only for their own
+restaurant.
 
 | Call                               | What it does                           |
 | ---------------------------------- | -------------------------------------- |
@@ -138,7 +161,8 @@ What the calls return, as built:
 
 ## Kitchen screen
 
-Proposed too. Every call needs a signed-in kitchen screen of that restaurant. No reply has a price.
+Proposed too. Every call needs a paired kitchen screen of that restaurant; an owner's sign-in is
+not enough. No reply has a price.
 
 | Call                                 | What it does                          |
 | ------------------------------------ | ------------------------------------- |
@@ -160,7 +184,7 @@ Proposed too. Every call needs a signed-in kitchen screen of that restaurant. No
 
 ## TV screen
 
-Proposed too. The screen needs its own sign-in that can only read, for one restaurant.
+Proposed too. Every call needs a paired TV, which can only read, for one restaurant.
 
 | Call                  | What it does                 |
 | --------------------- | ---------------------------- |
@@ -191,3 +215,4 @@ tries and resends. The sample data uses 20 fixed codes in turn.
 2. Which payment provider?
 3. How long should a table session last?
 4. Should menus mark "contains egg"?
+5. How does a new manager get a password, and how is a forgotten one reset?

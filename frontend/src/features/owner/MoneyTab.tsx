@@ -26,7 +26,7 @@ const kept = (bill: OwnerBill) =>
 
 const isToday = (time: string) => new Date(time).toDateString() === new Date().toDateString();
 
-export function MoneyTab({ currency }: { currency: string }) {
+export function MoneyTab({ currency, canRefund }: { currency: string; canRefund: boolean }) {
   const query = useOwnerData('bills', getOwnerBills);
   const [question, setQuestion] = useState<Question | null>(null);
   const money = (amount: number) => formatMoney(amount, currency);
@@ -65,7 +65,7 @@ export function MoneyTab({ currency }: { currency: string }) {
               Mark as paid
             </Quiet>
           )}
-          {refundable > 0 && (
+          {canRefund && refundable > 0 && (
             <Quiet
               danger
               label={`Refund ${money(refundable)} to table ${bill.tableLabel}`}

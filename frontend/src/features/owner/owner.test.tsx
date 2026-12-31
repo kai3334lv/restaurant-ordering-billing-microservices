@@ -10,11 +10,13 @@ import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
 import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
+import { signInEverywhere } from '../../mocks/mockStaff';
 import { currentMenu } from '../../mocks/mockMenu';
 import { readState } from '../../mocks/mockStore';
 import { scanQr } from '../../test/scanQr';
 
 function open(path: string) {
+  signInEverywhere();
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(

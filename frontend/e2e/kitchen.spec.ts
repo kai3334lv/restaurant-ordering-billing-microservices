@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll, readTheScreen } from './support';
+import { expectAccessible, expectNoSidewaysScroll, readTheScreen, signInStaff } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -14,6 +14,7 @@ test('the kitchen gets an order and the customer watches it move', async ({ page
     });
   }
 
+  await signInStaff(kitchen);
   await kitchen.goto('/kitchen');
   await expect(kitchen.getByRole('heading', { name: 'New (0)' })).toBeVisible();
 
@@ -56,6 +57,7 @@ test('the kitchen gets an order and the customer watches it move', async ({ page
 
 test('the kitchen fits the smallest phones', async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 640 });
+  await signInStaff(page);
   await page.goto('/t/demo/dish/dal-makhani');
   await page.getByRole('button', { name: 'Add to cart' }).click();
   await page.getByRole('link', { name: 'View cart · 1 item' }).click();

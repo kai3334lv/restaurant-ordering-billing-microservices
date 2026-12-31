@@ -10,6 +10,7 @@ import { overrideTransport } from '../../lib/api';
 import { displayRequest, TV_READY_MS } from '../../mocks/mockDisplay';
 import { announce, openMockEvents } from '../../mocks/mockEvents';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
+import { signInEverywhere } from '../../mocks/mockStaff';
 import { kitchenRequest } from '../../mocks/mockKitchen';
 import { createOrder, quote } from '../../mocks/mockOrders';
 import { changeState, readState } from '../../mocks/mockStore';
@@ -47,6 +48,7 @@ function move(orderId: string, to: string) {
 const board = () => displayRequest('GET', 'board', '{}').data;
 
 function open() {
+  signInEverywhere();
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch, openEvents: openMockEvents });
   const router = createMemoryRouter(routes, { initialEntries: ['/display'] });
   render(

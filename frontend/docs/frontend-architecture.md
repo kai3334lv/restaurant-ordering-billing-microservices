@@ -42,7 +42,17 @@ What has been decided for the frontend.
 - A wrong tap can be undone for two minutes, but not a rejection or cancellation.
 - "Hurry Up" stays on the order until the kitchen presses "Got it".
 - The kitchen can mark a dish sold out. Sound needs one tap to switch on.
-- There is no kitchen sign-in yet.
+
+## Staff sign-in (screens built; the checks are pretend)
+
+- The owner and manager sign in to the dashboard with email and password.
+- A manager has no settings (staff, screens, taking orders) and cannot give refunds. This can be
+  made a choice of the restaurant later.
+- A kitchen screen or TV is paired once, with a six-digit code from the owner that works once and
+  for ten minutes. The owner can remove it. Staff do not sign in to it one by one.
+- The owner's sign-in does not open the kitchen screen.
+- The app stores no password or code. The backend keeps the sign-in in a secure cookie and checks
+  every request.
 
 ## TV screen
 
@@ -50,7 +60,7 @@ What has been decided for the frontend.
 - Table, order number, status, minutes left and dishes. No prices, notes or personal details.
 - A status changes at once; orders join and leave only when the page turns.
 - A ready order stays until served, at most 15 minutes.
-- It should have its own read-only sign-in once there is a backend.
+- Its pairing can only read the order board.
 
 ## Colours
 

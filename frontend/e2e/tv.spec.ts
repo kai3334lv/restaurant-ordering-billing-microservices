@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll, seedOrders } from './support';
+import { expectAccessible, expectNoSidewaysScroll, seedOrders, signInStaff } from './support';
 
 test('the TV screen is dark, uses large type and fits 1080p', async ({ page }) => {
   await page.goto('/display');
@@ -32,6 +32,7 @@ test.describe('with sample orders', () => {
     page.on('console', (message) => {
       if (['error', 'warning'].includes(message.type())) errors.push(message.text());
     });
+    await signInStaff(page);
     await page.goto('/display');
     await expect(page.getByRole('heading', { name: 'No orders right now' })).toBeVisible();
 

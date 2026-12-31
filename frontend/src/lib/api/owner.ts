@@ -1,14 +1,18 @@
-// Owner API calls. Only proposed: see docs/customer-api-proposal.md. No owner sign-in exists yet.
+// Owner API calls. Only proposed: see docs/customer-api-proposal.md. The backend must check who is
+// signed in on every one of them; see staffAuth.ts.
 import { z } from 'zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';
 import {
+  deviceSchema,
   ownerBillSchema,
   ownerMenuSchema,
   ownerOrderSchema,
+  pairingCodeSchema,
   settingsSchema,
   staffSchema,
   tableSchema,
+  type DeviceKind,
   type DishInput,
   type Settings,
   type StaffRole,
@@ -65,3 +69,12 @@ export const getStaff = (signal?: AbortSignal) =>
   read(z.object({ staff: z.array(staffSchema) }), 'staff', signal);
 export const addStaff = (name: string, role: StaffRole) => send('POST', 'staff', { name, role });
 export const deleteStaff = (staffId: string) => send('DELETE', `staff/${id(staffId)}`);
+
+export const getDevices = (signal?: AbortSignal) =>
+  read(z.object({ devices: z.array(deviceSchema) }), 'devices', signal);
+/** A code to type on a new kitchen screen or TV. */
+export async function createPairingCode(kind: DeviceKind) {
+  const data = await apiRequest('/v1/owner/pairing-codes', { method: 'POST', body: { kind } });
+  return pairingCodeSchema.parse(data);
+}
+export const removeDevice = (deviceId: string) => send('DELETE', `devices/${id(deviceId)}`);

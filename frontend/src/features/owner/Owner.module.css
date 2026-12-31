@@ -162,3 +162,19 @@
   overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
 }
+
+/* Big and spaced out: it is read from this screen and typed on another. */
+.pairingCode {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.3em;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}

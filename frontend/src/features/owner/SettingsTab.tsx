@@ -1,4 +1,4 @@
-// The restaurant's own details, whether it is taking orders, and who works there.
+// The restaurant's own details, whether it is taking orders, its screens and who works there.
 
 import { useState, type FormEvent } from 'react';
 import { Button, Switch, TextField, useToast } from '../../design-system';
@@ -6,6 +6,7 @@ import { addStaff, deleteStaff, getStaff, saveSettings } from '../../lib/api/own
 import type { Settings, StaffRole } from '../../lib/api/schemas';
 import { Confirm, Loaded, Quiet, useOwnerAction, useOwnerData, type Question } from './common';
 import styles from './Owner.module.css';
+import { ScreensList } from './ScreensList';
 
 const roles: Record<StaffRole, string> = { MANAGER: 'Manager', KITCHEN: 'Kitchen' };
 const webAddress = /^https?:\/\/\S+$/i;
@@ -162,6 +163,7 @@ export function SettingsTab({ settings }: { settings: Settings }) {
   return (
     <>
       <Details saved={settings} />
+      <ScreensList />
       <StaffList />
     </>
   );

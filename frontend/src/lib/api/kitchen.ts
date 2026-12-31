@@ -1,4 +1,5 @@
-// Kitchen API calls. Only proposed: see docs/customer-api-proposal.md. No kitchen sign-in exists.
+// Kitchen API calls. Only proposed: see docs/customer-api-proposal.md. The backend must accept
+// them only from a paired kitchen screen.
 import { z } from 'zod';
 import { ApiError } from './errors';
 import { apiRequest } from './index';

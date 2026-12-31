@@ -14,6 +14,7 @@ import {
 import { cancelOrder } from './mockOrders';
 import { Refusal } from './mockRefusal';
 import { runRoutes, type Route } from './mockRoutes';
+import { createPairingCode, listDevices, removeDevice } from './mockStaff';
 import {
   createStaff,
   createTable,
@@ -103,6 +104,9 @@ const routes: Route[] = [
   ['GET', 'staff', () => ({ staff: staff() })],
   ['POST', 'staff', (_, body) => createStaff(body)],
   ['DELETE', 'staff/:id', (id) => removeStaff(id)],
+  ['GET', 'devices', () => ({ devices: listDevices() })],
+  ['POST', 'pairing-codes', (_, body) => createPairingCode(body)],
+  ['DELETE', 'devices/:id', (id) => removeDevice(id)],
 ];
 
 export const ownerRequest = (method: string, path: string, rawBody: string) =>

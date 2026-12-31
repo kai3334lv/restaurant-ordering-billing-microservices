@@ -9,6 +9,7 @@ import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
+import { signInEverywhere } from '../../mocks/mockStaff';
 import { kitchenRequest, UNDO_MS } from '../../mocks/mockKitchen';
 import { currentMenu } from '../../mocks/mockMenu';
 import { createOrder, quote } from '../../mocks/mockOrders';
@@ -33,6 +34,7 @@ const move = (to: string, extra: object = {}) =>
 const refusal = (code: string) => expect.objectContaining({ code });
 
 function open(path = '/kitchen') {
+  signInEverywhere();
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(

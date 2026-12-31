@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { scanQr } from '../src/test/scanQr';
-import { expectAccessible, expectNoSidewaysScroll } from './support';
+import { expectAccessible, expectNoSidewaysScroll, signInStaff } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -17,6 +17,7 @@ test('the owner adds a dish and customers see it', async ({ page }) => {
     if (['error', 'warning'].includes(message.type())) errors.push(message.text());
   });
 
+  await signInStaff(page);
   await page.goto('/owner?tab=Menu');
   await expect(page.getByRole('button', { name: 'Add a dish' })).toBeVisible();
   await check(page);
@@ -45,6 +46,7 @@ async function scan(code: Locator) {
 test('each table has a QR code to print, until the table is removed', async ({ page }) => {
   // The browser's own print box cannot be driven, so only what would be printed is checked.
   await page.addInitScript(() => (window.print = () => {}));
+  await signInStaff(page);
   await page.goto('/owner?tab=Tables');
   await page.getByRole('textbox', { name: 'New table name' }).fill('Garden 2');
   await page.getByRole('button', { name: 'Add table' }).click();
@@ -70,6 +72,7 @@ test('each table has a QR code to print, until the table is removed', async ({ p
 
 test('every part of the dashboard fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  await signInStaff(page);
   // One order, so that the order and money lists have a row to fit.
   await page.goto('/t/demo/dish/dal-makhani');
   await page.getByRole('button', { name: 'Add to cart' }).click();

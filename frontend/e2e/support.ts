@@ -42,6 +42,19 @@ export async function seedOrders(page: Page, tables: number) {
   }, tables);
 }
 
+/**
+ * Makes this browser the signed-in owner, a paired kitchen screen and a paired TV, so that a test
+ * can start on the screen it is about. Only for the server started with `npm run dev:mock`.
+ */
+export async function signInStaff(page: Page) {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    const file = '/src/mocks/mockStaff.ts';
+    const { signInEverywhere } = await import(/* @vite-ignore */ file);
+    signInEverywhere();
+  });
+}
+
 /** Reads the code from the pretend text message that the sample data banner shows. */
 export async function textedCode(page: Page): Promise<string> {
   const message = await page.getByText(/your code is \d{4}/).textContent();

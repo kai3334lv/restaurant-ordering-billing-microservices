@@ -32,6 +32,9 @@ export function errorCode(error: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
+/** True when the backend does not know who is asking. */
+export const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === 401;
+
 /** A message that is safe to show anyone. Server error text is never passed through. */
 export function userMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return 'Something went wrong. Please try again.';

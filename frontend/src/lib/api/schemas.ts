@@ -260,6 +260,30 @@ export const staffSchema = z.object({
   role: staffRoleSchema,
 });
 
+/** Who is signed in to the owner dashboard. */
+export const staffSessionSchema = z.object({
+  role: z.enum(['OWNER', 'MANAGER']),
+  email: z.string().min(1),
+});
+
+/** Kitchen screens and TVs are not people: they are paired once and can be removed. */
+export const deviceKindSchema = z.enum(['KITCHEN', 'DISPLAY']);
+export const deviceSchema = z.object({
+  id: z.string().min(1),
+  kind: deviceKindSchema,
+  name: z.string().min(1),
+  pairedAt: z.iso.datetime(),
+});
+export const pairingCodeSchema = z.object({
+  code: z.string().regex(/^\d{6}$/),
+  expiresAt: z.iso.datetime(),
+});
+
+export type StaffSession = z.infer<typeof staffSessionSchema>;
+export type DeviceKind = z.infer<typeof deviceKindSchema>;
+export type Device = z.infer<typeof deviceSchema>;
+export type PairingCode = z.infer<typeof pairingCodeSchema>;
+
 export type OwnerOrder = z.infer<typeof ownerOrderSchema>;
 export type OwnerBill = z.infer<typeof ownerBillSchema>;
 export type Table = z.infer<typeof tableSchema>;

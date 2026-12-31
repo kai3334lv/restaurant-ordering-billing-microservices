@@ -10,6 +10,7 @@ import { ownerRequest } from './mockOwner';
 import { Refusal } from './mockRefusal';
 import { restaurant, visitById, visitFor } from './mockRestaurant';
 import type { Reply } from './mockRoutes';
+import { deviceMe, pairDevice, requireStaff, staffLogin, staffLogout, staffMe } from './mockStaff';
 
 export const MOCK_BASE_URL = '/api';
 const SESSION_HOURS = 4;
@@ -92,6 +93,24 @@ function auth(method: string, path: string, init?: RequestInit): Response {
   return failure(404, 'NOT_FOUND');
 }
 
+/** Staff sign-in and screen pairing. */
+function staffAccess(method: string, path: string, init?: RequestInit): Response {
+  const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+  const [route, query] = path.split('?');
+  if (method === 'GET' && route === 'staff/me') return json(staffMe());
+  if (method === 'GET' && route === 'devices/me') {
+    return json(deviceMe(new URLSearchParams(query).get('kind')));
+  }
+  if (method !== 'POST') return failure(404, 'NOT_FOUND');
+  if (route === 'staff/login') return json(staffLogin(body));
+  if (route === 'staff/logout') {
+    staffLogout();
+    return new Response(null, { status: 204 });
+  }
+  if (route === 'devices/pair') return json(pairDevice(body), 201);
+  return failure(404, 'NOT_FOUND');
+}
+
 const reply = ({ status, data }: Reply) =>
   data === undefined ? new Response(null, { status }) : json(data, status);
 
@@ -110,8 +129,12 @@ export const mockFetch: typeof fetch = async (input, init) => {
     if (path.startsWith('/v1/public/auth/')) {
       return auth(method, path.slice('/v1/public/auth/'.length), init);
     }
+    if (/^\/v1\/(staff|devices)\//.test(path)) {
+      return staffAccess(method, path.slice('/v1/'.length), init);
+    }
     const staff = /^\/v1\/(owner|kitchen|display)\/(.+)$/.exec(path);
     if (staff) {
+      requireStaff(staff[1]!, method, staff[2]!);
       const handlers = { owner: ownerRequest, kitchen: kitchenRequest, display: displayRequest };
       const handle = handlers[staff[1] as keyof typeof handlers];
       return reply(handle(method, staff[2]!, String(init?.body ?? '{}')));

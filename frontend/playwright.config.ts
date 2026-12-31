@@ -7,6 +7,7 @@ const development = 'http://localhost:5174';
 const phoneTests = [
   'kitchen.spec.ts',
   'owner.spec.ts',
+  'staff.spec.ts',
   'sign-in.spec.ts',
   'customer.spec.ts',
   'menu.spec.ts',
@@ -26,7 +27,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: ['screens.spec.ts', 'components.spec.ts', 'kitchen.spec.ts'],
+      testMatch: ['screens.spec.ts', 'components.spec.ts', 'kitchen.spec.ts', 'staff.spec.ts'],
       use: devices['Desktop Chrome'],
     },
     // WebKit on Windows crashes when two copies run at once, so these go one at a time.
