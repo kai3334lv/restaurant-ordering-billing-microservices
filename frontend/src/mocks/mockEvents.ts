@@ -28,10 +28,13 @@ export function openMockEvents(url: string): EventStream {
   return stream;
 }
 
-/** Sends to one visit, or to every visit when no session is given. */
+/**
+ * Sends to one visit, or to every visit when no session is given. The kitchen's stream has no
+ * visit, and hears everything.
+ */
 export function announce(event: SessionEvent, sessionId?: string): void {
   for (const listener of listeners) {
-    if (sessionId === undefined || listener.sessionId === sessionId) {
+    if (sessionId === undefined || listener.sessionId === sessionId || !listener.sessionId) {
       listener.stream.onmessage?.({ data: JSON.stringify(event) });
     }
   }

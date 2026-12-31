@@ -134,6 +134,34 @@ What the calls return, as built:
 - `google` is sent the ID token as `credential`. The server must verify it.
 - Error codes here: `OTP_INVALID`, `OTP_EXPIRED`, `IDENTITY_IN_USE`, `SIGN_IN_FAILED`.
 
+## Kitchen screen
+
+Proposed too. Every call needs a signed-in kitchen screen of that restaurant. No reply has a price.
+
+| Call                                 | What it does                          |
+| ------------------------------------ | ------------------------------------- |
+| `GET /kitchen/orders`                | Orders, oldest first                  |
+| `POST /kitchen/orders/{id}/status`   | Move an order on, or turn it down     |
+| `PUT /kitchen/orders/{id}/eta`       | A new ready time, in minutes from now |
+| `POST /kitchen/orders/{id}/seen`     | "Hurry Up" has been seen              |
+| `GET /kitchen/dishes`                | Today's dishes                        |
+| `PUT /kitchen/dishes/{id}/available` | Sold out, or back in stock            |
+| `GET /kitchen/events`                | Live messages, as for customers       |
+
+- `status` is sent `to` and `expectedVersion`, with `minutes` when accepting and `reason` when
+  rejecting or cancelling.
+- Allowed: placed to accepted or rejected, accepted to preparing, preparing to ready, ready to
+  served, and accepted or preparing to cancelled.
+- `undoTo` on an order says where a wrong tap can go back to. The backend decides for how long.
+- `GET /owner/orders` also says `hurrySeen`.
+- Extra error code: `INVALID_TRANSITION`.
+
+## SMS codes
+
+The frontend only sends the phone number and the typed code. The backend makes a new random code
+each time, sends it through an SMS provider and keeps the provider's key secret. It should limit
+tries and resends. The sample data uses 20 fixed codes in turn.
+
 ## The backend must check
 
 - One restaurant never sees another's data, and one customer never sees another's orders.

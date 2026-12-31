@@ -11,7 +11,7 @@ import type { CustomerContext } from './context';
 import { useLiveUpdates } from './live';
 import { defaultQuery } from './menuView';
 import { Problem } from './Problem';
-import { useTapGuard } from './tapGuard';
+import { useTapGuard } from '../../shared/tapGuard';
 
 const SESSION_STALE_MS = 5 * 60_000;
 

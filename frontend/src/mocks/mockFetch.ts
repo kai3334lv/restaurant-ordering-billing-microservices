@@ -2,11 +2,13 @@
 import type { TableSession } from '../lib/api/schemas';
 import { google, logout, me, reward, sendCode, verifyCode } from './mockAuth';
 import { cancelPayment, findBill, listBills, startPayment } from './mockBills';
+import { kitchenRequest } from './mockKitchen';
 import { currentMenu } from './mockMenu';
 import { cancelOrder, createOrder, findOrder, limits, listOrders, quote } from './mockOrders';
 import { ownerRequest } from './mockOwner';
 import { Refusal } from './mockRefusal';
 import { restaurant, visitById, visitFor } from './mockRestaurant';
+import type { Reply } from './mockRoutes';
 
 export const MOCK_BASE_URL = '/api';
 const SESSION_HOURS = 4;
@@ -89,10 +91,8 @@ function auth(method: string, path: string, init?: RequestInit): Response {
   return failure(404, 'NOT_FOUND');
 }
 
-function owner(method: string, path: string, init?: RequestInit): Response {
-  const { status, data } = ownerRequest(method, path, String(init?.body ?? '{}'));
-  return data === undefined ? new Response(null, { status }) : json(data, status);
-}
+const reply = ({ status, data }: Reply) =>
+  data === undefined ? new Response(null, { status }) : json(data, status);
 
 export const mockFetch: typeof fetch = async (input, init) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -109,7 +109,11 @@ export const mockFetch: typeof fetch = async (input, init) => {
     if (path.startsWith('/v1/public/auth/')) {
       return auth(method, path.slice('/v1/public/auth/'.length), init);
     }
-    if (path.startsWith('/v1/owner/')) return owner(method, path.slice('/v1/owner/'.length), init);
+    const staff = /^\/v1\/(owner|kitchen)\/(.+)$/.exec(path);
+    if (staff) {
+      const handle = staff[1] === 'owner' ? ownerRequest : kitchenRequest;
+      return reply(handle(method, staff[2]!, String(init?.body ?? '{}')));
+    }
     return failure(404, 'NOT_FOUND');
   } catch (error) {
     if (error instanceof Refusal) return failure(error.status, error.code, error.details);

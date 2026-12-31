@@ -48,6 +48,7 @@ export function OrdersTab({ currency }: { currency: string }) {
         <p className={styles.muted}>
           {clock(order.createdAt)} · {formatMoney(order.total, currency)}
           {order.hurriedAt && ` · Hurry Up sent ${clock(order.hurriedAt)}`}
+          {order.hurrySeen && ' · seen by the kitchen'}
         </p>
       </div>
       <div className={styles.actions}>

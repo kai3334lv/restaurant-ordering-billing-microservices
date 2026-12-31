@@ -230,7 +230,11 @@ export type Menu = z.infer<typeof menuSchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
 
 // The rest of the owner's side. The kitchen alone changes `status`; a "Hurry Up" only adds a time.
-export const ownerOrderSchema = orderSchema.extend({ hurriedAt: z.string().nullable() });
+export const ownerOrderSchema = orderSchema.extend({
+  hurriedAt: z.string().nullable(),
+  /** The kitchen has pressed "Got it". */
+  hurrySeen: z.boolean(),
+});
 export const ownerBillSchema = billSchema.extend({ tableLabel: z.string() });
 
 export const tableSchema = z.object({
@@ -262,3 +266,47 @@ export type Table = z.infer<typeof tableSchema>;
 export type Settings = z.infer<typeof settingsSchema>;
 export type StaffRole = z.infer<typeof staffRoleSchema>;
 export type Staff = z.infer<typeof staffSchema>;
+
+// The kitchen's view of an order. It carries no prices at all.
+export const kitchenOrderSchema = z.object({
+  id: z.string().min(1),
+  orderNumber: z.int(),
+  tableLabel: z.string(),
+  status: orderStatusSchema,
+  lines: z.array(
+    z.object({
+      name: z.string(),
+      quantity: z.int().positive(),
+      options: z.array(z.string()),
+      note: z.string(),
+    }),
+  ),
+  specialInstructions: z.string(),
+  createdAt: z.string(),
+  estimatedReadyAt: z.string().nullable(),
+  version: z.int(),
+  /** Set while a "Hurry Up" is waiting to be seen. */
+  hurriedAt: z.string().nullable(),
+  /** Where a wrong tap can go back to, for a short while. */
+  undoTo: orderStatusSchema.nullable(),
+});
+
+export const kitchenDishSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  diet: z.enum(['VEG', 'NON_VEG']),
+  available: z.boolean(),
+});
+
+export interface StatusChange {
+  to: OrderStatus;
+  /** The version the kitchen was looking at. */
+  expectedVersion: number;
+  /** When accepting: how long the food should take. */
+  minutes?: number;
+  /** When rejecting or cancelling: what the customer is told. */
+  reason?: string;
+}
+
+export type KitchenOrder = z.infer<typeof kitchenOrderSchema>;
+export type KitchenDish = z.infer<typeof kitchenDishSchema>;

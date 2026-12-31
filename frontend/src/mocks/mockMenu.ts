@@ -20,7 +20,7 @@ function allDishes(state: MockState): OwnerDish[] {
       return {
         ...item,
         price: item.price + state.priceRise,
-        available: item.available && !state.soldOut.includes(item.id),
+        available: state.stock[item.id] ?? item.available,
         onToday: state.offDays[item.id] !== today(),
       };
     });

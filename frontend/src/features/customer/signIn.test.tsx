@@ -28,7 +28,7 @@ const RAVI = 'ravi@example.com';
 
 const phone = (number = PHONE) => {
   auth.sendCode(number);
-  return auth.verifyCode(number, auth.SAMPLE_CODE);
+  return auth.verifyCode(number, auth.sentCode());
 };
 const google = (email: string) => auth.google(`sample:${email}`);
 
@@ -64,12 +64,12 @@ describe('the sign-in discount on screen', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Mobile number' }), PHONE);
     await user.click(screen.getByRole('button', { name: 'Send code' }));
     const code = await screen.findByRole('textbox', { name: /Code sent to/ });
-    await user.type(code, '000000');
+    await user.type(code, '0000');
     await user.click(screen.getByRole('button', { name: 'Check code' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That code is not right');
 
     await user.clear(code);
-    await user.type(code, auth.SAMPLE_CODE);
+    await user.type(code, auth.sentCode()!);
     await user.click(screen.getByRole('button', { name: 'Check code' }));
     // The phone alone is not enough the first time.
     expect(await screen.findByText(/Phone ••••••3210 checked/)).toBeInTheDocument();

@@ -5,6 +5,7 @@ import type {
   Menu,
   MenuItem,
   Order,
+  OrderStatus,
   Payment,
   Settings,
   Staff,
@@ -29,13 +30,20 @@ export interface MockState {
   signedIn: string | null;
   verifiedPhone: string | null;
   verifiedEmail: string | null;
-  code: { phone: string; expiresAt: number } | null;
+  code: { phone: string; value: string; expiresAt: number } | null;
+  /** How many codes have been sent, to pick the next sample one. */
+  codesSent: number;
   bills: Record<string, BillRecord>;
   /** Idempotency keys already used: what was sent with each, and what it created. */
   keys: Record<string, { body: string; resultId: string }>;
   /** Added to every dish price, in paise. */
   priceRise: number;
-  soldOut: string[];
+  /** Dishes the kitchen has marked sold out (false) or back in stock (true). */
+  stock: Record<string, boolean>;
+  /** The kitchen's last step on each order, so that a wrong tap can be undone. */
+  lastStep: Record<string, { from: OrderStatus; to: OrderStatus; at: number }>;
+  /** Order ID to the "Hurry Up" time that the kitchen has seen. */
+  hurrySeen: Record<string, string>;
   /** The owner's changes to the menu: whole new dishes, edits, removals and days off. */
   addedDishes: MenuItem[];
   editedDishes: Record<string, DishInput>;
@@ -57,7 +65,9 @@ const empty = (): MockState => ({
   bills: {},
   keys: {},
   priceRise: 0,
-  soldOut: [],
+  stock: {},
+  lastStep: {},
+  hurrySeen: {},
   addedDishes: [],
   editedDishes: {},
   deletedDishes: [],
@@ -74,6 +84,7 @@ const empty = (): MockState => ({
   verifiedPhone: null,
   verifiedEmail: null,
   code: null,
+  codesSent: 0,
 });
 
 export function readState(): MockState {

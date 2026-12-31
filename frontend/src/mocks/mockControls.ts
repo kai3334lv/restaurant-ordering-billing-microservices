@@ -60,7 +60,7 @@ export const testControls = {
     return 'Prices raised.';
   },
   sellOutPaneerTikka() {
-    changeState((state) => void state.soldOut.push('paneer-tikka'));
+    changeState((state) => void (state.stock['paneer-tikka'] = false));
     return 'Paneer Tikka is sold out.';
   },
   kitchenMovesOn() {

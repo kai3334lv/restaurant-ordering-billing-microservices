@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Own ports, so tests never collide with a running `npm run dev`.
 const production = 'http://localhost:4174';
 const development = 'http://localhost:5174';
-/** The customer's screens and the owner's dashboard, run on both kinds of phone. */
+/** The customer's screens, the kitchen and the owner's dashboard, run on both kinds of phone. */
 const phoneTests = [
+  'kitchen.spec.ts',
   'owner.spec.ts',
   'sign-in.spec.ts',
   'customer.spec.ts',
@@ -25,7 +26,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: ['screens.spec.ts', 'components.spec.ts'],
+      testMatch: ['screens.spec.ts', 'components.spec.ts', 'kitchen.spec.ts'],
       use: devices['Desktop Chrome'],
     },
     // WebKit on Windows crashes when two copies run at once, so these go one at a time.

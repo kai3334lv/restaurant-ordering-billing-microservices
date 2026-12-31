@@ -19,13 +19,17 @@ interface Handlers {
   onEvent: (event: SessionEvent) => void;
 }
 
+/** One customer's own orders, bills and menu. */
+export const watchSession = (sessionId: string, handlers: Handlers) =>
+  watchEvents(`/v1/public/table-sessions/${encodeURIComponent(sessionId)}/events`, handlers);
+
 /** Listens until the returned function is called. */
-export function watchSession(sessionId: string, handlers: Handlers): () => void {
+export function watchEvents(path: string, handlers: Handlers): () => void {
   let stream: EventStream | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const open = () => {
-    stream = openEventStream(`/v1/public/table-sessions/${encodeURIComponent(sessionId)}/events`);
+    stream = openEventStream(path);
     if (!stream) return handlers.onDisconnect();
 
     stream.onopen = handlers.onConnect;

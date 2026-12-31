@@ -34,6 +34,16 @@ What has been decided for the frontend.
 - After a year, a phone number can be linked to a different Google account, which gets its own
   three.
 
+## Kitchen screen
+
+- Columns for new, cooking and ready orders, oldest first. No prices.
+- Accept (with a ready time) or reject, then start cooking, ready, served.
+- A rejected or cancelled order needs a reason, which the customer sees.
+- A wrong tap can be undone for two minutes, but not a rejection or cancellation.
+- "Hurry Up" stays on the order until the kitchen presses "Got it".
+- The kitchen can mark a dish sold out. Sound needs one tap to switch on.
+- There is no kitchen sign-in yet.
+
 ## Colours
 
 Pearl Oatmilk `#F9F6F1`, Citrus Spice `#D07E42`, Golden Matcha `#B7AD76`, Forest Depth `#181B17`,

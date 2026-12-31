@@ -5,7 +5,29 @@ import { Refusal } from './mockRefusal';
 import { changeState, readState, type MockState } from './mockStore';
 
 export const REWARD = { percent: 5, uses: 3 };
-export const SAMPLE_CODE = '123456';
+/** Stand-ins for the codes an SMS provider would make. They are used one after another. */
+export const SAMPLE_CODES = [
+  '4821',
+  '7305',
+  '1946',
+  '6258',
+  '3170',
+  '9482',
+  '5039',
+  '2764',
+  '8613',
+  '0527',
+  '7891',
+  '3406',
+  '6172',
+  '9048',
+  '1583',
+  '4269',
+  '5720',
+  '2394',
+  '8057',
+  '6935',
+];
 const CODE_MINUTES = 5;
 const YEAR_MS = 365 * 24 * 3_600_000;
 
@@ -64,17 +86,34 @@ function settle(state: MockState): void {
   if (email && state.accounts[email]?.phone) state.signedIn = email;
 }
 
+/** The sample data banner listens, so that it can show the pretend text message. */
+const codeListeners = new Set<() => void>();
+export function onCodeChange(listener: () => void): () => void {
+  codeListeners.add(listener);
+  return () => void codeListeners.delete(listener);
+}
+const codeChanged = () => codeListeners.forEach((listener) => listener());
+
+/** The code waiting to be typed in, if any. A real backend never tells the screen this. */
+export const sentCode = (): string | null => readState().code?.value ?? null;
+
 export function sendCode(value: unknown): void {
   const phone = readPhone(value);
   changeState((state) => {
-    state.code = { phone, expiresAt: Date.now() + CODE_MINUTES * 60_000 };
+    state.code = {
+      phone,
+      value: SAMPLE_CODES[state.codesSent % SAMPLE_CODES.length]!,
+      expiresAt: Date.now() + CODE_MINUTES * 60_000,
+    };
+    state.codesSent += 1;
   });
+  codeChanged();
 }
 
 export function verifyCode(value: unknown, code: unknown): Me {
   const phone = readPhone(value);
   const sent = readState().code;
-  if (!sent || sent.phone !== phone || code !== SAMPLE_CODE) throw new Refusal(422, 'OTP_INVALID');
+  if (!sent || sent.phone !== phone || code !== sent.value) throw new Refusal(422, 'OTP_INVALID');
   if (sent.expiresAt < Date.now()) throw new Refusal(422, 'OTP_EXPIRED');
 
   const { verifiedEmail: email, links } = readState();
@@ -87,6 +126,7 @@ export function verifyCode(value: unknown, code: unknown): Me {
     state.verifiedPhone = phone;
     settle(state);
   });
+  codeChanged();
   return me();
 }
 
@@ -110,6 +150,7 @@ export function logout(): Me {
   changeState((state) => {
     state.signedIn = state.verifiedPhone = state.verifiedEmail = state.code = null;
   });
+  codeChanged();
   return me();
 }
 

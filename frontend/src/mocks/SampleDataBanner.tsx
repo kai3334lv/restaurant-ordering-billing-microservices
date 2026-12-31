@@ -1,7 +1,7 @@
 // The dark strip that warns that everything on screen is sample data, with the test buttons.
 
-import { useState } from 'react';
-import { SAMPLE_CODE } from './mockAuth';
+import { useState, useSyncExternalStore } from 'react';
+import { onCodeChange, sentCode } from './mockAuth';
 import { announceMenuChange, testControls } from './mockControls';
 import styles from './SampleDataBanner.module.css';
 
@@ -26,10 +26,12 @@ const buttons: [string, () => string][] = [
 
 export function SampleDataBanner() {
   const [done, setDone] = useState('');
+  const code = useSyncExternalStore(onCodeChange, sentCode);
 
   return (
     <aside className={styles.banner} aria-label="Development notice">
-      Sample data: no real restaurant, orders or payments. The SMS code is always {SAMPLE_CODE}.
+      Sample data: no real restaurant, orders or payments.
+      <p role="status">{code && `Pretend text message: your code is ${code}.`}</p>
       <details className={styles.controls}>
         <summary>Test controls</summary>
         {buttons.map(([label, run]) => (

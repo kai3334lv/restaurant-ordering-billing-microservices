@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectAccessible, expectNoSidewaysScroll } from './support';
+import { expectAccessible, expectNoSidewaysScroll, textedCode } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
 test.use({ baseURL: 'http://localhost:5175' });
@@ -20,7 +20,7 @@ test('a customer signs in once, gets 5% off and stays signed in', async ({ page 
 
   await page.getByRole('textbox', { name: 'Mobile number' }).fill('98765 43210');
   await page.getByRole('button', { name: 'Send code' }).click();
-  await page.getByRole('textbox', { name: /Code sent to/ }).fill('123456');
+  await page.getByRole('textbox', { name: /Code sent to/ }).fill(await textedCode(page));
   await expectNoSidewaysScroll(page);
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Check code' }).click();

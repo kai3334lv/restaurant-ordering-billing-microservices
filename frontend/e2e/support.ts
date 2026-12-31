@@ -20,3 +20,9 @@ export async function expectNoSidewaysScroll(page: Page) {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** Reads the code from the pretend text message that the sample data banner shows. */
+export async function textedCode(page: Page): Promise<string> {
+  const message = await page.getByText(/your code is \d{4}/).textContent();
+  return message!.match(/\d{4}/)![0];
+}

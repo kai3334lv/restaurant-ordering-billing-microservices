@@ -13,6 +13,7 @@ import {
 } from './mockMenu';
 import { cancelOrder } from './mockOrders';
 import { Refusal } from './mockRefusal';
+import { runRoutes, type Route } from './mockRoutes';
 import {
   createStaff,
   createTable,
@@ -27,9 +28,15 @@ import { changeState, readState } from './mockStore';
 
 /** Newest first. */
 function orders(): { orders: OwnerOrder[] } {
-  const { orders, hurried } = readState();
+  const { orders, hurried, hurrySeen } = readState();
   return {
-    orders: orders.map((order) => ({ ...order, hurriedAt: hurried[order.id] ?? null })).reverse(),
+    orders: orders
+      .map((order) => ({
+        ...order,
+        hurriedAt: hurried[order.id] ?? null,
+        hurrySeen: order.id in hurried && hurrySeen[order.id] === hurried[order.id],
+      }))
+      .reverse(),
   };
 }
 
@@ -58,12 +65,8 @@ function onBill(billId: string, act: (sessionId: string, billId: string) => void
   act(bill.sessionId, billId);
 }
 
-type Reply = { status: number; data?: unknown };
-type Body = Record<string, unknown>;
-type Handler = (id: string, body: Body) => unknown;
-
-/** One line per thing the owner can do. `:id` matches one part of the address. */
-const routes: [string, string, Handler][] = [
+/** One line per thing the owner can do. */
+const routes: Route[] = [
   ['GET', 'orders', () => orders()],
   [
     'POST',
@@ -102,13 +105,5 @@ const routes: [string, string, Handler][] = [
   ['DELETE', 'staff/:id', (id) => removeStaff(id)],
 ];
 
-export function ownerRequest(method: string, path: string, rawBody: string): Reply {
-  for (const [wanted, pattern, handle] of routes) {
-    const match = new RegExp(`^${pattern.replace(':id', '([^/]+)')}$`).exec(path);
-    if (method !== wanted || !match) continue;
-    const data = handle(decodeURIComponent(match[1] ?? ''), JSON.parse(rawBody) as Body);
-    if (data === undefined) return { status: 204 };
-    return { status: method === 'POST' ? 201 : 200, data };
-  }
-  throw new Refusal(404, 'NOT_FOUND');
-}
+export const ownerRequest = (method: string, path: string, rawBody: string) =>
+  runRoutes(routes, method, path, rawBody);
