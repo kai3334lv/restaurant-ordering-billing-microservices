@@ -225,16 +225,16 @@ describe('owner tables and settings', () => {
   it('adds a table whose address opens for customers', async () => {
     const user = userEvent.setup();
     open('/owner?tab=Tables');
-    await user.type(await screen.findByRole('textbox', { name: 'New table name' }), 'T05');
+    await user.type(await screen.findByRole('textbox', { name: 'New table name' }), 'T09');
     await user.click(screen.getByRole('button', { name: 'Add table' }));
-    await screen.findByText('Table T05');
+    await screen.findByText('Table T09');
 
     const token = readState().addedTables[0]!.token;
     const reply = await mockFetch(`${MOCK_BASE_URL}/v1/public/table-sessions`, {
       method: 'POST',
       body: JSON.stringify({ tableToken: token }),
     });
-    expect(await reply.json()).toMatchObject({ table: { label: 'T05' } });
+    expect(await reply.json()).toMatchObject({ table: { label: 'T09' } });
   });
 
   /** What a camera reads from a QR code on the page. */
@@ -259,21 +259,21 @@ describe('owner tables and settings', () => {
   it('gives each table a QR code, and a removed table’s stops working', async () => {
     const user = userEvent.setup();
     open('/owner?tab=Tables');
-    await addTable(user, 'T05');
-    const address = scan('QR code for table T05')!;
+    await addTable(user, 'T09');
+    const address = scan('QR code for table T09')!;
     expect(address).toBe(`${window.location.origin}/t/${readState().addedTables[0]!.token}`);
     expect(await scanned(address)).toBe(200);
 
-    await user.click(screen.getByRole('button', { name: 'Remove table T05' }));
+    await user.click(screen.getByRole('button', { name: 'Remove table T09' }));
     await user.click(screen.getByRole('button', { name: 'Remove table' }));
     await waitFor(() =>
-      expect(screen.queryByRole('img', { name: 'QR code for table T05' })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('img', { name: 'QR code for table T09' })).not.toBeInTheDocument(),
     );
     expect(await scanned(address)).toBe(404);
 
     // The same name again is a new code: the old print-out stays dead.
-    await addTable(user, 'T05');
-    expect(scan('QR code for table T05')).not.toBe(address);
+    await addTable(user, 'T09');
+    expect(scan('QR code for table T09')).not.toBe(address);
     expect(await scanned(address)).toBe(404);
   });
 
@@ -281,7 +281,7 @@ describe('owner tables and settings', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => {});
     const user = userEvent.setup();
     open('/owner?tab=Tables');
-    await addTable(user, 'T05');
+    await addTable(user, 'T09');
     const printed = () =>
       screen
         .queryAllByRole('img', { name: /^Printed QR code/, hidden: true })
@@ -289,11 +289,12 @@ describe('owner tables and settings', () => {
 
     await user.click(screen.getByRole('button', { name: 'Print all QR codes' }));
     expect(print).toHaveBeenCalledTimes(1);
-    expect(printed()).toEqual(['Printed QR code for table T04', 'Printed QR code for table T05']);
-    expect(scan('Printed QR code for table T05')).toBe(scan('QR code for table T05'));
+    expect(printed()).toHaveLength(9);
+    expect(printed()).toContain('Printed QR code for table T09');
+    expect(scan('Printed QR code for table T09')).toBe(scan('QR code for table T09'));
 
-    await user.click(screen.getByRole('button', { name: 'Print QR code for table T05' }));
-    expect(printed()).toEqual(['Printed QR code for table T05']);
+    await user.click(screen.getByRole('button', { name: 'Print QR code for table T09' }));
+    expect(printed()).toEqual(['Printed QR code for table T09']);
     print.mockRestore();
   });
 

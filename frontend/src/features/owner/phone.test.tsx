@@ -154,9 +154,11 @@ describe('the owner’s phone app', () => {
   it('shows an order placed with the test button, as on a phone that has only the app', async () => {
     open();
     await screen.findByText('No open orders');
-    expect(testControls.tableOrders()).toBe('Order 101 placed at table T04.');
+    expect(testControls.tableOrders()).toBe('Order 101 placed at table T01.');
+    // The next press is the next table.
+    expect(testControls.tableOrders()).toBe('Order 102 placed at table T02.');
     await nextLoad();
-    expect(screen.getByRole('heading', { name: 'Waiting to be accepted (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Waiting to be accepted (2)' })).toBeInTheDocument();
   });
 
   it('is the only page that can be installed, and the dashboard sends no notifications', async () => {

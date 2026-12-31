@@ -4,7 +4,7 @@ import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
 import { currentMenu } from './mockMenu';
 import { acceptOrder, createOrder, quote } from './mockOrders';
-import { restaurant } from './mockRestaurant';
+import { restaurant, tables, visitFor } from './mockRestaurant';
 import { addPastSales } from './mockSales';
 import { signInEverywhere } from './mockStaff';
 import { changeState, readState, resetState, type MockState } from './mockStore';
@@ -74,11 +74,15 @@ export const testControls = {
     );
     if (!dish) return 'Nothing on the menu can be ordered.';
     const items = [{ menuItemId: dish.id, quantity: 1, optionIds: [], note: '' }];
-    const visit = { sessionId: 'session-demo', tableLabel: 'T04', acceptingOrders: true };
+    // Each press is the next table's turn.
+    const all = tables();
+    const table = all[readState().orders.length % all.length];
+    if (!table) return 'There are no tables.';
+    const visit = visitFor(table.token)!;
     const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
     const key = `test-${Date.now()}-${readState().orders.length}`;
     const order = createOrder(visit, key, JSON.stringify(body))!;
-    return `Order ${order.orderNumber} placed at table T04.`;
+    return `Order ${order.orderNumber} placed at table ${table.label}.`;
   },
   ownerAccepts() {
     const order = readState()

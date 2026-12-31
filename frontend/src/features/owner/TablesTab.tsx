@@ -37,7 +37,7 @@ export function TablesTab({ restaurant }: { restaurant: string }) {
           <form className={styles.form} onSubmit={add}>
             <TextField
               label="New table name"
-              hint="Such as T05 or Garden 2"
+              hint="Such as T09 or Garden 2"
               value={label}
               maxLength={10}
               onChange={(event) => setLabel(event.target.value)}

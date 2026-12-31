@@ -13,11 +13,19 @@ import { Refusal } from './mockRefusal';
 import { changeState, readState } from './mockStore';
 import { sampleRestaurant } from './sampleData';
 
-const firstTable: Table = { id: 't04', label: 'T04', token: 'demo' };
+/** T01 to T08. T04 keeps the short address `/t/demo`, which is the one to type by hand. */
+const sampleTables: Table[] = Array.from({ length: 8 }, (_, index) => {
+  const id = `t0${index + 1}`;
+  return { id, label: id.toUpperCase(), token: id === 't04' ? 'demo' : `demo-${id}` };
+});
 
 export function tables(): Table[] {
   const { addedTables, removedTables } = readState();
-  return [firstTable, ...addedTables].filter((table) => !removedTables.includes(table.id));
+  const there = (table: Table) => !removedTables.includes(table.id);
+  const sample = sampleTables.filter(there);
+  // A table added by hand before the sample had this many would otherwise show twice.
+  const names = new Set(sample.map((table) => table.label));
+  return [...sample, ...addedTables.filter((table) => there(table) && !names.has(table.label))];
 }
 
 const sessionOf = (table: Table) =>

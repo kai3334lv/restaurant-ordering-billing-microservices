@@ -157,9 +157,9 @@ async function busyTv(page) {
   await page.getByText('Page 1 of 2').waitFor();
 }
 
-/** Adds two tables to the one the sample restaurant starts with. */
+/** Adds two tables to those the sample restaurant starts with. */
 async function addTables(page) {
-  for (const table of ['T05', 'Garden 2']) {
+  for (const table of ['T09', 'Garden 2']) {
     await page.getByRole('textbox', { name: 'New table name' }).fill(table);
     await page.getByRole('button', { name: 'Add table' }).click();
     await page.getByRole('img', { name: `QR code for table ${table}` }).waitFor();

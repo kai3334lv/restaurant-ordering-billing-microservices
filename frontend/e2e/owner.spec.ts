@@ -59,7 +59,7 @@ test('each table has a QR code to print, until the table is removed', async ({ p
   await page.goto('/owner?tab=Tables');
   await page.getByRole('button', { name: 'Print all QR codes' }).click();
   await page.emulateMedia({ media: 'print' });
-  await expect(page.getByRole('img', { name: /^Printed QR code/ })).toHaveCount(2);
+  await expect(page.getByRole('img', { name: /^Printed QR code/ })).toHaveCount(9);
   await expect(page.getByRole('heading', { name: 'Owner dashboard' })).toBeHidden();
   await page.emulateMedia({ media: 'screen' });
 
