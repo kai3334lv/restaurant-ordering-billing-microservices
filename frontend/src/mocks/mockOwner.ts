@@ -11,11 +11,11 @@ import {
   setDishOnToday,
   updateDish,
 } from './mockMenu';
-import { cancelOrder, confirmVisit } from './mockOrders';
+import { acceptOrder, cancelOrder } from './mockOrders';
 import { Refusal } from './mockRefusal';
 import { runRoutes, type Route } from './mockRoutes';
 import { salesReport } from './mockSales';
-import { createPairingCode, listDevices, removeDevice } from './mockStaff';
+import { createPairingCode, listDevices, removeDevice, setUpDevice } from './mockStaff';
 import {
   createStaff,
   createTable,
@@ -78,7 +78,7 @@ const routes: Route[] = [
       changeState((state) => void (state.hurried[order.id] = new Date().toISOString()));
     },
   ],
-  ['POST', 'orders/:id/confirm', (id, body) => confirmVisit(id, body.expectedVersion)],
+  ['POST', 'orders/:id/accept', (id, body) => acceptOrder(id, body.expectedVersion)],
   [
     'POST',
     'orders/:id/cancel',
@@ -109,6 +109,7 @@ const routes: Route[] = [
   ['POST', 'staff', (_, body) => createStaff(body)],
   ['DELETE', 'staff/:id', (id) => removeStaff(id)],
   ['GET', 'devices', () => ({ devices: listDevices() })],
+  ['POST', 'devices', (_, body) => setUpDevice(body)],
   ['POST', 'pairing-codes', (_, body) => createPairingCode(body)],
   ['DELETE', 'devices/:id', (id) => removeDevice(id)],
 ];

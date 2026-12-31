@@ -49,10 +49,7 @@ export function OrderPage() {
             <StatusBadge {...statusOf(order)} />
           </div>
           {isWaitingForStaff(order) && (
-            <p>
-              This is the first order of your visit. A member of staff will check it, then it goes
-              to the kitchen.
-            </p>
+            <p>It goes to the kitchen as soon as the restaurant accepts it.</p>
           )}
           {order.statusReason && <p>{order.statusReason}</p>}
           {cooking && order.estimatedReadyAt && (

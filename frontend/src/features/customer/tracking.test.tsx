@@ -12,7 +12,7 @@ import { placeOrder } from '../../lib/api/customer';
 import { testControls } from '../../mocks/mockControls';
 import { openMockEvents } from '../../mocks/mockEvents';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
-import { visitAlreadyConfirmed } from '../../mocks/mockOrders';
+import { acceptOrder } from '../../mocks/mockOrders';
 import { readState } from '../../mocks/mockStore';
 
 interface Options {
@@ -24,7 +24,6 @@ interface Options {
 async function openWithOrder(path: string, options: Options = {}) {
   const { fetchFn = mockFetch, openEvents = openMockEvents } = options;
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn, openEvents });
-  visitAlreadyConfirmed();
   await placeOrder(
     'session-demo',
     {
@@ -34,6 +33,7 @@ async function openWithOrder(path: string, options: Options = {}) {
     },
     'test-key',
   );
+  acceptOrder('order-101');
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <Providers>

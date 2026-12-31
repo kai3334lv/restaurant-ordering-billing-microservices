@@ -42,10 +42,10 @@ async function placeOrder(page) {
   await page.waitForTimeout(600);
 }
 
-/** Presses the test button that stands in for the staff confirming a visit's first order. */
-async function staffConfirms(page) {
+/** Presses the test button that stands in for the owner accepting an order. */
+async function ownerAccepts(page) {
   await page.getByText('Test controls').click();
-  await page.getByRole('button', { name: 'Staff: confirm the waiting order' }).click();
+  await page.getByRole('button', { name: 'Owner: accept the waiting order' }).click();
   await page.getByText('Test controls').click();
 }
 
@@ -96,8 +96,7 @@ async function busyKitchen(page) {
   for (let order = 0; order < 4; order += 1) {
     await page.goto(`http://localhost:${port}/t/demo/dish/chicken-biryani`);
     await placeOrder(page);
-    // Later orders of the same visit go straight to the kitchen.
-    if (order === 0) await staffConfirms(page);
+    await ownerAccepts(page);
   }
   await page.goto(`http://localhost:${port}/owner?tab=Orders`);
   await page.getByRole('button', { name: 'Hurry Up order 103' }).click();
@@ -119,8 +118,7 @@ async function busyKitchen(page) {
 async function busyTv(page) {
   await page.evaluate(async () => {
     const load = (file) => import(/* @vite-ignore */ `/src/mocks/${file}`);
-    const { createOrder, quote, visitAlreadyConfirmed } = await load('mockOrders.ts');
-    visitAlreadyConfirmed();
+    const { acceptOrder, createOrder, quote } = await load('mockOrders.ts');
     const { kitchenRequest } = await load('mockKitchen.ts');
     const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
     // How many dishes each table has, and how far the kitchen has taken it.
@@ -147,8 +145,9 @@ async function busyTv(page) {
       const visit = { sessionId: 'session-demo', tableLabel, acceptingOrders: true };
       const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
       const order = createOrder(visit, `tv-${table}`, JSON.stringify(body));
+      acceptOrder(order.id);
       steps.slice(0, steps.indexOf(status) + 1).forEach((to, step) => {
-        const change = { to, expectedVersion: order.version + step, minutes: 15 };
+        const change = { to, expectedVersion: order.version + 1 + step, minutes: 15 };
         kitchenRequest('POST', `orders/${order.id}/status`, JSON.stringify(change));
       });
     });
@@ -213,7 +212,7 @@ const shots = [
     phone,
     async (page) => {
       await placeOrder(page);
-      await staffConfirms(page);
+      await ownerAccepts(page);
       await kitchenMovesOn(page);
       await kitchenMovesOn(page);
       await page.getByRole('status').filter({ hasText: 'Being prepared' }).waitFor();
@@ -275,7 +274,7 @@ const shots = [
     'owner-orders',
     '/t/demo/dish/chicken-biryani',
     phone,
-    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Confirm order/ })),
+    ownerTab('Orders', (page) => page.getByRole('button', { name: /^Accept order/ })),
   ],
   [
     'owner-menu',

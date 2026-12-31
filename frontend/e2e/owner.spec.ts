@@ -111,11 +111,7 @@ test('the sales report shows each day on a small phone', async ({ page }) => {
   await check(page);
 });
 
-test('the dashboard rings twice for an order to confirm', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('the dashboard rings twice for an order to accept', async ({ page, context, browserName }) => {
   // The Windows build of Safari's engine has no sound at all. Try this one on a real iPhone.
   test.skip(browserName === 'webkit', 'No Web Audio in this test browser');
   // Counts the notes this browser is asked to play; a test cannot listen to them.
@@ -161,10 +157,10 @@ test('every part of the dashboard fits a small phone', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
 
   await page.goto('/owner');
-  // A row waiting to be confirmed is the fullest one there is.
-  await expect(page.getByRole('button', { name: 'Confirm order 101' })).toBeVisible();
+  // A row waiting to be accepted is the fullest one there is.
+  await expect(page.getByRole('button', { name: 'Accept order 101' })).toBeVisible();
   await check(page);
-  await page.getByRole('button', { name: 'Confirm order 101' }).click();
+  await page.getByRole('button', { name: 'Accept order 101' }).click();
   const tabs = page.getByRole('navigation', { name: 'Dashboard' });
   // Each tab, with something that shows only once its list has arrived.
   const loaded = {

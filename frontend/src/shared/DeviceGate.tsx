@@ -1,11 +1,12 @@
-// A kitchen screen or TV shows nothing until the owner has paired it. There is no password to
-// remember: someone types a short code from the owner dashboard, once.
+// A kitchen screen or TV shows nothing until it belongs to the restaurant. Where the owner is signed
+// in, it sets itself up with nothing to type. Any other device takes a short code, once.
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Button, Spinner, TextField } from '../design-system';
 import { errorCode, userMessage } from '../lib/api';
-import { getDevice, pairDevice } from '../lib/api/staffAuth';
+import { getDevice, getStaffSession, pairDevice, setUpOwnDevice } from '../lib/api/staffAuth';
 import type { DeviceKind } from '../lib/api/schemas';
 import styles from './DeviceGate.module.css';
 
@@ -43,6 +44,9 @@ function PairScreen({ kind }: { kind: DeviceKind }) {
         On the owner dashboard, open Settings and choose “Add a {names[kind]}”. Type the code shown
         there.
       </p>
+      <p>
+        Or <Link to="/owner">sign in as the owner</Link> on this device, and it opens with no code.
+      </p>
       <TextField
         label="Pairing code"
         value={code}
@@ -63,6 +67,14 @@ function PairScreen({ kind }: { kind: DeviceKind }) {
   );
 }
 
+/** This device's pairing, made on the spot where the owner is signed in. */
+async function pairedDevice(kind: DeviceKind, signal: AbortSignal) {
+  const device = await getDevice(kind, signal);
+  if (device || (await getStaffSession(signal))?.role !== 'OWNER') return device;
+  await setUpOwnDevice(kind);
+  return getDevice(kind, signal);
+}
+
 /**
  * Shows the screen only on a paired device. Without a backend to ask, the screen is shown as it
  * is, and says for itself that it is not connected.
@@ -70,7 +82,7 @@ function PairScreen({ kind }: { kind: DeviceKind }) {
 export function DeviceGate({ kind, children }: { kind: DeviceKind; children: ReactNode }) {
   const query = useQuery({
     queryKey: ['staff', 'device', kind],
-    queryFn: ({ signal }) => getDevice(kind, signal),
+    queryFn: ({ signal }) => pairedDevice(kind, signal),
     refetchInterval: CHECK_MS,
     refetchIntervalInBackground: true,
   });

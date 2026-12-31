@@ -98,7 +98,6 @@ export function createOrder(
   }
 
   const number = 101 + state.orders.length;
-  const billId = openBillId(state, sessionId);
   const order = {
     ...priced,
     ...(priced.discounts.length > 0 && { rewardTo: signedInEmail()! }),
@@ -107,12 +106,12 @@ export function createOrder(
     orderNumber: number,
     tableLabel,
     status: 'PLACED' as const,
-    // A copied table code must not send food to the kitchen: staff look at the table first.
-    needsConfirmation: !state.confirmedBills.includes(billId),
+    // The owner or manager accepts it before the kitchen hears of it.
+    needsConfirmation: true,
     statusReason: null,
     estimatedReadyAt: null,
     specialInstructions: instructions,
-    billId,
+    billId: openBillId(state, sessionId),
     version: 1,
     createdAt: new Date().toISOString(),
   };
@@ -130,33 +129,19 @@ type StoredOrder = ReturnType<typeof readState>['orders'][number];
 export const isWaitingForStaff = (order: StoredOrder) =>
   order.status === 'PLACED' && order.needsConfirmation;
 
-/** Staff have seen who is at the table: every waiting order of that visit goes to the kitchen. */
-export function confirmVisit(orderId: string, expectedVersion?: unknown) {
+/** The restaurant takes the order on: now the kitchen and the TV get it. */
+export function acceptOrder(orderId: string, expectedVersion?: unknown) {
   const order = readState().orders.find((candidate) => candidate.id === orderId);
   if (!order) throw new Refusal(404, 'NOT_FOUND');
   const stale = expectedVersion !== undefined && order.version !== expectedVersion;
   if (stale || !isWaitingForStaff(order)) throw new Refusal(409, 'VERSION_CONFLICT');
 
-  const released: StoredOrder[] = [];
+  const accepted = { ...order, needsConfirmation: false, version: order.version + 1 };
   changeState((state) => {
-    state.confirmedBills.push(order.billId);
-    state.orders = state.orders.map((other) => {
-      if (other.billId !== order.billId || !isWaitingForStaff(other)) return other;
-      const next = { ...other, needsConfirmation: false, version: other.version + 1 };
-      released.push(next);
-      return next;
-    });
+    state.orders = state.orders.map((other) => (other.id === orderId ? accepted : other));
   });
-  for (const { id, version, sessionId } of released) {
-    announce({ type: 'order.updated', orderId: id, version }, sessionId);
-  }
+  announce({ type: 'order.updated', orderId, version: accepted.version }, order.sessionId);
 }
-
-/** For tests that are about something else: this visit needs no confirming. */
-export function visitAlreadyConfirmed(sessionId = 'session-demo') {
-  changeState((state) => void state.confirmedBills.push(openBillId(state, sessionId)));
-}
-
 export function findOrder(sessionId: string, orderId: string) {
   const order = readState().orders.find(
     (candidate) => candidate.id === orderId && candidate.sessionId === sessionId,

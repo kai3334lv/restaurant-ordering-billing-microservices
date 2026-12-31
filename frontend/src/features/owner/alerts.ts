@@ -1,4 +1,4 @@
-// The dashboard rings when an order is waiting for staff, so that no table is left sitting.
+// The dashboard rings when an order is waiting to be accepted, so that no table is left sitting.
 
 import { useEffect, useRef, useState } from 'react';
 import type { OwnerOrder } from '../../lib/api/schemas';

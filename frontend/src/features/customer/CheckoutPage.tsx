@@ -148,7 +148,7 @@ export function CheckoutPage() {
       )}
 
       <p className={styles.muted}>
-        Staff confirm the first order of a visit before the kitchen gets it. You pay afterwards.
+        The restaurant accepts your order, then the kitchen gets it. You pay afterwards.
       </p>
       {!acceptingOrders && <p role="status">The restaurant is not taking orders right now.</p>}
       {totalChanged && !order.isError && (

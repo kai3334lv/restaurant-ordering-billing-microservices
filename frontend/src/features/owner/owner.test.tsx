@@ -13,7 +13,7 @@ import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { signInEverywhere } from '../../mocks/mockStaff';
 import { currentMenu } from '../../mocks/mockMenu';
-import { visitAlreadyConfirmed } from '../../mocks/mockOrders';
+import { acceptOrder } from '../../mocks/mockOrders';
 import { readState } from '../../mocks/mockStore';
 import { scanQr } from '../../test/scanQr';
 
@@ -40,6 +40,9 @@ const send = (path: string, body: unknown, key: string) =>
     body: JSON.stringify(body),
     headers: { 'Idempotency-Key': key },
   });
+
+/** The owner accepts the first order, as they would on the dashboard. */
+const accepted = () => acceptOrder(readState().orders[0]!.id);
 
 /** A customer at table T04 orders one Gulab Jamun: ₹110 plus 5% tax. */
 const customerOrders = () =>
@@ -118,8 +121,8 @@ describe('owner menu', () => {
 describe('owner orders and money', () => {
   it('can hurry and cancel an order but cannot move it along', async () => {
     const user = userEvent.setup();
-    visitAlreadyConfirmed();
     await customerOrders();
+    accepted();
     open('/owner');
 
     await user.click(await button('Hurry Up order 101'));
@@ -134,8 +137,8 @@ describe('owner orders and money', () => {
   });
 
   it('offers no cancel once the kitchen has accepted', async () => {
-    visitAlreadyConfirmed();
     await customerOrders();
+    accepted();
     testControls.kitchenMovesOn();
     open('/owner');
 

@@ -12,7 +12,7 @@ import { announce, openMockEvents } from '../../mocks/mockEvents';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { signInEverywhere } from '../../mocks/mockStaff';
 import { kitchenRequest } from '../../mocks/mockKitchen';
-import { createOrder, quote, visitAlreadyConfirmed } from '../../mocks/mockOrders';
+import { acceptOrder, createOrder, quote } from '../../mocks/mockOrders';
 import { changeState, readState } from '../../mocks/mockStore';
 import { PAGE_MS } from './useSlides';
 
@@ -35,8 +35,10 @@ function order(table: string, count = 1) {
   }));
   const visit = { sessionId: 'session-demo', tableLabel: table, acceptingOrders: true };
   const body = { items, specialInstructions: 'Window seat', expectedTotal: quote(items).total };
-  visitAlreadyConfirmed();
-  return createOrder(visit, `key-${readState().orders.length}`, JSON.stringify(body))!;
+  const order = createOrder(visit, `key-${readState().orders.length}`, JSON.stringify(body))!;
+  // The owner has accepted it, so that the kitchen has it.
+  acceptOrder(order.id);
+  return order;
 }
 
 /** The kitchen moves an order to `to`, and the screens are told. */

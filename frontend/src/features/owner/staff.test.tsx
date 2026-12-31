@@ -128,9 +128,12 @@ describe('what each person may do', () => {
 });
 
 describe('pairing a screen', () => {
+  /** The owner makes a code and signs out, as on a device that is not theirs. */
   const code = async (kind: string) => {
     await signInAs('owner@example.com');
-    return String((await ask('POST', 'owner/pairing-codes', { kind })).data!.code);
+    const made = String((await ask('POST', 'owner/pairing-codes', { kind })).data!.code);
+    await ask('POST', 'staff/logout');
+    return made;
   };
 
   it('opens the kitchen once the owner’s code is typed, and closes it when removed', async () => {
@@ -143,10 +146,39 @@ describe('pairing a screen', () => {
 
     const [device] = readState().devices;
     expect(device).toMatchObject({ kind: 'KITCHEN', name: 'Kitchen screen 1' });
+    await signInAs('owner@example.com');
     expect((await ask('DELETE', `owner/devices/${device!.id}`)).status).toBe(204);
+    await ask('POST', 'staff/logout');
     view.unmount();
     open('/kitchen');
     expect(await screen.findByLabelText('Pairing code')).toBeInTheDocument();
+  });
+
+  it('needs no code where the owner is signed in, and stays paired after sign-out', async () => {
+    await signInAs('owner@example.com');
+    const view = open('/kitchen');
+    expect(await screen.findByRole('navigation', { name: 'Kitchen' })).toBeInTheDocument();
+    expect(readState().devices).toMatchObject([{ kind: 'KITCHEN' }]);
+
+    await ask('POST', 'staff/logout');
+    view.unmount();
+    open('/kitchen');
+    expect(await screen.findByRole('navigation', { name: 'Kitchen' })).toBeInTheDocument();
+    // Opening it again does not add it twice.
+    expect(readState().devices).toHaveLength(1);
+  });
+
+  it('opens the TV the same way, but not for a manager', async () => {
+    await signInAs('manager@example.com');
+    expect((await ask('POST', 'owner/devices', { kind: 'DISPLAY' })).status).toBe(403);
+    const view = open('/display');
+    expect(await screen.findByLabelText('Pairing code')).toBeInTheDocument();
+    view.unmount();
+
+    await signInAs('owner@example.com');
+    open('/display');
+    await waitFor(() => expect(readState().devices).toMatchObject([{ kind: 'DISPLAY' }]));
+    expect(screen.queryByLabelText('Pairing code')).not.toBeInTheDocument();
   });
 
   it('takes a code once, and only for the kind of screen it was made for', async () => {

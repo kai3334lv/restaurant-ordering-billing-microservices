@@ -28,8 +28,7 @@ export async function expectNoSidewaysScroll(page: Page) {
 export async function seedOrders(page: Page, tables: number) {
   await page.evaluate(async (count) => {
     const file = '/src/mocks/mockOrders.ts';
-    const { createOrder, quote, visitAlreadyConfirmed } = await import(/* @vite-ignore */ file);
-    visitAlreadyConfirmed();
+    const { acceptOrder, createOrder, quote } = await import(/* @vite-ignore */ file);
     // The first table orders enough to need "+2 more", the tallest a card can get.
     const dishes = ['dal-makhani', 'gulab-jamun', 'palak-paneer', 'spring-rolls', 'lassi'];
     for (let table = 1; table <= count; table += 1) {
@@ -38,7 +37,7 @@ export async function seedOrders(page: Page, tables: number) {
         .map((menuItemId) => ({ menuItemId, quantity: 1, optionIds: [], note: '' }));
       const visit = { sessionId: 'session-demo', tableLabel: `T${table}`, acceptingOrders: true };
       const body = { items, specialInstructions: '', expectedTotal: quote(items).total };
-      createOrder(visit, `seeded-${table}`, JSON.stringify(body));
+      acceptOrder(createOrder(visit, `seeded-${table}`, JSON.stringify(body)).id);
     }
   }, tables);
 }
@@ -59,10 +58,10 @@ export async function signInStaff(page: Page) {
   });
 }
 
-/** Stands in for the member of staff who confirms the first order of a visit. */
-export async function staffConfirms(page: Page) {
+/** Stands in for the owner, who accepts each order on the dashboard. */
+export async function ownerAccepts(page: Page) {
   await page.getByText('Test controls').click();
-  await page.getByRole('button', { name: 'Staff: confirm the waiting order' }).click();
+  await page.getByRole('button', { name: 'Owner: accept the waiting order' }).click();
   await page.getByText('Test controls').click();
 }
 

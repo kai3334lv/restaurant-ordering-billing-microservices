@@ -50,16 +50,19 @@ The policy cannot do these from inside the page:
 - Send `X-Content-Type-Options: nosniff`.
 - Table codes are part of the web address, so keep access logs private.
 
-## A copied table QR code (Day 17)
+## A copied table QR code (Day 17, changed on Day 19)
 
 Orders go to the kitchen before anything is paid, so a photo of a table's QR code was enough to
-order from somewhere else. Now staff confirm the first order of each visit: the owner or manager
-checks that someone is at the table. Until then the kitchen and TV do not show it.
+order from somewhere else. Now every order waits on the dashboard until the owner or manager accepts
+it. Until then the kitchen and TV do not show it.
 
-Two limits. Once a phone is confirmed, it can order again until its bill is paid, even after its
-owner has left. The backend should also end table sessions after a few hours. And someone could
-still send many first orders for staff to turn down, so it should limit how often one table can
-order.
+This depends on looking at the table before accepting. The backend should also limit how often one
+table can order, and end table sessions after a few hours.
+
+## Screens without a code (Day 19)
+
+Where the owner is signed in, a kitchen screen or TV pairs by itself. On a shared tablet, sign out
+on the dashboard afterwards: the screen stays paired, and staff cannot open the owner's pages.
 
 ## Not tested
 

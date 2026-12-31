@@ -83,7 +83,7 @@ describe('ordering', () => {
     await placeOrder(user);
 
     expect(await heading('Order 101')).toBeInTheDocument();
-    expect(screen.getByText('Waiting for our staff to confirm')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for the restaurant to accept')).toBeInTheDocument();
     expect(screen.getByText('Instructions: Quick')).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Back to the menu' }));

@@ -112,6 +112,20 @@ export function pairDevice(body: Body): Device {
   );
 }
 
+/** The owner is signed in on this browser, so it becomes a screen without a code. */
+export function setUpDevice(body: Body): Device {
+  const kind = asKind(body.kind);
+  const { devices, thisDevice } = readState();
+  if (!devices.some((device) => device.id === thisDevice[kind])) {
+    const id = randomId();
+    changeState((state) => {
+      addDevice(state.devices, kind, id);
+      state.thisDevice[kind] = id;
+    });
+  }
+  return deviceMe(kind);
+}
+
 export function removeDevice(deviceId: string): void {
   if (!readState().devices.some((device) => device.id === deviceId)) {
     throw new Refusal(404, 'NOT_FOUND');
@@ -128,8 +142,8 @@ const ownerOnly = (method: string, path: string) =>
   (path === 'settings' && method !== 'GET');
 
 /**
- * Turns away anyone who may not make this request. The owner's sign-in does not open the kitchen:
- * only a paired kitchen screen can change preparation status.
+ * Turns away anyone who may not make this request. A sign-in alone does not open the kitchen: only a
+ * paired kitchen screen can change preparation status.
  */
 export function requireStaff(area: string, method: string, path: string): void {
   if (area === 'kitchen') deviceMe('KITCHEN');

@@ -32,5 +32,8 @@ export const signOutStaff = () => apiRequest('/v1/staff/logout', { method: 'POST
 
 export const getDevice = (kind: DeviceKind, signal?: AbortSignal) =>
   whoIs(deviceSchema, `/v1/devices/me?kind=${kind}`, signal);
+/** Makes the device the owner is signed in on a kitchen screen or TV, without a code. */
+export const setUpOwnDevice = (kind: DeviceKind) =>
+  apiRequest('/v1/owner/devices', { method: 'POST', body: { kind } });
 export const pairDevice = (kind: DeviceKind, code: string) =>
   apiRequest('/v1/devices/pair', { method: 'POST', body: { kind, code } });

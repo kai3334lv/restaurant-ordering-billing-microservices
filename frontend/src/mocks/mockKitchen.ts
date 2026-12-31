@@ -32,7 +32,7 @@ function undoTarget(state: MockState, order: StoredOrder): OrderStatus | null {
 function orders(): { orders: KitchenOrder[] } {
   const state = readState();
   return {
-    // The kitchen hears nothing of an order until staff have confirmed it.
+    // The kitchen hears nothing of an order until the dashboard has accepted it.
     orders: state.orders.flatMap((order) => {
       if (order.needsConfirmation) return [];
       const hurried = state.hurried[order.id];

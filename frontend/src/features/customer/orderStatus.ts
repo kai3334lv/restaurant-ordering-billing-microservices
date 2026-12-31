@@ -4,7 +4,7 @@ import type { StatusTone } from '../../design-system';
 import type { Order, OrderStatus } from '../../lib/api/schemas';
 
 export const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> = {
-  PLACED: { label: 'Waiting for the kitchen to accept', tone: 'neutral' },
+  PLACED: { label: 'Sent to the kitchen', tone: 'neutral' },
   ACCEPTED: { label: 'Accepted by the kitchen', tone: 'active' },
   PREPARING: { label: 'Being prepared', tone: 'active' },
   READY: { label: 'Ready', tone: 'done' },
@@ -13,13 +13,13 @@ export const statuses: Record<OrderStatus, { label: string; tone: StatusTone }> 
   CANCELLED: { label: 'Cancelled', tone: 'danger' },
 };
 
-/** The first order of a visit waits until a member of staff has seen who is at the table. */
+/** An order waits for the restaurant to accept it before the kitchen gets it. */
 export const isWaitingForStaff = (order: Order) =>
   order.status === 'PLACED' && order.needsConfirmation;
 
 export const statusOf = (order: Order): { label: string; tone: StatusTone } =>
   isWaitingForStaff(order)
-    ? { label: 'Waiting for our staff to confirm', tone: 'neutral' }
+    ? { label: 'Waiting for the restaurant to accept', tone: 'neutral' }
     : statuses[order.status];
 
 /** The normal journey of an order, for the progress list. */

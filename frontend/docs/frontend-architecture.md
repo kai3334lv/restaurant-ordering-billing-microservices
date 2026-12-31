@@ -34,6 +34,12 @@ What has been decided for the frontend.
 - After a year, a phone number can be linked to a different Google account, which gets its own
   three.
 
+## Accepting orders
+
+- Every order arrives on the owner dashboard first. The kitchen and TV get it once the owner or a
+  manager accepts it.
+- The kitchen then accepts it with a ready time, as before.
+
 ## Kitchen screen
 
 - Columns for new, cooking and ready orders, oldest first. No prices.
@@ -48,9 +54,10 @@ What has been decided for the frontend.
 - The owner and manager sign in to the dashboard with email and password.
 - A manager has no settings (staff, screens, taking orders) and cannot give refunds. This can be
   made a choice of the restaurant later.
-- A kitchen screen or TV is paired once, with a six-digit code from the owner that works once and
-  for ten minutes. The owner can remove it. Staff do not sign in to it one by one.
-- The owner's sign-in does not open the kitchen screen.
+- A kitchen screen or TV is paired once. Where the owner is signed in, this happens by itself when
+  the screen is first opened. Another device takes a six-digit code from the owner, which works once
+  and for ten minutes. The owner can remove a screen.
+- A sign-in alone does not allow kitchen changes: only a paired screen does.
 - The app stores no password or code. The backend keeps the sign-in in a secure cookie and checks
   every request.
 

@@ -45,8 +45,6 @@ export interface MockState {
   /** How many codes have been sent, to pick the next sample one. */
   codesSent: number;
   bills: Record<string, BillRecord>;
-  /** Bills of the visits a member of staff has confirmed. */
-  confirmedBills: string[];
   /** Idempotency keys already used: what was sent with each, and what it created. */
   keys: Record<string, { body: string; resultId: string }>;
   /** Added to every dish price, in paise. */
@@ -85,7 +83,6 @@ export const STORAGE_KEY = 'mock-backend';
 const empty = (): MockState => ({
   orders: [],
   bills: {},
-  confirmedBills: [],
   keys: {},
   priceRise: 0,
   stock: {},
@@ -122,7 +119,7 @@ export function readState(): MockState {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return empty();
     const state = { ...empty(), ...(JSON.parse(saved) as Partial<MockState>) };
-    // Orders saved before staff confirmation existed were already with the kitchen.
+    // Orders saved before accepting existed were already with the kitchen.
     state.orders = state.orders.map((order) => ({
       ...order,
       needsConfirmation: order.needsConfirmation ?? false,

@@ -54,15 +54,14 @@ Error codes: `VALIDATION_FAILED`, `SESSION_EXPIRED`, `TABLE_CODE_INVALID`, `NOT_
 `IDENTITY_IN_USE`, `OTP_EXPIRED`, `OTP_INVALID`, `IDEMPOTENCY_KEY_REUSED`, `RATE_LIMITED`,
 `INTERNAL`.
 
-## The first order of a visit
+## Accepting orders
 
-So that a copied table code cannot send food to the kitchen, an order has `needsConfirmation`.
+Every order arrives on the owner dashboard first, and has `needsConfirmation` until the owner or a
+manager accepts it.
 
-- It is true unless staff have already confirmed an order on the same open bill. So each phone is
-  confirmed once, and again after its bill is paid.
 - While it is true, the kitchen and TV calls leave the order out and refuse changes to it.
-- Confirming one releases every waiting order on that bill.
-- Turning it down is the usual cancel. A cancelled order confirms nothing.
+- Accepting does not change `status`. The kitchen still accepts it with a ready time.
+- Turning it down is the usual cancel.
 
 ## Live updates
 
@@ -122,11 +121,14 @@ secure cookies, never in the page.
 | `POST /devices/pair`         | `kind` (`KITCHEN`, `DISPLAY`) and `code` |
 | `POST /owner/pairing-codes`  | `kind`; answers with `code`, `expiresAt` |
 | `GET /owner/devices`         | Paired screens, with `pairedAt`          |
+| `POST /owner/devices`        | `kind`; pairs the device that is calling |
 | `DELETE /owner/devices/{id}` | Remove a screen                          |
 
 - Not signed in or not paired is `401`. Allowed to sign in but not to do this is `403`.
 - Error codes: `INVALID_LOGIN`, `PAIRING_CODE_INVALID`, `TOO_MANY_ATTEMPTS` (status 429).
 - A pairing code is six random digits, works once, for one kind of screen, for ten minutes.
+- `POST /owner/devices` is for a device where the owner is signed in: it sets the same device cookie
+  as pairing does, and does nothing new if the device is already paired. A manager is refused.
 - Store passwords hashed (Argon2id) and limit tries on both passwords and codes.
 - A manager is refused refunds, staff, settings changes and screens.
 
@@ -155,8 +157,8 @@ restaurant.
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
 - No owner call changes an order's preparation status.
-- `POST /owner/orders/{id}/confirm` is sent `expectedVersion`. An owner or manager may call it. See
-  "The first order of a visit".
+- `POST /owner/orders/{id}/accept` is sent `expectedVersion`. An owner or manager may call it. See
+  "Accepting orders".
 - `GET /owner/reports/sales` covers the last seven days, newest first, including empty ones: for
   each `date`, `received`, `bills` and the three top `dishes` (`name`, `quantity`), and the same
   totals for all seven. A bill counts on the day it was paid, in the restaurant's time zone, less

@@ -45,7 +45,7 @@ test('a customer chooses a dish, orders it and gets a confirmation', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Order 101' })).toBeVisible();
   await check(page);
   await page.reload();
-  await expect(page.getByText('Waiting for our staff to confirm')).toBeVisible();
+  await expect(page.getByText('Waiting for the restaurant to accept')).toBeVisible();
 
   // Going back must not return to a checkout that would order again.
   await page.goBack();

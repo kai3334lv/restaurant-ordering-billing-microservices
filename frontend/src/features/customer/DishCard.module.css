@@ -14,6 +14,11 @@ div.card {
   font-size: var(--font-size-md);
 }
 
+.price {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
 /* The veg symbol stays at the bottom right, whatever the length of the name. */
 .foot {
   display: flex;

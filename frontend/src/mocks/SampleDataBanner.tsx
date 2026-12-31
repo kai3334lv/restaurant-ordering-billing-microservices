@@ -13,7 +13,7 @@ const changeMenu = (change: () => string) => () => {
 };
 
 const buttons: [string, () => string][] = [
-  ['Staff: confirm the waiting order', testControls.staffConfirms],
+  ['Owner: accept the waiting order', testControls.ownerAccepts],
   ['Kitchen: move latest order on', testControls.kitchenMovesOn],
   ['Kitchen: reject latest order', testControls.kitchenRejects],
   ['Payment: confirm it', testControls.confirmPayment],

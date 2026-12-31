@@ -2,7 +2,7 @@
 import type { Bill, OrderStatus } from '../lib/api/schemas';
 import { changeBill, finishPayment, flagRefund, listBills } from './mockBills';
 import { announce } from './mockEvents';
-import { confirmVisit, isWaitingForStaff } from './mockOrders';
+import { acceptOrder, isWaitingForStaff } from './mockOrders';
 import { addPastSales } from './mockSales';
 import { signInEverywhere } from './mockStaff';
 import { changeState, readState, resetState, type MockState } from './mockStore';
@@ -67,11 +67,11 @@ export const testControls = {
     changeState((state) => void (state.stock['paneer-tikka'] = false));
     return 'Paneer Tikka is sold out.';
   },
-  staffConfirms() {
+  ownerAccepts() {
     const order = readState().orders.filter(isWaitingForStaff).at(-1);
-    if (!order) return 'No order is waiting for staff.';
-    confirmVisit(order.id);
-    return `Order ${order.orderNumber} confirmed.`;
+    if (!order) return 'No order is waiting to be accepted.';
+    acceptOrder(order.id);
+    return `Order ${order.orderNumber} accepted.`;
   },
   kitchenMovesOn() {
     const order = changeNewestOrder(
