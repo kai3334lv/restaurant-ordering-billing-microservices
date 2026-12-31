@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { scanQr } from '../src/test/scanQr';
 import { expectAccessible, expectNoSidewaysScroll } from './support';
 
 // The server started with `npm run dev:mock`: invented sample data.
@@ -33,6 +34,38 @@ test('the owner adds a dish and customers see it', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Masala Dosa' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Gulab Jamun' })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+/** Reads a QR code on the page the way a camera would. */
+async function scan(code: Locator) {
+  const path = await code.locator('path').getAttribute('d');
+  return scanQr((await code.getAttribute('viewBox'))!, path!)!;
+}
+
+test('each table has a QR code to print, until the table is removed', async ({ page }) => {
+  // The browser's own print box cannot be driven, so only what would be printed is checked.
+  await page.addInitScript(() => (window.print = () => {}));
+  await page.goto('/owner?tab=Tables');
+  await page.getByRole('textbox', { name: 'New table name' }).fill('Garden 2');
+  await page.getByRole('button', { name: 'Add table' }).click();
+  const address = await scan(page.getByRole('img', { name: 'QR code for table Garden 2' }));
+  await check(page);
+
+  await page.goto(address);
+  await expect(page.getByText('Table Garden 2')).toBeVisible();
+
+  await page.goto('/owner?tab=Tables');
+  await page.getByRole('button', { name: 'Print all QR codes' }).click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('img', { name: /^Printed QR code/ })).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Owner dashboard' })).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.getByRole('button', { name: 'Remove table Garden 2' }).click();
+  await page.getByRole('button', { name: 'Remove table', exact: true }).click();
+  await expect(page.getByRole('img', { name: 'QR code for table Garden 2' })).toHaveCount(0);
+  await page.goto(address);
+  await expect(page.getByRole('heading', { name: 'This QR code does not work' })).toBeVisible();
 });
 
 test('every part of the dashboard fits a small phone', async ({ page }) => {

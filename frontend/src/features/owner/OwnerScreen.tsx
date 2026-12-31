@@ -41,7 +41,7 @@ export function OwnerScreen() {
             </nav>
             {tab === 'Orders' && <OrdersTab currency={CURRENCY} />}
             {tab === 'Menu' && <MenuTab currency={CURRENCY} />}
-            {tab === 'Tables' && <TablesTab />}
+            {tab === 'Tables' && <TablesTab restaurant={restaurant.name} />}
             {tab === 'Money' && <MoneyTab currency={CURRENCY} />}
             {tab === 'Settings' && <SettingsTab settings={restaurant} />}
           </>

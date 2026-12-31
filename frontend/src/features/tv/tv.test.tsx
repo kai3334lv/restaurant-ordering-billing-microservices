@@ -87,6 +87,25 @@ describe('the TV screen', () => {
     expect(screen.getByText('Page 1 of 2')).toBeInTheDocument();
   });
 
+  it.each([
+    [9, 1],
+    [19, 3],
+    [31, 4],
+  ])('shows all of %i orders over %i pages', async (orders, pages) => {
+    for (let table = 1; table <= orders; table += 1) order(`T${table}`);
+    open();
+    await screen.findByRole('heading', { name: 'Table T1' });
+
+    const seen: (string | null)[] = [];
+    for (let page = 1; page <= pages; page += 1) {
+      seen.push(...screen.getAllByRole('heading', { level: 2 }).map((name) => name.textContent));
+      if (pages > 1) expect(screen.getByText(`Page ${page} of ${pages}`)).toBeInTheDocument();
+      else expect(screen.queryByText(/^Page /)).not.toBeInTheDocument();
+      await turnPage();
+    }
+    expect(seen).toEqual(Array.from({ length: orders }, (_, index) => `Table T${index + 1}`));
+  });
+
   it('changes a status at once, and drops a served order when the page turns', async () => {
     const first = order('T01');
     order('T02');

@@ -120,6 +120,8 @@ Proposed too. Every call needs a signed-in owner and answers only for their own 
 | `DELETE /owner/staff/{id}`         | Remove a staff member                  |
 
 - No owner call changes an order's preparation status.
+- The dashboard draws each QR code from the table's `token`. It must be long and random, and a
+  removed table's token must never be used again.
 - "Today" ends at midnight in the restaurant's time zone.
 - A dish removed from the menu stays on old orders and bills.
 - Extra error codes: `NOTHING_TO_REFUND`, `TABLE_EXISTS`, `TABLE_IN_USE`, `STORAGE_FULL`.

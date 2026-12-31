@@ -147,6 +147,15 @@ async function busyTv(page) {
   await page.getByText('Page 1 of 2').waitFor();
 }
 
+/** Adds two tables to the one the sample restaurant starts with. */
+async function addTables(page) {
+  for (const table of ['T05', 'Garden 2']) {
+    await page.getByRole('textbox', { name: 'New table name' }).fill(table);
+    await page.getByRole('button', { name: 'Add table' }).click();
+    await page.getByRole('img', { name: `QR code for table ${table}` }).waitFor();
+  }
+}
+
 /** name, address, screen size, anything to do before the picture, and how much to take. */
 const shots = [
   ['customer-menu', '/t/demo', phone, undefined, 'whole page'],
@@ -258,11 +267,18 @@ const shots = [
     phone,
     (page) => page.getByRole('button', { name: 'Add a dish' }).click(),
   ],
+  ['owner-tables', '/owner?tab=Tables', phone, addTables],
   [
-    'owner-tables',
+    'owner-qr-print',
     '/owner?tab=Tables',
-    phone,
-    (page) => page.getByRole('button', { name: 'Add table' }).waitFor(),
+    // About the size of an A4 sheet.
+    { viewport: { width: 794, height: 700 } },
+    async (page) => {
+      await addTables(page);
+      await page.evaluate('window.print = () => {}');
+      await page.getByRole('button', { name: 'Print all QR codes' }).click();
+      await page.emulateMedia({ media: 'print' });
+    },
   ],
   [
     'owner-money',

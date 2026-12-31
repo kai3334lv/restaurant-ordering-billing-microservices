@@ -4,7 +4,8 @@ React app for a restaurant ordering and billing system. It has a customer page (
 the QR code on the table), a kitchen screen, an owner dashboard and a TV screen.
 
 So far: the customer pages (menu, ordering, tracking, bill and payment, sign-in discount), the
-kitchen screen, the owner dashboard (orders, menu, tables, money, settings) and the TV screen.
+kitchen screen, the owner dashboard (orders, menu, tables with QR codes, money, settings) and the TV
+screen.
 Payments, SMS and Google sign-in are only pretend. It is built for current browsers and for iOS 15.4
 and Chrome 93 upwards.
 

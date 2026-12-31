@@ -1,0 +1,47 @@
+/* Two cards across a sheet of paper, with a dashed line to cut along. */
+
+.sheet {
+  display: none;
+}
+
+@media print {
+  :global(body.printing-codes) {
+    background: #fff;
+  }
+
+  :global(body.printing-codes > #root) {
+    display: none;
+  }
+
+  .sheet {
+    display: block;
+    text-align: center;
+  }
+
+  .card {
+    display: inline-block;
+    width: 48%;
+    margin: 0 0.5% 4mm;
+    padding: 6mm 2mm;
+    border: 1px dashed var(--color-border-strong);
+    break-inside: avoid;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .code {
+    width: 55mm;
+    max-width: 100%;
+    height: 55mm;
+  }
+
+  .restaurant {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .table {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+  }
+}

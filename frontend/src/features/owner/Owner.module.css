@@ -151,6 +151,13 @@
   overflow-wrap: anywhere;
 }
 
+.code {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: var(--border-width) solid var(--color-border);
+}
+
 .address {
   overflow-wrap: anywhere;
   font-size: var(--font-size-sm);

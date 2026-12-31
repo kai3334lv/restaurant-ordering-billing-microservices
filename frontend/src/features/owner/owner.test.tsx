@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Providers } from '../../app/Providers';
 import { routes } from '../../app/routes';
 import { overrideTransport } from '../../lib/api';
@@ -12,6 +12,7 @@ import { testControls } from '../../mocks/mockControls';
 import { MOCK_BASE_URL, mockFetch } from '../../mocks/mockFetch';
 import { currentMenu } from '../../mocks/mockMenu';
 import { readState } from '../../mocks/mockStore';
+import { scanQr } from '../../test/scanQr';
 
 function open(path: string) {
   overrideTransport({ baseUrl: MOCK_BASE_URL, fetchFn: mockFetch });
@@ -167,6 +168,66 @@ describe('owner tables and settings', () => {
       body: JSON.stringify({ tableToken: token }),
     });
     expect(await reply.json()).toMatchObject({ table: { label: 'T05' } });
+  });
+
+  /** What a camera reads from a QR code on the page. */
+  const scan = (name: string) => {
+    const code = screen.getByRole('img', { name, hidden: true });
+    const path = code.querySelector('path')!.getAttribute('d')!;
+    return scanQr(code.getAttribute('viewBox')!, path);
+  };
+  const addTable = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.type(await screen.findByRole('textbox', { name: 'New table name' }), name);
+    await user.click(screen.getByRole('button', { name: 'Add table' }));
+    await screen.findByRole('img', { name: `QR code for table ${name}` });
+  };
+  const scanned = async (address: string) => {
+    const reply = await mockFetch(`${MOCK_BASE_URL}/v1/public/table-sessions`, {
+      method: 'POST',
+      body: JSON.stringify({ tableToken: address.split('/t/')[1] }),
+    });
+    return reply.status;
+  };
+
+  it('gives each table a QR code, and a removed table’s stops working', async () => {
+    const user = userEvent.setup();
+    open('/owner?tab=Tables');
+    await addTable(user, 'T05');
+    const address = scan('QR code for table T05')!;
+    expect(address).toBe(`${window.location.origin}/t/${readState().addedTables[0]!.token}`);
+    expect(await scanned(address)).toBe(200);
+
+    await user.click(screen.getByRole('button', { name: 'Remove table T05' }));
+    await user.click(screen.getByRole('button', { name: 'Remove table' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('img', { name: 'QR code for table T05' })).not.toBeInTheDocument(),
+    );
+    expect(await scanned(address)).toBe(404);
+
+    // The same name again is a new code: the old print-out stays dead.
+    await addTable(user, 'T05');
+    expect(scan('QR code for table T05')).not.toBe(address);
+    expect(await scanned(address)).toBe(404);
+  });
+
+  it('prints every table’s code, or just one', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const user = userEvent.setup();
+    open('/owner?tab=Tables');
+    await addTable(user, 'T05');
+    const printed = () =>
+      screen
+        .queryAllByRole('img', { name: /^Printed QR code/, hidden: true })
+        .map((code) => code.getAttribute('aria-label'));
+
+    await user.click(screen.getByRole('button', { name: 'Print all QR codes' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(printed()).toEqual(['Printed QR code for table T04', 'Printed QR code for table T05']);
+    expect(scan('Printed QR code for table T05')).toBe(scan('QR code for table T05'));
+
+    await user.click(screen.getByRole('button', { name: 'Print QR code for table T05' }));
+    expect(printed()).toEqual(['Printed QR code for table T05']);
+    print.mockRestore();
   });
 
   it('keeps a table that still has money to collect', async () => {
