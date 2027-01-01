@@ -87,3 +87,4 @@ From the project root, start the single FastAPI server:
 Open `http://localhost:8000/t/demo`. The API docs are at `http://localhost:8000/docs`. The starter
 currently serves health, a demo table session, and the sample menu; ordering, billing, staff access,
 and persistent storage are not implemented yet.
+#
